@@ -4,6 +4,8 @@
 
 **Status:** em desenvolvimento para o **Hack Brasil 2026**, trilha *Pagamentos & finanças*. Tudo roda em sandbox, com dados fictícios.
 
+**Vídeo de apresentação:** https://youtu.be/HQqExYAyf_4
+
 ---
 
 ## O problema

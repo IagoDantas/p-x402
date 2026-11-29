@@ -221,6 +221,10 @@
   }
   .quote small { display: block; margin-top: 16px; font: 400 var(--fs-lede) var(--sans); letter-spacing: -.01em; color: var(--text-2); }
 
+  /* Vídeo */
+  .video { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #000; }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
   /* Time */
   .team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .member {
@@ -458,6 +462,15 @@ app.get(<span class="s">"/relatorio"</span>,
       <div class="rule rv d1"><h3>Sem dado pessoal</h3><p>O CPF do pagador não chega ao servidor.</p></div>
     </div>
     <p class="quote rv">O dinheiro <em>nunca passa por nós.</em><small>Ele cai direto na conta do vendedor.</small></p>
+  </div>
+</section>
+
+<section class="block" id="video" style="padding-bottom:0">
+  <div class="wrap">
+    <h2 class="rv d1" style="margin-bottom:48px">Veja em 3 minutos</h2>
+    <div class="video rv">
+      <iframe src="https://www.youtube-nocookie.com/embed/HQqExYAyf_4" title="Vídeo de apresentação do p-x402" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
   </div>
 </section>
 

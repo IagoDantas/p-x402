@@ -83,7 +83,7 @@ Títulos com `text-wrap: balance`, descrições com `text-wrap: pretty`, número
 ## 9. Conteúdo
 
 - Voz: direta, concreta, números reais.
-- Time: Iago Dantas, Rafael Marcondes, Henrique Sanches. `TODO(content): papéis de cada um, se forem aparecer no vídeo.`
+- Time: Iago Dantas, Rafael Marcondes, Henrique Sanches.
 
 ## 11. Decision log
 
