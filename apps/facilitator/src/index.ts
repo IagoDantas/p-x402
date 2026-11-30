@@ -1,6 +1,6 @@
 import { createFacilitator } from "./app"
 import { ConfigError, type FacilitatorConfig, loadConfig } from "./config"
-import type { ChargeStore } from "./store"
+import type { ChargeStore, CreditLedger } from "./store"
 import { bunSqliteStore } from "./stores/bun-sqlite"
 import { memoryStore } from "./stores/memory"
 
@@ -19,12 +19,15 @@ function main() {
   }
   for (const warning of config.warnings) console.warn(`facilitator: ${warning}`)
 
-  const store: ChargeStore = config.dbPath ? bunSqliteStore(config.dbPath) : memoryStore()
+  const store: ChargeStore & CreditLedger = config.dbPath
+    ? bunSqliteStore(config.dbPath)
+    : memoryStore()
   const app = createFacilitator({
     provider: config.provider,
     store,
     merchants: [config.merchant],
     devSimulate: config.devSimulate,
+    ...(config.credit ? { credit: {} } : {}),
     ...(config.chargeTtlSeconds !== undefined ? { chargeTtlSeconds: config.chargeTtlSeconds } : {}),
   })
   // Simulated payments deliver their webhook straight to this app.

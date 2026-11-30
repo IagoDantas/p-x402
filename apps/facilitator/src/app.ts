@@ -1,5 +1,8 @@
 import {
   CHARGE_TTL_SECONDS,
+  CREDIT_PROOF_WINDOW_SECONDS,
+  CREDIT_SCHEME,
+  CREDIT_TTL_SECONDS,
   CreateChargeRequestSchema,
   createRateLimiter,
   errorBody,
@@ -23,10 +26,11 @@ import type { PixCharge, PixChargeState, PixProvider, PixWebhookEvent } from "@p
 import { type Context, Hono } from "hono"
 import { bodyLimit } from "hono/body-limit"
 import { type CheckContext, type FacilitatorMerchant, runChecks } from "./checks"
-import type { ChargeRecord, ChargeStore } from "./store"
+import { mountCredit } from "./credit"
+import { type ChargeRecord, type ChargeStore, isCreditLedger } from "./store"
 
 export type { FacilitatorMerchant } from "./checks"
-export type { ChargeRecord, ChargeStore } from "./store"
+export type { ChargeRecord, ChargeStore, CreditLedger } from "./store"
 
 /** JSON bodies above this size are refused with 413. */
 export const MAX_BODY_BYTES = 64 * 1024
@@ -53,6 +57,13 @@ export interface FacilitatorOptions {
   devSimulate?: boolean
   /** How long a non-PAID PSP answer is reused by /verify. 0 disables. Default 1000. */
   pspCacheMs?: number
+  /** Turns on prepaid credit (/credit/*). The store must also implement CreditLedger. */
+  credit?: {
+    /** A credit is usable this long after its latest deposit. Default CREDIT_TTL_SECONDS. */
+    ttlSeconds?: number
+    /** ±window around facilitator time for credit proofs. Default CREDIT_PROOF_WINDOW_SECONDS. */
+    proofWindowSeconds?: number
+  }
 }
 
 const BEARER = /^Bearer[ \t]+(\S+)[ \t]*$/i
@@ -88,6 +99,26 @@ export function createFacilitator(options: FacilitatorOptions): Hono {
   const paidGraceMs = (options.paidGraceSeconds ?? PAID_GRACE_SECONDS) * 1000
   const maxAmount = options.maxAmount ?? DEFAULT_MAX_AMOUNT
   const pspCacheMs = options.pspCacheMs ?? DEFAULT_PSP_CACHE_MS
+  const credit = options.credit && {
+    ttlSeconds: options.credit.ttlSeconds ?? CREDIT_TTL_SECONDS,
+    proofWindowSeconds: options.credit.proofWindowSeconds ?? CREDIT_PROOF_WINDOW_SECONDS,
+  }
+  if (credit) {
+    if (!isCreditLedger(store)) {
+      throw new Px402Error(
+        "invalid_request",
+        "facilitator: credit needs a store with a credit ledger",
+      )
+    }
+    for (const value of [credit.ttlSeconds, credit.proofWindowSeconds]) {
+      if (!Number.isSafeInteger(value) || value < 1) {
+        throw new Px402Error(
+          "invalid_request",
+          "facilitator: credit ttlSeconds and proofWindowSeconds must be positive integers",
+        )
+      }
+    }
+  }
   const limiter = createRateLimiter({
     ...(options.merchantRateLimit ?? DEFAULT_MERCHANT_RATE_LIMIT),
     now,
@@ -200,6 +231,19 @@ export function createFacilitator(options: FacilitatorOptions): Hono {
             provider: provider.name,
           },
         },
+        ...(credit
+          ? [
+              {
+                x402Version: X402_VERSION,
+                scheme: CREDIT_SCHEME,
+                network: PIX_NETWORK,
+                extra: {
+                  paymentFlow: PIX_PAYMENT_FLOW,
+                  proofWindowSeconds: credit.proofWindowSeconds,
+                },
+              },
+            ]
+          : []),
       ],
       extensions: [],
       signers: {},
@@ -429,6 +473,20 @@ export function createFacilitator(options: FacilitatorOptions): Hono {
     forget(id)
     return c.json({ ok: true, chargeId: id })
   })
+
+  if (credit && isCreditLedger(store)) {
+    mountCredit(app, {
+      store,
+      authenticate,
+      limit,
+      readJson,
+      checkContext,
+      applyState,
+      now,
+      ttlSeconds: credit.ttlSeconds,
+      proofWindowSeconds: credit.proofWindowSeconds,
+    })
+  }
 
   return app
 }
