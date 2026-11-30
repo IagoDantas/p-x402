@@ -55,7 +55,7 @@ Detalhes byte a byte (ordem das chaves, acentos sem `\uXXXX`) estão em [`spec/t
 
 ## Uma troca completa
 
-Capturada de uma execução real dos pacotes, com o PSP mock, a API em `http://localhost:4021` e o facilitator em `http://localhost:4020`. O BR Code é o do mock: um Pix válido de R$ 5,00, mas fictício. Para rodar a mesma troca, veja o [início rápido](inicio-rapido.md).
+Capturada de uma execução real dos pacotes, com o PSP mock, a API em `http://localhost:4021` e o facilitator em `http://localhost:4020`. O BR Code é o do mock: um Pix válido de R$ 5,00, mas fictício. A rota da captura declarava `mimeType: "application/json"` e o mock foi criado sem prefixo de id. No [início rápido](inicio-rapido.md) a troca é a mesma, mas sem `mimeType` e com ids como `pix_char_mock_3b5a7ed5_0001`, porque o facilitator pronto põe um prefixo aleatório por processo.
 
 **1. O cliente pede o recurso.**
 
@@ -258,7 +258,7 @@ Código: `apps/facilitator/src/app.ts`. Todos os corpos são JSON. Corpos acima 
 | `POST /pix/charges` | token | cria uma cobrança Pix para um recurso |
 | `POST /verify` | token | confere um pagamento sem gravar nada |
 | `POST /settle` | token | confere de novo e marca a cobrança como consumida |
-| `POST /webhooks/pix` | segredo do webhook | avisos do PSP; só existe com `ABACATEPAY_WEBHOOK_SECRET` (senão `404`) |
+| `POST /webhooks/pix` | segredo do webhook | avisos do PSP. Com o AbacatePay, só existe com `ABACATEPAY_WEBHOOK_SECRET` (senão `404`); com o mock, existe sempre e recusa entregas sem o segredo do mock |
 | `POST /dev/charges/:id/simulate-payment` | não | marca a cobrança como paga no modo de teste; só existe com `PX402_DEV_SIMULATE=1` e um PSP que simula (senão `404`) |
 | `POST /credit/settle`, `POST /credit/reverse`, `GET /credit/:creditId` | token | crédito pré-pago, só com `PX402_CREDIT=1`; veja [`prepaid-credit.md`](prepaid-credit.md#5-facilitator-endpoints) |
 
@@ -311,7 +311,7 @@ O SDK do vendedor monta `paymentRequirements` com o valor da rota e a URL do ped
 ou `{"success":false,"errorReason":"<código>","transaction":"<chargeId>","network":"pix:br"}`.
 
 - Recusas são `200`. Só um envelope ilegível (sem `x402Version`, `paymentPayload` ou `paymentRequirements`) dá `400` com `invalid_payload`.
-- `/settle` aceita o header opcional `Idempotency-Key` (`^[A-Za-z0-9_-]{1,128}$`; fora disso, `400 invalid_request`). Repetir o settle que consumiu a cobrança, com a mesma chave, devolve o mesmo sucesso. Com outra chave, `charge_already_consumed`.
+- `/settle` aceita o header opcional `Idempotency-Key` (`^[A-Za-z0-9_-]{1,128}$`; fora disso, `400` com `{"success":false,"errorReason":"invalid_request","transaction":"","network":"pix:br"}`). Repetir o settle que consumiu a cobrança, com a mesma chave, devolve o mesmo sucesso. Com outra chave, `charge_already_consumed`.
 
 As verificações, na ordem em que rodam (`apps/facilitator/src/checks.ts`); a primeira que falha responde:
 

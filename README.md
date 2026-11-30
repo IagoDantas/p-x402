@@ -1,6 +1,6 @@
 # p-x402
 
-O p-x402 implementa o protocolo [x402](https://x402.org/) v2 com o **Pix** como meio de pagamento: uma API responde `402 Payment Required` com uma cobrança Pix, o cliente (uma pessoa ou um agente de IA) paga e repete a requisição, e recebe `200` com o conteúdo e um recibo. Não precisa de cadastro nem de chave de API, e o dinheiro cai direto na conta de quem vende.
+O p-x402 implementa o protocolo [x402](https://x402.org/) v2 com o **Pix** como meio de pagamento: uma API responde `402 Payment Required` com uma cobrança Pix, o cliente (uma pessoa ou um agente de IA) paga e repete a requisição, e recebe `200` com o conteúdo e um recibo. Não precisa de cadastro nem de chave de API. Quem vende roda o próprio facilitator com a própria conta no PSP, então o Pix cai direto na conta dele: o p-x402 nunca guarda dinheiro.
 
 Hack Brasil 2026, trilha *Pagamentos & finanças*. Problema e motivação: [`docs/README.MD`](docs/README.MD). Vídeo da entrega do rascunho (29/11): https://youtu.be/HQqExYAyf_4
 
@@ -11,6 +11,8 @@ Hack Brasil 2026, trilha *Pagamentos & finanças*. Problema e motivação: [`doc
 **https://p-x402-demo.fly.dev**
 
 Um agente (um programa no servidor) compra `GET /relatorio` de uma API de relatórios por R$ 5,00. Você clica em "Ver a compra acontecer" ou faz passo a passo, e vê os quatro momentos: a API pede pagamento (`402`), a cobrança Pix aparece com o QR, o Pix é pago, a API entrega o relatório (`200`) com o recibo. Abaixo de cada momento estão o status HTTP, o header e o JSON decodificado. Depois, "Reenviar o mesmo comprovante" mostra a API recusando o mesmo pagamento (`charge_already_consumed`).
+
+![A demo ao vivo: compra concluída e reenvio do mesmo comprovante recusado](apps/demo-web/screenshots/fluxo.png)
 
 A página mostra só o Pix por chamada. O crédito pré-pago roda no terminal (veja abaixo). Detalhes da demo: [`apps/demo-web/README.md`](apps/demo-web/README.md).
 
@@ -33,7 +35,7 @@ Com o [Bun](https://bun.sh) 1.3 ou mais novo, na raiz do repositório:
 bun install && bun run demo:local
 ```
 
-Sobe o facilitator e uma API de exemplo num processo só, com o PSP mock (sem chave, sem rede, sem dinheiro), e faz uma compra de R$ 5,00 imprimindo cada passo: o `402` com a cobrança, o pagamento, um `402 settlement_pending` enquanto o PSP não confirma e o `200` com o `PAYMENT-RESPONSE`.
+Sobe o facilitator e uma API de exemplo num processo só, com o PSP mock (sem chave, sem rede, sem dinheiro), e faz uma compra de R$ 5,00 imprimindo cada passo: o `402` com a cobrança, o pagamento, um `402 settlement_pending` enquanto o PSP não confirma e o `200` com o `PAYMENT-RESPONSE`. Leva uns 3 segundos. A saída é longa (cada header decodificado); a prova de que deu certo é o passo `6. resultado final: HTTP 200`, seguido do relatório com `pagoCom`.
 
 Outros comandos que rodam sozinhos:
 
@@ -60,6 +62,13 @@ Outros comandos que rodam sozinhos:
 | Modo de dinheiro real com travas | pronto, **nunca executado** | [`docs/real-pix-test.md`](docs/real-pix-test.md) |
 
 **Planejado, não existe ainda:** um pagamento com dinheiro real; um pagador que paga por API bancária (hoje há o simulado e o de terminal, em que uma pessoa paga); facilitator hospedado como serviço; outros PSPs; SDKs em Java, PHP, Go e C#; pacotes publicados no npm e no PyPI; crédito pré-pago no SDK Python e na demo pública; JSON Schema e OpenAPI exportados; um servidor MCP para agentes. As bibliotecas usam só padrões web, mas só foram rodadas no Bun.
+
+### Limites conhecidos
+
+- Nenhum pagamento com dinheiro real foi feito; o crédito pré-pago nunca rodou contra o AbacatePay.
+- A trava por cobrança e os limites de taxa ficam em memória, por processo; o facilitator roda numa instância só (SQLite).
+- Uma resposta em streaming que falha depois de começar já foi liquidada.
+- As bibliotecas só foram rodadas no Bun.
 
 ## Como se encaixa no x402 v2
 

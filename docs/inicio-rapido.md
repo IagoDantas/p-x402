@@ -72,11 +72,13 @@ app.get("/relatorio", pix({ amount: "500", description: "Relatório de vendas" }
 export default { port: 4021, fetch: app.fetch }
 ```
 
-Noutro terminal:
+É um arquivo novo, fora do controle do Git; apague quando terminar. Noutro terminal:
 
 ```bash
 PX402_MERCHANT_TOKEN=tok-local bun apps/demo-server/src/minha-api.ts
 ```
+
+Saída esperada: `Started development server: http://localhost:4021`.
 
 Peça a rota sem pagar:
 
@@ -104,6 +106,7 @@ Opções úteis de `pixPaywall`:
 | `getClientIp` | como ler o IP do comprador. Fora do Bun, ou atrás de um proxy, é obrigatório para o limite de 10 cobranças por minuto por IP funcionar. Leia só um header que o seu proxy define |
 | `ipRateLimit` | outro limite por IP |
 | `settlementPendingRetryAfterSeconds` | o `Retry-After` de `settlement_pending` (padrão 2) |
+| `facilitatorTimeoutMs` | timeout de cada chamada ao facilitator (padrão 15000); um `/settle` que falha é repetido até 2 vezes |
 
 E de cada rota: `amount` (centavos), `description` (até 140 caracteres), `mimeType`, e `credit` para o [crédito pré-pago](prepaid-credit.md).
 

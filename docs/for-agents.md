@@ -36,7 +36,7 @@ Each paid charge unlocks exactly one successful request.
 
 ## A complete exchange
 
-Captured from a real run of this repository with the mock PSP: the paid API on `http://localhost:4021`, the facilitator on `http://localhost:4020`. The BR Code is the mock's: a valid Pix code for R$ 5,00, but fictitious.
+Captured from a real run of this repository with the mock PSP: the paid API on `http://localhost:4021`, the facilitator on `http://localhost:4020`. The BR Code is the mock's: a valid Pix code for R$ 5,00, but fictitious. Against the quickstart's stack the ids look like `pix_char_mock_3b5a7ed5_0001` (a random prefix per facilitator process) and `mimeType` is absent, because the quickstart route does not set it.
 
 **Request 1**
 

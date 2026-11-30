@@ -39,7 +39,7 @@ Bun.serve({ port: 4020, fetch: app.fetch })
 
 ## Variáveis de ambiente do app pronto
 
-Lidas em `apps/facilitator/src/config.ts`. Um valor inválido faz o processo sair com `facilitator: <motivo>`; a mensagem nunca contém segredo.
+Lidas em `apps/facilitator/src/config.ts`. Um valor inválido faz o processo sair com `facilitator: <motivo>`; a mensagem nunca contém segredo. `PORT` é a exceção: não é conferida.
 
 | Variável | Padrão | Para quê |
 |---|---|---|
