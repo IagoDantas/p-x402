@@ -83,7 +83,7 @@ O facilitador só aprova um pagamento se **todas** as condições abaixo forem v
 4. O pagamento ainda não foi usado. A marcação de "consumido" é atômica, então o mesmo Pix não libera duas requisições.
 5. A cobrança não está em disputa (MED) nem foi reembolsada.
 
-## Por que, no futuro, crédito pré-pago
+## Por que crédito pré-pago
 
 Receber um Pix custa uma **tarifa fixa** nos PSPs com foco em desenvolvedor: R$ 0,80 por transação no AbacatePay, com cobrança mínima de R$ 1,00. Já um dado brasileiro típico custa poucos centavos por consulta.
 
@@ -96,8 +96,8 @@ Receber um Pix custa uma **tarifa fixa** nos PSPs com foco em desenvolvedor: R$ 
 
 Por isso o projeto tem duas etapas:
 
-- **Agora (MVP):** um Pix por chamada, ideal para recursos de valor mais alto (relatórios, documentos, consultas completas).
-- **Próxima etapa:** **crédito pré-pago**. Um Pix maior abre um saldo que paga muitas chamadas. O Pix continua caindo direto na conta do vendedor, e o crédito só vale naquele vendedor: assim ninguém guarda saldo de terceiros. A arquitetura já separa o core do PSP para isso entrar como um pacote novo sem mexer no resto.
+- **Pix por chamada:** um Pix por chamada, ideal para recursos de valor mais alto (relatórios, documentos, consultas completas).
+- **Crédito pré-pago:** um Pix maior abre um saldo que paga muitas chamadas. O Pix continua caindo direto na conta do vendedor, e o crédito só vale naquele vendedor: assim ninguém guarda saldo de terceiros. Já está no SDK TypeScript, desligado por padrão, com demo no terminal (`bun run demo:credit`); ainda não aparece na demo pública nem no SDK Python, e o saldo não usado não é devolvido. Detalhes em [`prepaid-credit.md`](prepaid-credit.md).
 
 ## Arquitetura e SDK
 
@@ -150,12 +150,13 @@ const res = await fetchPago("https://api.exemplo.com.br/relatorio")
 - Regras de segurança do `/settle`: anti-replay, valor e recurso amarrados ao pagamento, reconfirmação no PSP, disputa.
 - Demo de ponta a ponta e testes automatizados.
 - Especificação do protocolo e SDK de referência em TypeScript.
+- Crédito pré-pago (scheme `credit`) no SDK TypeScript: um depósito Pix para um vendedor paga muitas chamadas, com demo no terminal.
 
 **Fora, por enquanto:**
 - SDKs em outras linguagens, gerados da mesma spec. Ordem prevista: Python (ecossistema de agentes de IA), Java (bancos e fintechs), PHP (e-commerce brasileiro), depois Go e C#.
 - Facilitador hospedado como serviço. No MVP, o vendedor roda o próprio facilitador.
 - Pagamento automático real a partir da conta do agente. Hoje nenhum PSP permite testar isso em sandbox, então na demo o pagamento é **simulado**, e isso fica dito explicitamente.
-- Crédito pré-pago, Pix Automático e devolução parcial.
+- Pix Automático, devolução parcial e devolução do saldo de crédito não usado. Crédito pré-pago no SDK Python e na demo pública.
 - Múltiplos PSPs em produção e emissão de nota fiscal.
 
 ## Contexto
