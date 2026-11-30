@@ -15,6 +15,10 @@ Both pass every case in [`spec/test-vectors/`](../../spec/test-vectors/README.md
 - Payers: `SimulatePayer` (development, no money moves) and `TerminalPayer` (prints the Pix
   "copia e cola" code and waits for a person to pay it). No bank integration.
 - A framework-free paywall core plus a FastAPI / Starlette adapter (optional extra `fastapi`).
+- No prepaid credit (scheme `credit`, see [`docs/prepaid-credit.md`](../../docs/prepaid-credit.md)):
+  the client skips `credit` entries and pays the per-call `exact` one when the server offers it, and
+  the server has no credit routes. Only the seven new `credit_*` error codes are in
+  `PX402_ERROR_CODES`.
 
 ## Install
 

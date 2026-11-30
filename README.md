@@ -25,6 +25,7 @@ O `p-x402` implementa o protocolo x402 (v2) com o Pix como meio de pagamento. Um
   - [Pacotes TypeScript](#pacotes-typescript)
   - [Uso](#uso)
   - [Princípios](#princípios)
+- [Crédito pré-pago](#crédito-pré-pago)
 - [SDKs em várias linguagens](#sdks-em-várias-linguagens)
 - [SDK Python](#sdk-python)
 - [Layout do repositório](#layout-do-repositório)
@@ -348,6 +349,44 @@ interface PixProvider {
 
 ---
 
+## Crédito pré-pago
+
+*Prepaid credit*, scheme `credit` em `pix:br`. Receber um Pix custa ao vendedor uma tarifa fixa (cerca de R$ 0,80), e a cobrança mínima no PSP é R$ 1,00: abaixo de alguns reais, um Pix por chamada não compensa. Com crédito, o comprador faz **um** Pix de depósito (por exemplo R$ 20,00) para **um** vendedor, e cada chamada seguinte é debitada de um ledger no facilitator com um voucher assinado, sem novo `402` e sem novo Pix. O contrato completo está em [`docs/prepaid-credit.md`](docs/prepaid-credit.md).
+
+- **O dinheiro não passa pelo p-x402.** O depósito é uma cobrança Pix comum, paga direto na conta do vendedor no PSP. O ledger só registra quanto serviço esse vendedor ainda deve a esse comprador: não há saldo compartilhado entre vendedores, repasse nem reembolso pelo protocolo.
+- **A chave é a credencial.** O cliente cria uma chave Ed25519 por origem (WebCrypto, chave privada não exportável). Cada chamada assina método, URL, recebedor, teto de preço (`maxAmount`), horário e um nonce de uso único. O `creditId` do recibo é público e não gasta nada.
+- **Débito antes do handler.** O handler só roda depois do débito confirmado. Se ele responde 4xx/5xx, 3xx ou lança exceção, o servidor estorna o débito; o depósito nunca é estornado.
+- **Garantias do ledger:** saldo nunca negativo, mesmo com chamadas concorrentes; cada cobrança é creditada no máximo uma vez; cada nonce debita no máximo uma vez; uma contestação ou um estorno de um depósito congela o crédito; o crédito expira 30 dias após o último depósito, e um novo depósito com a mesma chave o reativa.
+- **Desligado por padrão** nas três pontas. Sem as opções abaixo, o fluxo `exact` por chamada funciona exatamente como antes.
+
+```ts
+// facilitator (ou PX402_CREDIT=1 no facilitator standalone)
+createFacilitator({ provider, store: bunSqliteStore("p-x402.sqlite"), merchants, credit: {} })
+
+// vendedor: R$ 0,05 por chamada, depósito (e recarga) de R$ 20,00
+app.get("/cotacao", pix({ amount: 5, credit: { deposit: 2000 } }), (c) => c.json(cotar()))
+// c.get("px402") → { chargeId: <id do débito>, amount: "5", credit: { creditId, balance, expiresAt } }
+
+// comprador
+const fetchPago = wrapFetch(fetch, {
+  payer,
+  credit: { onReceipt: (e) => console.log(e.balance) },
+  policy: { maxDeposit: 2000, maxCreditPerCall: 10, maxTotal: 5000 },
+})
+```
+
+Com `credit: { deposit, perCall: true }`, o `402` também oferece o Pix `exact` por chamada, e um cliente sem crédito (ou cujo `maxDeposit` não cobre o depósito) paga por chamada. Quando o saldo acaba, o `402 credit_insufficient` traz uma nova cobrança de depósito, e o cliente recarrega com a mesma chave.
+
+```bash
+bun run demo:credit
+```
+
+A demo faz um depósito de R$ 20,00, 400 chamadas de R$ 0,05 com o saldo caindo até zero, a 401ª recebendo `402` e recarregando o mesmo crédito, um replay recusado e o extrato do ledger.
+
+Limites desta versão: a chave do cliente fica só em memória (se o processo termina, o saldo restante fica inacessível; a perda é limitada por `maxDeposit`); o relógio do cliente precisa estar a menos de 60 s do facilitator; se o estorno de um débito falhar, o comprador perde no máximo o preço de uma chamada, e o vendedor nada; o SDK Python ainda não tem crédito (só conhece os novos códigos de erro).
+
+---
+
 ## SDKs em várias linguagens
 
 O facilitator e o PSP formam **um serviço HTTP implementado uma vez só** (em TypeScript). Os SDKs de outras linguagens ficam finos e não reimplementam PSP, banco nem settle. Cada um precisa só destas peças:
@@ -522,6 +561,12 @@ Demo completa num processo só, com o PSP mock (nenhum dinheiro real): sobe o fa
 bun run demo:local
 ```
 
+Crédito pré-pago, também num processo só: um depósito de R$ 20,00 paga 400 chamadas de R$ 0,05 (veja [Crédito pré-pago](#crédito-pré-pago)).
+
+```bash
+bun run demo:credit
+```
+
 Testes, tipos e lint:
 
 ```bash
@@ -576,7 +621,7 @@ Limites conhecidos desta versão:
 | Scheme | Como funciona | Quando usar | Status |
 |---|---|---|---|
 | **A: `exact` em `pix:br`** | Uma cobrança Pix por requisição, `paymentFlow: "upfront"` | Cobranças a partir de ~R$ 5, com uma pessoa ou um agente com API bancária | MVP |
-| **B: saldo pré-pago** | Recarga via Pix e vouchers assinados (ed25519) debitados num ledger, com repasse em lote | Pay-per-call de centavos para agentes. Exige atenção regulatória (custódia de saldo) | Fase 2 |
+| **B: `credit` em `pix:br`** | Um depósito Pix pago direto ao vendedor e vouchers assinados (Ed25519) debitados num ledger do facilitator. Sem custódia: o dinheiro já está com o vendedor | Pay-per-call de centavos para agentes | Implementado ([Crédito pré-pago](#crédito-pré-pago)) |
 | **C: stablecoin BRL** | x402 `exact` EVM com token BRL, Pix só como on/off-ramp | Quem já está no ecossistema cripto | Avaliar |
 
 ---
@@ -598,7 +643,7 @@ Limites conhecidos desta versão:
 - [ ] `spec/`: JSON Schema, OpenAPI, test-vectors e conformidade em Docker
 - [ ] SDK Python
 - [ ] SDK Java (Spring Boot starter)
-- [ ] Scheme B (saldo pré-pago)
+- [x] Scheme B: crédito pré-pago (`credit`), veja [`docs/prepaid-credit.md`](docs/prepaid-credit.md)
 - [ ] `@p-x402/mcp`: servidor MCP para agentes comprarem via Pix respeitando a policy
 - [ ] Interoperar com o SDK oficial do x402 (Pix e USDC no mesmo `accepts`)
 

@@ -1,6 +1,6 @@
 # Prepaid credit: scheme `credit` on `pix:br`
 
-**Status:** build contract. Implementer agents follow this file as written. If a WP needs a change to a contract here (wire format, names, endpoint bodies, store interface), the WP0 owner amends this file first. No WP invents its own variant.
+**Status:** implemented (WP0 to WP5). The code follows this file; the few places where it adds to or narrows the contract are marked **Implementation note**. Run it with `bun run demo:credit`.
 
 **Off by default, in three places:**
 - The facilitator needs `createFacilitator({ credit })`.
@@ -414,7 +414,8 @@ The defaults are `CREDIT_TTL_SECONDS` and `CREDIT_PROOF_WINDOW_SECONDS`.
 **When `credit` is set:**
 - The store must also implement `CreditLedger` (section 6). Otherwise `createFacilitator` throws `Px402Error("invalid_request", "facilitator: credit needs a store with a credit ledger")`.
 - `/supported` gains a second kind: `{x402Version:2, scheme:"credit", network:"pix:br", extra:{paymentFlow:"upfront", proofWindowSeconds:60}}`.
-- The standalone facilitator turns credit on with `PX402_CREDIT=1`, read in `config.ts` as `credit: boolean`.
+- The standalone facilitator turns credit on with `PX402_CREDIT=1`, read in `config.ts` as `credit: boolean`. Any value other than `1` or `0` is a config error.
+- `ttlSeconds` and `proofWindowSeconds` must be positive integers, or `createFacilitator` throws `invalid_request`.
 
 **When `credit` is not set:** the routes below are not registered, so they return 404, and `/supported` stays byte-identical.
 
@@ -568,13 +569,20 @@ export type CreditReverseResult =
 export interface CreditLedger {
   settleCredit(op: CreditSettleOp): Promise<CreditSettleResult>
   reverseCredit(op: CreditReverseOp): Promise<CreditReverseResult>
-  getCredit(merchantId: string, creditId: string): Promise<CreditView | undefined>
+  /** `ttlMs` drives `expiresAt`; it defaults to CREDIT_TTL_SECONDS·1000. */
+  getCredit(merchantId: string, creditId: string, ttlMs?: number): Promise<CreditView | undefined>
   listCreditEntries(merchantId: string, creditId: string): Promise<CreditEntry[]>
 }
 export function isCreditLedger(store: ChargeStore): store is ChargeStore & CreditLedger
 ```
 
 Ids and `at` come from the caller, so the store methods stay synchronous inside.
+
+**Implementation note.** Both stores add three fail-closed guards to this interface:
+- A price that is not a safe integer throws (the facilitator already refuses it with `amount_mismatch` in step 4 of 5.1).
+- When the credit row of `creditId` exists with another merchant or key, the store throws before consuming the charge (SQLite rolls back). The facilitator always derives `creditId` from the merchant and key, so real requests never reach it.
+- Before any write, a nonce that already has a `debit` entry in this credit is refused with `credit_proof_replayed`, even when its `credit_nonces` row was pruned. This only matters if the clock moved back by more than the slack.
+- A deposit whose charge belongs to another merchant gets `charge_not_found` from the store, whatever its flags; `runChecks` normally refuses it earlier with `merchant_mismatch`.
 
 ### 6.2 SQL schema (bun:sqlite)
 
@@ -830,6 +838,8 @@ export type PaywallResult =
 
 **`release()`:** if `finalize` has not run, start `reverse()` without awaiting it, and log any failure.
 
+**Implementation note.** A `finalize` that comes after `release` (the debit is already being reversed) turns a 2xx or 3xx into 500 `unexpected_error` instead of delivering it, so the resource is never handed out unpaid; a 4xx or 5xx passes through. A `/credit/settle` refusal without an `errorReason` is treated as an unparseable answer (reverse, then 502). A 401 after a failed attempt reverses first, because the earlier attempt may have committed.
+
 **`reverse()`:**
 - `POST /credit/reverse` with `{x402Version:2, publicKey, nonce, timestamp}` taken from the payload, retried 2 more times on transport errors and 5xx.
 - It runs at most once per request.
@@ -1022,7 +1032,15 @@ For `paidFetch(input, init)` with credit on:
 
 **Limits per call:**
 - One call pays **at most one** deposit.
-- It sends at most 4 credit attempts, not counting `settlement_pending` polling.
+- It sends at most 4 credit attempts, not counting `settlement_pending` polling, and at most 4 plain sends. Past either cap it throws `payment_rejected` with reason `max_credit_attempts`.
+
+**Implementation notes.**
+- With `credit` set, `policy.maxCreditPerCall` must be a positive integer (it is signed as `maxAmount`); otherwise `wrapFetch` throws `invalid_request`.
+- A safety-check failure in step 4.1 throws `policy_exceeded` with reason `resource_origin_mismatch` (offer or deposit URL), or `invalid_payment_requirements` with reason `deposit_pay_to_mismatch`.
+- While `pendingDeposit` is set, any credit 402 offer for that origin resends the pending deposit instead of paying a new one, and a call to a known route waits for an in-flight deposit before it sends.
+- The policy checks of step 4.2 run even when only a voucher would be sent. Near `maxTotal`, a new route therefore falls back or throws although balance is left.
+- `onPayment` for a deposit gets the first deposit attempt's header as `paymentSignature`; it is only valid within the proof window.
+- If `payer.pay` throws after the money moved, the deposit is not remembered as pending: the loss is at most `maxDeposit`.
 
 ---
 
@@ -1040,7 +1058,7 @@ It runs everything in one process:
 Expected output, in Portuguese like the other demos:
 
 1. Call 1: 402 with the credit offer, then a R$ 20,00 deposit, then 200 with balance R$ 19,95.
-2. Calls 2 to 400: each sends a voucher and gets a 200, with no 402 and no Pix. The demo prints calls 2, 100, 200, 300 and 400; call 400 shows balance R$ 0,00.
+2. Calls 2 to 400: each sends a voucher and gets a 200, with no 402 and no Pix. The demo prints one line per call for calls 2 to 5, every 50th call and calls 396 to 400, so the balance is seen falling; call 400 shows balance R$ 0,00.
 3. Call 401: 402 `credit_insufficient`, a top-up deposit of R$ 20,00 with the **same** `creditId`, then 200 with balance R$ 19,95.
 4. Replay: the demo resends call 400's `PAYMENT-SIGNATURE` verbatim and gets 402 `credit_proof_replayed`.
 5. Summary from `GET /credit/:creditId`:
@@ -1049,6 +1067,8 @@ Expected output, in Portuguese like the other demos:
    - Exactly 2 PSP charges paid (`mock.calls`).
    - The buyer's `spent` is 4000.
    - A comparison line: per-call would have needed 401 Pix charges, each at least R$ 1,00.
+
+   Every one of these numbers is also checked: the demo exits 1 if any differs.
 
 ---
 
@@ -1095,6 +1115,7 @@ It contains:
   - `credit-id/basic`: `loja1` with that key → `cr_KnyhRle_c3kkZH-iB6w7NG3CVi0EjXjRwyEBrzoFp9M`.
   - `verify/tampered-*`: one field changed → `false`.
   - `payload/invalid-*`: a short nonce, a 42-character key, a lowercase method, a `chargeId` with `\n`, an extra key, a wrong `type` → `{ok:false, errorCode:"invalid_payload"}`.
+  - Positive controls `verify/valid-deposit|voucher` and `payload/valid-deposit|voucher`, so each invalid case differs from a passing one in exactly one field. The `payload/*` cases are whole `POST /credit/settle` bodies checked with `CreditSettleRequestSchema`.
 
 **Replay and docs.** The new `spec/test-vectors/credit-vectors.test.ts` replays every case; the existing `vectors.test.ts` already checks that the committed file matches the generator. `spec/test-vectors/README.md` gains a row for the file, plus the note that Python does not consume `credit/` yet.
 
