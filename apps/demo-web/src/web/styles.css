@@ -352,7 +352,7 @@ h1 .pix { display: inline-block; color: var(--field-2); background: var(--cyan);
 .moment[data-state="idle"] h3 { color: var(--print-2); }
 .moment[data-state="err"] h3 { color: var(--due-text); }
 .m-plain { margin-top: 8px; font-size: 16.5px; line-height: 1.5; color: var(--print); max-width: 46em; text-wrap: pretty; }
-.moment[data-state="idle"] .m-plain { color: var(--print-2); }
+.moment[data-state="idle"] .m-plain, .moment[data-state="idle"] .m-tech { display: none; }
 .m-tech { margin-top: 8px; font-size: 14px; line-height: 1.7; color: var(--print-soft); max-width: 54em; text-wrap: pretty; }
 .m-tech code { white-space: nowrap; }
 .has-stamp .m-head, .has-stamp .m-plain, .has-stamp .m-tech { padding-right: 172px; }

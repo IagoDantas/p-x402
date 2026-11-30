@@ -1017,7 +1017,6 @@ function moments(run: Run | undefined): MomentView[] {
   if (s.asked) m1.stamp = "due"
   if (s.asked)
     m1.extra = [
-      requiredSummary(s.asked.decoded),
       detailNode({ label: "PAYMENT-REQUIRED", raw: s.asked.raw, decoded: s.asked.decoded }, "m1"),
     ]
 
@@ -1083,16 +1082,6 @@ function moments(run: Run | undefined): MomentView[] {
 function firstAmount(story: Story): string {
   const accepts = record(story.asked?.decoded).accepts
   return Array.isArray(accepts) ? String(record(accepts[0]).amount ?? "0") : "0"
-}
-
-function requiredSummary(decoded: unknown): HTMLElement {
-  const accepted = record((record(decoded).accepts as unknown[] | undefined)?.[0])
-  const rows: [string, string][] = [
-    ["valor", `${String(accepted.amount ?? "")} centavos (${brl(accepted.amount)})`],
-    ["rede", String(accepted.network ?? "")],
-    ["recebedor", `${String(accepted.payTo ?? "")} (a API de relatórios)`],
-  ]
-  return kv(rows)
 }
 
 function kv(rows: [string, string][]): HTMLElement {
@@ -1589,7 +1578,7 @@ function renderControls() {
     hint.textContent = `O agente chegou ao limite de ${brl(state.policy.maxTotal)}. Use “Começar de novo” no fim da página.`
   else
     hint.textContent =
-      "“Ver a compra” roda tudo sozinho, em menos de um segundo. “Passo a passo” pausa antes do pagamento e antes da entrega, para você clicar."
+      "Um clique roda tudo sozinho. O passo a passo pausa antes do pagamento e antes da entrega."
   const run = storyRun()
   if (run) renderReplay(run)
 }
