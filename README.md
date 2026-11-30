@@ -223,7 +223,7 @@ Princípio do projeto: **o dinheiro nunca passa por nós.** No MVP, o vendedor r
 | Agente com API bancária | ~2 a 5 s |
 | Pessoa lendo o QR | ~10 a 30 s |
 
-O gargalo é sempre o Pix. É por isso que micropagamentos de centavos ficam para o scheme B (saldo pré-pago), que funciona em milissegundos.
+O gargalo é sempre o Pix. É por isso que micropagamentos de centavos usam o scheme B, o [crédito pré-pago](#crédito-pré-pago): depois do depósito, cada chamada é um débito no ledger, sem esperar um Pix.
 
 ---
 
