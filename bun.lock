@@ -56,6 +56,14 @@
         "zod": "4.6.7",
       },
     },
+    "examples/interop": {
+      "name": "@p-x402/interop",
+      "version": "0.0.0",
+      "dependencies": {
+        "@p-x402/client": "workspace:*",
+        "@p-x402/core": "workspace:*",
+      },
+    },
     "packages/client": {
       "name": "@p-x402/client",
       "version": "0.0.0",
@@ -89,6 +97,15 @@
       },
       "peerDependencies": {
         "hono": "^4.13.0",
+      },
+    },
+    "spec/test-vectors": {
+      "name": "@p-x402/test-vectors",
+      "version": "0.0.0",
+      "dependencies": {
+        "@p-x402/client": "workspace:*",
+        "@p-x402/core": "workspace:*",
+        "@p-x402/server": "workspace:*",
       },
     },
   },
@@ -259,9 +276,13 @@
 
     "@p-x402/facilitator": ["@p-x402/facilitator@workspace:apps/facilitator"],
 
+    "@p-x402/interop": ["@p-x402/interop@workspace:examples/interop"],
+
     "@p-x402/psp": ["@p-x402/psp@workspace:packages/psp"],
 
     "@p-x402/server": ["@p-x402/server@workspace:packages/server"],
+
+    "@p-x402/test-vectors": ["@p-x402/test-vectors@workspace:spec/test-vectors"],
 
     "@poppinss/colors": ["@poppinss/colors@4.1.6", "", { "dependencies": { "kleur": "^4.1.5" } }, "sha512-H9xkIdFswbS8n1d6vmRd8+c10t2Qe+rZITbbDHHkQixH5+2x1FDGmi/0K+WgWiqQFKPSlIYB7jlH6Kpfn6Fleg=="],
 

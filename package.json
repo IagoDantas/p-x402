@@ -4,7 +4,9 @@
   "type": "module",
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "spec/test-vectors",
+    "examples/interop"
   ],
   "scripts": {
     "dev:facilitator": "bun --watch apps/facilitator/src/index.ts",
@@ -13,7 +15,10 @@
     "demo:local": "bun apps/demo-client/src/all-in-one.ts",
     "demo:web": "bun apps/demo-web/src/index.ts",
     "demo:web:build": "bun apps/demo-web/src/build.ts",
+    "vectors": "bun spec/test-vectors/generate.ts",
     "test": "bun test",
+    "test:python": "sh sdks/python/scripts/test.sh",
+    "interop": "bun examples/interop/run.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.lib.json",
     "lint": "biome check .",
     "format": "biome check --write .",
