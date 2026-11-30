@@ -1,10 +1,10 @@
 /* The demo uses the landing page's system (DESIGN.md, docs/index.html): the same tokens, type and
    paper-receipt vocabulary, with less decoration because this page is a tool. Fonts are served from
-   ./fonts by this service (SIL OFL, see fonts/NOTICE.txt); nothing is fetched from a third party. */
+   ./fonts by this service (SIL OFL, see fonts/NOTICE.txt); nothing is fetched from a third party.
+   Bun inlines them into the stylesheet, so the mono family ships only 400 and 600 to keep it small. */
 @font-face { font-family: "Big Shoulders Display"; src: url("./fonts/BigShouldersDisplay-latin-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Schibsted Grotesk"; src: url("./fonts/SchibstedGrotesk-latin-var.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
 @font-face { font-family: "IBM Plex Mono"; src: url("./fonts/IBMPlexMono-latin-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "IBM Plex Mono"; src: url("./fonts/IBMPlexMono-latin-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "IBM Plex Mono"; src: url("./fonts/IBMPlexMono-latin-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 
 :root {
@@ -40,7 +40,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 /* Keeps focused or scrolled-to content clear of the sticky parties bar. */
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 284px; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 248px; scroll-padding-bottom: 12px; }
 body {
   margin: 0;
   background: var(--field);
@@ -97,22 +97,22 @@ main:focus { outline: none; }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font: 600 16px var(--mono); letter-spacing: -0.01em; }
 .mark { font: 900 22px/1 var(--display); background: var(--paper); color: var(--field); padding: 3px 6px 2px; letter-spacing: 0.02em; }
 .live { font: 600 11.5px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; background: var(--cyan); color: var(--field-2); padding: 3px 8px; white-space: nowrap; }
-.links { display: flex; gap: 0 26px; flex-wrap: wrap; margin-left: auto; font: 500 13.5px var(--mono); }
+.links { display: flex; gap: 0 26px; flex-wrap: wrap; margin-left: auto; font: 400 13.5px var(--mono); }
 .links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--on-field-2); text-underline-offset: 5px; }
 
 /* Hero */
-.hero { padding: 56px 0 44px; }
+.hero { padding: 40px 0 32px; }
 h1 {
-  font: 800 clamp(38px, 5.6vw, 72px)/0.94 var(--display);
+  font: 800 clamp(32px, 3.9vw, 54px)/0.96 var(--display);
   letter-spacing: -0.005em;
   text-transform: uppercase;
-  max-width: 17em;
+  max-width: 23em;
   text-wrap: balance;
 }
 h1 .pix { display: inline-block; color: var(--field-2); background: var(--cyan); padding: 0.1em 0.12em 0; }
-.lede { margin-top: 28px; color: var(--on-field-2); font-size: clamp(17px, 1.45vw, 19px); line-height: 1.5; max-width: 36em; text-wrap: pretty; }
-.cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
-.cta-hint { margin-top: 18px; color: var(--on-field-2); font: 12.5px/1.7 var(--mono); max-width: 62em; }
+.lede { margin-top: 20px; color: var(--on-field-2); font-size: clamp(17px, 1.45vw, 19px); line-height: 1.5; max-width: 36em; text-wrap: pretty; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+.cta-hint { margin-top: 14px; color: var(--on-field-2); font: 12.5px/1.7 var(--mono); max-width: 62em; }
 
 /* Buttons: rectangular, mono. Primary is paper on the field and ink on paper. */
 .btn {
@@ -121,7 +121,7 @@ h1 .pix { display: inline-block; color: var(--field-2); background: var(--cyan);
   border: 1px solid var(--line-field-2);
   background: transparent;
   color: var(--on-field);
-  font: 500 15px var(--mono);
+  font: 400 15px var(--mono);
   cursor: pointer;
   padding-block: 8px;
   transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
@@ -152,12 +152,12 @@ h1 .pix { display: inline-block; color: var(--field-2); background: var(--cyan);
   line-height: 1.5;
   color: var(--on-field-2);
 }
-.truth-col { padding: 20px 28px 22px 0; }
+.truth-col { padding: 16px 28px 18px 0; }
 .truth-col + .truth-col { border-left: 1px solid var(--line-field); padding-left: 28px; padding-right: 0; }
 .truth-k { width: max-content; font: 600 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 10px; padding: 3px 0; }
 .truth-real { color: var(--cyan); }
 .truth-sim { background: var(--on-field); color: var(--field-2); padding: 3px 8px; }
-.psp { grid-column: 1 / -1; font: 500 13px/1.5 var(--mono); color: var(--on-field); padding: 12px 0; border-top: 1px solid var(--line-field); }
+.psp { grid-column: 1 / -1; font: 400 13px/1.5 var(--mono); color: var(--on-field); padding: 12px 0; border-top: 1px solid var(--line-field); }
 
 /* Fixed at the bottom so a refusal is seen wherever the visitor is on the page. */
 .notice {
@@ -187,13 +187,13 @@ h1 .pix { display: inline-block; color: var(--field-2); background: var(--cyan);
   height: 40px;
   border: 0;
   background: transparent;
-  font: 500 22px/1 var(--mono);
+  font: 400 22px/1 var(--mono);
   cursor: pointer;
   color: var(--print);
 }
 
 /* Stage: the two parties */
-.stage { margin-top: 36px; scroll-margin-top: 8px; }
+.stage { margin-top: 24px; scroll-margin-top: 8px; }
 /* The two parties stay on screen while the moments play below them. */
 .parties {
   position: sticky;
@@ -205,20 +205,20 @@ h1 .pix { display: inline-block; color: var(--field-2); background: var(--cyan);
   padding: 12px 0;
   background: var(--field);
 }
-.party { position: relative; padding: 16px 20px 18px; border: 1px solid var(--line-field-2); min-width: 0; }
+.party { position: relative; padding: 12px 18px 14px; border: 1px solid var(--line-field-2); min-width: 0; }
 .party-seller { background: var(--paper); border-color: var(--paper); color: var(--print); }
 .party-k { font: 600 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--on-field-2); }
 .party h3 { font: 700 19px/1.2 var(--sans); letter-spacing: -0.01em; margin-top: 6px; }
 .money {
   position: relative;
-  margin-top: 14px;
-  font: 900 52px/0.85 var(--display);
+  margin-top: 12px;
+  font: 900 44px/0.85 var(--display);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .party-seller .money { color: var(--paid); }
 .party-l { font: 12.5px/1.5 var(--mono); color: var(--on-field-2); margin-top: 8px; }
-.party-meta { margin-top: 10px; font-size: 14px; color: var(--on-field-2); }
+.party-meta { margin-top: 8px; font-size: 14px; color: var(--on-field-2); }
 .party-seller .party-k, .party-seller .party-l { color: var(--print-soft); }
 .party-seller .party-meta { color: var(--print-2); }
 .delta {
@@ -238,7 +238,7 @@ h1 .pix { display: inline-block; color: var(--field-2); background: var(--cyan);
   80% { opacity: 1; transform: translateY(0); }
   100% { opacity: 0; transform: translateY(-4px); }
 }
-.meter { height: 8px; background: var(--line-field); overflow: hidden; margin-top: 12px; }
+.meter { height: 8px; background: var(--line-field); overflow: hidden; margin-top: 10px; }
 .meter span {
   display: block;
   height: 100%;
@@ -262,7 +262,7 @@ h1 .pix { display: inline-block; color: var(--field-2); background: var(--cyan);
   border-left-color: var(--on-field-2);
   border-right: 0;
 }
-.wire-l { position: relative; margin-top: 52px; font: 600 11.5px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--on-field-2); }
+.wire-l { position: relative; margin-top: 48px; font: 600 11.5px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--on-field-2); }
 .coin {
   position: absolute;
   top: 50%;
@@ -313,7 +313,7 @@ h1 .pix { display: inline-block; color: var(--field-2); background: var(--cyan);
 .now[data-tone="err"] b, .now[data-tone="expired"] b { color: var(--due-text); }
 
 /* The four moments. scroll-margin keeps them clear of the sticky parties bar. */
-.moment, .replay, .now { scroll-margin-top: 284px; }
+.moment, .replay, .now { scroll-margin-top: 248px; }
 .moments { list-style: none; margin: 0; padding: 0; }
 .moment {
   position: relative;
@@ -331,7 +331,9 @@ h1 .pix { display: inline-block; color: var(--field-2); background: var(--cyan);
   color: var(--print);
   transition: color 300ms ease;
 }
-.moment[data-state="idle"] .m-n { color: rgba(27, 47, 49, 0.3); }
+.moment[data-state="idle"] .m-n { color: rgba(27, 47, 49, 0.52); }
+/* Waiting for the visitor: the number sits on the accent block, as "por Pix" does in the title. */
+.moment[data-state="wait"] .m-n { left: -8px; top: 16px; padding: 8px 8px 2px; background: var(--cyan); color: var(--field-2); }
 .moment[data-state="done"] .m-n { color: var(--paid); }
 .moment[data-state="err"] .m-n { color: var(--due); }
 /* A tick under the number of a finished moment, so "done" does not depend on colour. */
@@ -352,6 +354,7 @@ h1 .pix { display: inline-block; color: var(--field-2); background: var(--cyan);
 .m-plain { margin-top: 8px; font-size: 16.5px; line-height: 1.5; color: var(--print); max-width: 46em; text-wrap: pretty; }
 .moment[data-state="idle"] .m-plain { color: var(--print-2); }
 .m-tech { margin-top: 8px; font-size: 14px; line-height: 1.7; color: var(--print-soft); max-width: 54em; text-wrap: pretty; }
+.m-tech code { white-space: nowrap; }
 .has-stamp .m-head, .has-stamp .m-plain, .has-stamp .m-tech { padding-right: 172px; }
 .step-cta { margin-top: 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .btn-step { min-height: 50px; }
@@ -404,15 +407,16 @@ h1 .pix { display: inline-block; color: var(--field-2); background: var(--cyan);
 .kv {
   margin: 14px 0 0;
   display: grid;
-  grid-template-columns: minmax(84px, 1fr) minmax(0, auto);
-  align-items: baseline;
-  gap: 3px 8px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 0;
   max-width: 560px;
   font: 13px/1.62 var(--mono);
 }
-.kv dt { display: flex; gap: 8px; min-width: 0; white-space: nowrap; }
-.kv dt::after { content: ""; flex: 1; min-width: 12px; border-bottom: 2px dotted var(--dot); transform: translateY(-5px); }
-.kv dd { margin: 0; font-weight: 600; text-align: right; color: var(--print); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.kv dt { display: flex; align-items: baseline; white-space: nowrap; }
+.kv dd { margin: 0; display: flex; align-items: baseline; font-weight: 600; text-align: right; color: var(--print); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.kv dt::after, .kv dd::before { content: ""; flex: 1; border-bottom: 2px dotted var(--dot); transform: translateY(-3px); }
+.kv dt::after { margin-left: 8px; }
+.kv dd::before { min-width: 16px; margin-right: 8px; }
 
 .charge {
   margin-top: 16px;
@@ -464,13 +468,11 @@ h1 .pix { display: inline-block; color: var(--field-2); background: var(--cyan);
 .report-k { font: 600 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--print-soft); }
 .report-t { margin-top: 8px; font: 700 18px/1.25 var(--sans); letter-spacing: -0.01em; }
 .report table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 14.5px; }
-.report th { text-align: left; font: 500 11.5px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--print-soft); padding: 4px 10px 6px 0; border-bottom: 1px dashed var(--print-soft); }
+.report th { text-align: left; font: 400 11.5px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--print-soft); padding: 4px 10px 6px 0; border-bottom: 1px dashed var(--print-soft); }
 .report td { padding: 7px 10px 7px 0; border-bottom: 2px dotted var(--dot); font-variant-numeric: tabular-nums; }
 .report tr:last-child td { border-bottom: 0; }
 .report th:nth-child(n + 2), .report td:nth-child(n + 2) { text-align: right; padding-right: 0; padding-left: 10px; white-space: nowrap; }
 .receipt .kv { margin-top: 12px; max-width: none; }
-/* The amount paid is the receipt's total. */
-.receipt .kv dd:nth-of-type(3) { font: 900 34px/0.9 var(--display); padding-top: 4px; }
 
 /* Reuse: moment 5, on the same sheet */
 .replay { position: relative; padding: 26px 0 0 96px; border-top: 2px solid var(--print); }
@@ -489,7 +491,7 @@ details.hdr summary {
   list-style: none;
   min-height: 40px;
   padding: 6px 0;
-  font: 500 13px var(--mono);
+  font: 400 13px var(--mono);
   color: var(--print);
   display: flex;
   align-items: center;
@@ -543,9 +545,9 @@ pre.snippet code { background: none; padding: 0; font-size: inherit; color: inhe
 .runs button {
   min-height: 44px;
   padding: 0 12px;
-  border: 1.5px solid var(--dot);
+  border: 1.5px solid var(--print-soft);
   background: transparent;
-  font: 500 13px var(--mono);
+  font: 400 13px var(--mono);
   color: var(--print-2);
   cursor: pointer;
   display: inline-flex;
@@ -566,7 +568,7 @@ pre.snippet code { background: none; padding: 0; font-size: inherit; color: inhe
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: none; }
 }
-.step-t { display: block; font: 500 13px var(--mono); color: var(--print); font-variant-numeric: tabular-nums; }
+.step-t { display: block; font: 400 13px var(--mono); color: var(--print); font-variant-numeric: tabular-nums; }
 .step-side { display: block; font: 12px var(--mono); color: var(--print-soft); margin-top: 2px; }
 .step-body { position: relative; padding-left: 22px; min-width: 0; }
 .step-dot { position: absolute; left: 0; top: 7px; width: 10px; height: 10px; background: var(--paper); border: 2px solid var(--print-soft); }
@@ -579,7 +581,7 @@ pre.snippet code { background: none; padding: 0; font-size: inherit; color: inhe
 .step-title .http { font: 600 13px var(--mono); color: var(--print); }
 .step[data-tone="ok"] .step-title .http { color: var(--paid-text); }
 .step[data-tone="warn"] .step-title .http, .step[data-tone="err"] .step-title .http { color: var(--due-text); }
-.pill { font: 500 12px var(--mono); padding: 1px 7px; border: 1.5px solid var(--dot); color: var(--print-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pill { font: 400 12px var(--mono); padding: 1px 7px; border: 1.5px solid var(--dot); color: var(--print-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pill.fast { color: var(--paid-text); border-color: var(--paid); }
 .step-note { margin-top: 4px; color: var(--print-2); font-size: 14.5px; line-height: 1.5; text-wrap: pretty; }
 .step-note b { color: var(--print); font-weight: 700; }
@@ -615,13 +617,15 @@ details.more summary { cursor: pointer; min-height: 44px; display: flex; align-i
 .conn[data-state="open"] .dot { background: var(--cyan); border-color: var(--cyan); }
 .conn[data-state="error"] .dot { background: var(--due-on-field); border-color: var(--due-on-field); }
 
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   .dev-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+}
+@media (max-width: 900px) {
   .delivered { grid-template-columns: minmax(0, 1fr); }
   .report { padding-right: 0; }
   .receipt { padding-left: 0; border-left: 0; border-top: 2px dotted var(--dot); }
   .parties { grid-template-columns: minmax(0, 1fr) 110px minmax(0, 1fr); }
-  .money { font-size: 44px; }
+  .money { font-size: 38px; }
 }
 @media (max-width: 640px) {
   :root { --gutter: 18px; }
@@ -631,9 +635,9 @@ details.more summary { cursor: pointer; min-height: 44px; display: flex; align-i
   .top .shell { min-height: 58px; }
   .links { width: 100%; margin-left: 0; gap: 0 22px; }
   .foot a { display: inline-block; padding: 10px 2px; }
-  .hero { padding: 36px 0 32px; }
-  .lede { margin-top: 22px; }
-  .cta { margin-top: 24px; }
+  .hero { padding: 28px 0 24px; }
+  .lede { margin-top: 16px; }
+  .cta { margin-top: 20px; }
   .cta .btn { flex: 1 1 100%; }
   .truth { grid-template-columns: minmax(0, 1fr); font-size: 15px; }
   .truth-col { padding: 16px 0 18px; }
@@ -669,6 +673,7 @@ details.more summary { cursor: pointer; min-height: 44px; display: flex; align-i
   /* The number sits above the text, with the stamp on the same line, so the text keeps its width. */
   .moment { padding: 74px 0 24px; }
   .m-n { top: 20px; font-size: 52px; }
+  .moment[data-state="wait"] .m-n { left: -6px; top: 14px; padding: 6px 6px 1px; }
   .moment[data-state="done"] .m-n::after { left: 34px; top: 12px; width: 8px; height: 15px; }
   .moment:nth-child(1)[data-state="done"] .m-n::after { left: 22px; }
   .has-stamp .m-head, .has-stamp .m-plain, .has-stamp .m-tech { padding-right: 0; }
@@ -679,8 +684,8 @@ details.more summary { cursor: pointer; min-height: 44px; display: flex; align-i
   .m-plain { font-size: 16px; }
   .replay { padding: 74px 0 0; }
   .replay-actions .btn { flex: 1 1 100%; }
-  .charge { grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 12px; }
-  .brcode code { display: none; }
+  .charge { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .qr { width: 132px; }
   .why, .dev { padding: 72px 0 80px; }
   .why ul { grid-template-columns: minmax(0, 1fr); margin-top: 28px; }
   .dev-grid { margin-top: 32px; }

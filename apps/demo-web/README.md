@@ -42,7 +42,7 @@ Um processo Bun só (`src/index.ts`) com o agente, a loja, o facilitator e a pá
   - No AbacatePay, a demo usa o `simulate-payment` do modo de teste.
 
   Os saldos são fictícios e só mudam quando o PSP confirma a cobrança. A página mostra qual modo está ativo.
-- **Sem dependências externas na página.** Ela usa as fontes do sistema e não carrega nada de terceiros; o QR é gerado no navegador.
+- **Sem dependências externas na página.** Ela usa as mesmas fontes da landing page, copiadas em `src/web/fonts` (licença SIL OFL, ver `NOTICE.txt`) e embutidas no CSS pelo bundler do Bun, e não carrega nada de terceiros; o QR é gerado no navegador.
 - **Dados do pagador.** O webhook do PSP traz nome e CPF do pagador. O parser descarta esses campos e nada disso é guardado ou exibido; um teste garante isso.
 
 ### Rotas públicas
