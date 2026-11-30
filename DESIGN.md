@@ -36,13 +36,13 @@ Esse é o único momento de assinatura da página. O resto usa o mesmo vocabulá
 
 ```design-tokens
 fonts: Big Shoulders Display, Schibsted Grotesk, IBM Plex Mono
-colors: #0c3b40, #08292d, #155159, #03181a, #eef4f1, #dce7e3, #1b2f31, #3a5250, #4e6664, #5eebd6, #e7f1ee, #a9c9c4, #d9452b, #b5361f, #ff8a73, #0e8c7e, #0a6b61, #cfe3df, #ffc7a8, #8fb3ae, #b9cbc7
+colors: #072a2e, #041c1f, #155159, #03181a, #eef4f1, #dce7e3, #1b2f31, #3a5250, #4e6664, #5eebd6, #e7f1ee, #a9c9c4, #d9452b, #b5361f, #ff8a73, #0e8c7e, #0a6b61, #cfe3df, #ffc7a8, #8fb3ae, #b9cbc7
 radii: 0, 6px
 ```
 
 | Token | Valor | Papel |
 |---|---|---|
-| `--field` / `--field-2` / `--field-3` | #0c3b40 / #08292d / #155159 | campo verde-petróleo, fundo de código, código inline no campo |
+| `--field` / `--field-2` / `--field-3` | #072a2e / #041c1f / #155159 | campo verde-petróleo, fundo de código, código inline no campo |
 | `--paper` / `--paper-2` | #eef4f1 / #dce7e3 | papel e sombra de papel |
 | `--print` / `--print-2` / `--print-soft` | #1b2f31 / #3a5250 / #4e6664 | tinta sobre papel: títulos, corpo, rótulos |
 | `--on-field` / `--on-field-2` | #e7f1ee / #a9c9c4 | texto sobre o campo: ênfase e corpo |
@@ -81,9 +81,12 @@ Escala: display `clamp(52px, 7.4vw, 112px)` · h2 `clamp(44px, 6.2vw, 92px)` · 
 
 ## 8. Motion
 
-- Um único movimento: o recibo do hero imprime linha a linha uma vez ao carregar (cerca de 5 s) e os carimbos batem. Não repete sozinho; o botão "Imprimir de novo" repete.
+- Movimento principal: o recibo do hero imprime linha a linha uma vez ao carregar (cerca de 5 s) e os carimbos batem. Não repete sozinho; o botão "Imprimir de novo" repete.
 - Sem JavaScript ou com `prefers-reduced-motion`, o recibo já está inteiro na página e nada se move. Nenhum conteúdo depende de JavaScript para aparecer.
-- Não há reveal ao rolar.
+- Os riscos vermelhos de #problema são ligados à rolagem: descendo, o risco é traçado na proporção em que o bloco sobe na tela; subindo, recolhe do mesmo jeito. O texto nunca fica escondido.
+- Os quatro passos de #como sobem e aparecem na proporção da rolagem, um depois do outro, e ficam completos quando a tabela chega ao centro da tela.
+- A seção que está saindo por cima da tela perde o foco (blur de até 8px) na proporção em que sai; voltando, fica nítida de novo.
+- Tudo isso só roda com JavaScript e sem `prefers-reduced-motion`; sem eles a página fica completa e parada.
 - Botões: `scale(.98)` no `:active`.
 
 ## 9. Conteúdo

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>p-x402 — HTTP 402 pago com Pix</title>
 <meta name="description" content="Uma API responde 402 Payment Required com uma cobrança Pix. O agente de IA paga e recebe o recurso, sem cadastro nem chave de API.">
-<meta name="theme-color" content="#0c3b40">
+<meta name="theme-color" content="#072a2e">
 <link rel="icon" href="icon.ico" sizes="any">
 <link rel="preload" href="fonts/BigShouldersDisplay-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/SchibstedGrotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,8 +20,8 @@
 
   :root {
     /* Campo: verde-petróleo. Papel: bobina térmica fria. Tinta: impressão. */
-    --field: #0c3b40;
-    --field-2: #08292d;
+    --field: #072a2e;
+    --field-2: #041c1f;
     --field-3: #155159;
     --paper: #eef4f1;
     --paper-2: #dce7e3;
@@ -188,7 +188,9 @@
   .block .tag { font: 12px var(--mono); color: var(--print-soft); display: flex; justify-content: space-between; gap: 10px; white-space: nowrap; }
   .block .tag b { color: var(--due-text); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
   .block .word { display: block; font: 900 clamp(48px, 5.4vw, 76px)/.85 var(--display); text-transform: uppercase; margin: 14px 0 22px; color: var(--print); width: max-content; max-width: 100%; position: relative; }
-  .block .word::after { content: ""; position: absolute; left: -.06em; right: -.06em; top: 47%; height: .075em; background: var(--due); transform: rotate(-2deg); }
+  .block .word::after { content: ""; position: absolute; left: -.06em; right: -.06em; top: 45%; height: .115em; background: var(--due); transform: rotate(-2deg); transform-origin: left center; }
+  /* O risco acompanha a rolagem: --p vai de 0 a 1 conforme o bloco sobe na tela (só com JS e sem "reduzir movimento") */
+  .strike .block .word::after { transform: rotate(-2deg) scaleX(var(--p, 0)); transition: transform 90ms linear; }
   .block h3, .step h3, .rule h3 { font: 700 21px/1.2 var(--sans); margin: 0 0 6px; letter-spacing: -.01em; }
   .block p, .step p { margin: 0; font-size: 15.5px; color: var(--print-2); line-height: 1.5; }
 
@@ -209,6 +211,9 @@
   .step .code { font: 900 84px/.8 var(--display); display: block; margin: 12px 0 20px; }
   .step .code.due { color: var(--due); }
   .step .code.paid { color: var(--paid); }
+  /* Os quatro passos sobem e aparecem conforme a rolagem: --s vai de 0 a 1 (só com JS e sem "reduzir movimento") */
+  .rise { overflow: hidden; }
+  .rise .step { opacity: var(--s, 0); transform: translateY(calc((1 - var(--s, 0)) * 36px)); transition: opacity 90ms linear, transform 90ms linear; }
   .chip { font: 600 12.5px var(--mono); display: inline-block; border: 1.5px solid var(--print); padding: 2px 8px; margin-bottom: 16px; }
   .duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin-top: 72px; }
   .slip { background: var(--field); color: var(--on-field); padding-bottom: 24px; }
@@ -695,6 +700,73 @@ app.get(<span class="s">"/relatorio"</span>,
     }
     btn.addEventListener('click', print);
     print();
+  })();
+
+  // Efeitos ligados à rolagem (só sem "reduzir movimento"; sem JS a página fica completa e parada):
+  // 1. riscos de #problema, 2. os quatro passos de #como, 3. desfoque da seção que está saindo por cima.
+  (function () {
+    if (!window.requestAnimationFrame || !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var list = document.querySelector('.blocks'), problema = document.getElementById('problema') || list;
+    var words = list ? [].slice.call(list.querySelectorAll('.word')) : [];
+    var stepList = document.querySelector('.steps'), steps = stepList ? [].slice.call(stepList.children) : [];
+    var stepHead = document.querySelector('#como .head'), nav = document.querySelector('nav');
+    var wraps = [].slice.call(document.querySelectorAll('header.hero > .wrap, main > section > .wrap'));
+    function clamp(v) { return Math.max(0, Math.min(1, v)); }
+    function mid(el) { var r = el.getBoundingClientRect(); return r.top + r.height / 2; }
+    function update() {
+      var vh = window.innerHeight;
+
+      // 1. Riscos: descendo, o risco é traçado; subindo, recolhe, na mesma proporção.
+      if (words.length) {
+        var range = vh * .35, n = words.length, lag = .25;
+        // blocos lado a lado, ou seção que cabe inteira na tela: a referência é a seção centralizada; senão, cada bloco
+        var sameRow = n > 1 && Math.abs(words[0].getBoundingClientRect().top - words[1].getBoundingClientRect().top) < 4;
+        var fits = sameRow || problema.getBoundingClientRect().height <= vh;
+        words.forEach(function (w, i) {
+          var p = fits
+            ? ((range - (mid(problema) - vh / 2)) / range) * (1 + lag * (n - 1)) - lag * i  // completos com a seção centralizada
+            : (range - (mid(w.parentNode) - vh / 2)) / range;                               // celular: completo com o bloco centralizado
+          w.parentNode.style.setProperty('--p', clamp(p).toFixed(3));
+        });
+      }
+
+      // 2. Passos: começam quando a tabela entra por baixo e ficam completos, alinhados, um pouco antes de o conjunto
+      //    título + tabela ficar centralizado na área visível (abaixo do nav).
+      if (steps.length) {
+        var lr = stepList.getBoundingClientRect(), m = steps.length, slag = .22;
+        var navH = nav ? nav.getBoundingClientRect().height : 0;
+        var blockTop = stepHead ? stepHead.getBoundingClientRect().top : lr.top;
+        // quanto falta rolar até o centro do conjunto ficar 12% da tela abaixo do centro da área visível
+        var left = (blockTop + lr.bottom) / 2 - ((navH + vh) / 2 + vh * .12);
+        var span = Math.max(vh * .25, vh - (lr.top - left));
+        var row = m > 1 && steps[0].offsetTop === steps[1].offsetTop;
+        steps.forEach(function (st, i) {
+          var s;
+          if (row) {
+            s = ((vh - lr.top) / span) * (1 + slag * (m - 1)) - slag * i;
+          } else {
+            // empilhados: cada passo pela sua própria posição (sem contar o deslocamento da animação)
+            var top = lr.top + (st.offsetTop - steps[0].offsetTop);
+            s = (vh * .97 - top) / (vh * .3);
+          }
+          st.style.setProperty('--s', clamp(s).toFixed(3));
+        });
+      }
+
+      // 3. Desfoque: a seção que sai por cima perde o foco na proporção em que sai; voltando, fica nítida de novo.
+      wraps.forEach(function (w) {
+        var r = w.parentNode.getBoundingClientRect();
+        var b = r.top < 0 ? clamp((vh * .5 - r.bottom) / (vh * .42)) : 0;
+        var px = (b * 8).toFixed(1);
+        if (w._blur !== px) { w._blur = px; w.style.filter = b > .01 ? 'blur(' + px + 'px)' : ''; }
+      });
+    }
+    if (list) list.classList.add('strike');
+    if (stepList) stepList.classList.add('rise');
+    update();
+    // o evento de rolagem já chega uma vez por quadro; as leituras vêm antes das escritas em cada bloco
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
   })();
 
   // Vídeo: o player do YouTube só carrega no clique. Sem JS, o link abre o YouTube.
