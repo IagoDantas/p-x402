@@ -1,0 +1,32 @@
+# p-x402
+
+> x402 version 2 with Pix (Brazil's instant payment system) as the payment rail. A paid HTTP endpoint answers 402 Payment Required with a Pix charge in the PAYMENT-REQUIRED header; the client pays it, repeats the request with a PAYMENT-SIGNATURE header naming the paid charge, and gets 200 with a PAYMENT-RESPONSE receipt. No account, no API key. Scheme "exact" (and "credit" for prepaid credit), network "pix:br", asset "BRL", amounts in integer centavos as strings. TypeScript and Python SDKs, not published to npm or PyPI: use a clone of the repository. Payments have only run in test mode (mock PSP or AbacatePay test mode); no real-money payment has been made.
+
+Most human documentation is in Brazilian Portuguese; the pages marked (English) are written for agents. Base URL for every link: https://github.com/IagoDantas/p-x402/blob/main/
+
+## For agents
+
+- [p-x402 for agents](https://github.com/IagoDantas/p-x402/blob/main/docs/for-agents.md): (English) how to pay a p-x402 API and how to sell through one, with a complete captured exchange, the error codes and what to do for each
+- [AGENTS.md](https://github.com/IagoDantas/p-x402/blob/main/AGENTS.md): (English) for agents changing this repository: layout, commands, how to run one test, rules that are easy to break, where each change belongs
+
+## Reference
+
+- [Protocol reference](https://github.com/IagoDantas/p-x402/blob/main/docs/protocolo.md): every header, field, facilitator endpoint, error code and flow rule (verify, handler, settle; settlement_pending; replay; expiry; dispute and refund)
+- [Error codes](https://github.com/IagoDantas/p-x402/blob/main/spec/test-vectors/error-codes.json): (English) machine-readable list of every stable error code with its group and meaning
+- [Test vectors](https://github.com/IagoDantas/p-x402/blob/main/spec/test-vectors/README.md): (English) language-neutral cases generated from the TypeScript code; the source of truth when a document disagrees
+- [Prepaid credit](https://github.com/IagoDantas/p-x402/blob/main/docs/prepaid-credit.md): (English) one Pix deposit, many calls with Ed25519 vouchers; guide, status and the full contract
+- [Architecture](https://github.com/IagoDantas/p-x402/blob/main/docs/arquitetura.md): components and a sequence diagram per flow (Mermaid)
+
+## Guides
+
+- [Quickstart](https://github.com/IagoDantas/p-x402/blob/main/docs/inicio-rapido.md): sell and buy in TypeScript and in Python against a local facilitator with the mock PSP
+- [Operating a facilitator](https://github.com/IagoDantas/p-x402/blob/main/docs/facilitator.md): environment variables, stores, AbacatePay and its webhook, limits, what personal data is and is not kept
+- [Python SDK](https://github.com/IagoDantas/p-x402/blob/main/sdks/python/README.md): (English) client (httpx) and server (FastAPI/Starlette); no prepaid credit
+- [README](https://github.com/IagoDantas/p-x402/blob/main/README.md): overview, live demo, what is real and what is simulated, what is built and what is planned
+
+## Optional
+
+- [Problem and motivation](https://github.com/IagoDantas/p-x402/blob/main/docs/README.MD): why Pix in x402, and the hackathon scope
+- [Public demo](https://github.com/IagoDantas/p-x402/blob/main/apps/demo-web/README.md): how the live demo at https://p-x402-demo.fly.dev works and is deployed
+- [Real-money run](https://github.com/IagoDantas/p-x402/blob/main/docs/real-pix-test.md): guarded procedure for a single R$ 1,00 Pix; never executed
+- [MVP guide](https://github.com/IagoDantas/p-x402/blob/main/docs/guia-mvp.md): historical guide to the first version, with manual curl tests

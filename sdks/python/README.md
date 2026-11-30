@@ -26,8 +26,10 @@ Not on PyPI yet. From a checkout of this repository:
 
 ```bash
 pip install ./sdks/python               # client and server core
-pip install "./sdks/python[fastapi]"    # plus the FastAPI / Starlette adapter
+pip install "./sdks/python[fastapi]"    # plus Starlette, for the FastAPI / Starlette adapter
 ```
+
+The `fastapi` extra installs Starlette only. To serve a FastAPI app, also run `pip install fastapi uvicorn`.
 
 ## Usage
 

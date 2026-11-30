@@ -11,7 +11,7 @@ A página é feita para quem nunca ouviu falar de x402 e tem dois minutos:
 - depois de uma compra, "Reenviar o mesmo comprovante" mostra a API recusando o mesmo pagamento (`402 charge_already_consumed`);
 - "Por que isso importa" e "Para quem desenvolve" (trechos de código, quem envia cada header e o registro completo de cada chamada) ficam abaixo.
 
-A página mostra só o fluxo `exact`: um Pix por compra. O crédito pré-pago (um depósito, muitas chamadas) não aparece aqui; ele roda no terminal com `bun run demo:credit`, veja [Crédito pré-pago](../../README.md#crédito-pré-pago).
+A página mostra só o fluxo `exact`: um Pix por compra. O crédito pré-pago (um depósito, muitas chamadas) não aparece aqui; ele roda no terminal com `bun run demo:credit`, veja [Crédito pré-pago](../../docs/prepaid-credit.md).
 
 ![Compra concluída e reenvio recusado](screenshots/fluxo.png)
 
@@ -106,7 +106,7 @@ Para trocar de modo durante o congelamento do código, sem mudar código:
 
 O passo a passo com comandos exatos, quem roda cada um, a saída esperada e como desfazer está em [DEPLOY-CHECKLIST.md](DEPLOY-CHECKLIST.md). Depois de cada mudança, `bun run demo:web:smoke <endereço> [mock|abacatepay]` confere a demo de ponta a ponta.
 
-Esta seção não foi executada: ninguém fez deploy, criou conta, registrou domínio ou cadastrou webhook. O desenho recomendado é um serviço só em `demo.p-x402.com`, servindo a página e a API na mesma origem, sem CORS. A landing em `p-x402.com` não muda, exceto pelo link do último passo.
+A demo está no ar em https://p-x402-demo.fly.dev, com o AbacatePay em modo de teste e o webhook cadastrado nesse endereço. O domínio `demo.p-x402.com` (passo 5) não foi configurado, por falta de acesso ao DNS: onde os passos abaixo dizem `demo.p-x402.com`, o endereço em uso é `p-x402-demo.fly.dev`. O desenho é um serviço só, servindo a página e a API na mesma origem, sem CORS.
 
 1. **Conta e CLI.** Crie a conta na Fly.io, instale o `flyctl` (`brew install flyctl`) e rode `fly auth login`.
 2. **App e volume.** Da raiz do repositório:

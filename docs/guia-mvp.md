@@ -1,8 +1,8 @@
 # Guia do MVP do p-x402
 
-Este guia explica o que a primeira versão faz, como as peças conversam, como os testes funcionam, como testar na mão e o que fazer daqui até a entrega do Hack Brasil (30/11, 23:59 de Brasília).
+> **Guia histórico.** Escrito em 25/11 para a primeira versão (PR [IagoDantas/p-x402#1](https://github.com/IagoDantas/p-x402/pull/1)), quando faltavam cinco dias para a entrega. O código mudou desde então: entraram o crédito pré-pago, o SDK Python, os vetores de teste e a demo pública. Para o estado atual, leia o [README](../README.md), o [início rápido](inicio-rapido.md) e a [referência do protocolo](protocolo.md). Os testes manuais com curl da seção 5.2 continuam valendo. A seção 6 é o plano da época e fica como registro.
 
-O código está no PR [IagoDantas/p-x402#1](https://github.com/IagoDantas/p-x402/pull/1), branch `mvp-round-trip`.
+Este guia explica o que a primeira versão faz, como as peças conversam, como os testes funcionam e como testar na mão.
 
 ---
 
@@ -122,7 +122,7 @@ Os motivos de falha mais comuns são estes:
 bun test
 ```
 
-São mais de 400 testes em 13 arquivos e rodam em menos de um segundo. Para rodar um arquivo só, ou só os testes cujo nome contém um texto:
+Hoje são mais de 800 testes TypeScript em 26 arquivos, e rodam em poucos segundos. A tabela abaixo cobre os arquivos do MVP; os de crédito pré-pago estão na seção 15 de [`prepaid-credit.md`](prepaid-credit.md#15-tests-mapped-to-invariants). Para rodar um arquivo só, ou só os testes cujo nome contém um texto:
 
 ```bash
 bun test apps/facilitator
