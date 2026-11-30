@@ -11,6 +11,8 @@ A página é feita para quem nunca ouviu falar de x402 e tem dois minutos:
 - depois de uma compra, "Reenviar o mesmo comprovante" mostra a API recusando o mesmo pagamento (`402 charge_already_consumed`);
 - "Por que isso importa" e "Para quem desenvolve" (trechos de código, quem envia cada header e o registro completo de cada chamada) ficam abaixo.
 
+A página mostra só o fluxo `exact`: um Pix por compra. O crédito pré-pago (um depósito, muitas chamadas) não aparece aqui; ele roda no terminal com `bun run demo:credit`, veja [Crédito pré-pago](../../README.md#crédito-pré-pago).
+
 ![Compra concluída e reenvio recusado](screenshots/fluxo.png)
 
 ## Rodar localmente
