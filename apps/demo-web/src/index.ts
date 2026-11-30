@@ -45,6 +45,9 @@ function main() {
     chargesPerIpPerMinute: config.chargesPerIpPerMinute,
     merchantChargesPerMinute: config.merchantChargesPerMinute,
     ...(config.stepTimeoutSeconds ? { stepTimeoutMs: config.stepTimeoutSeconds * 1000 } : {}),
+    ...(config.credit
+      ? { credit: true, creditRunsPerIpPerHour: config.creditRunsPerIpPerHour }
+      : {}),
   })
   wireWebhooks?.((request) => demo.facilitatorFetch(request))
 
@@ -65,7 +68,7 @@ function main() {
     fetch: demo.app.fetch,
   })
   console.log(
-    `p-x402 demo (PSP ${provider.name}, ${config.dbPath ? "sqlite" : "memória"}) em ${server.url}`,
+    `p-x402 demo (PSP ${provider.name}, ${config.dbPath ? "sqlite" : "memória"}${config.credit ? ", crédito pré-pago ligado" : ""}) em ${server.url}`,
   )
   if (provider.name !== "mock") {
     console.log(`webhook do PSP: <endereço público>/facilitator/webhooks/pix`)

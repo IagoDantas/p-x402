@@ -5,284 +5,404 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>p-x402 — HTTP 402 pago com Pix</title>
 <meta name="description" content="Uma API responde 402 Payment Required com uma cobrança Pix. O agente de IA paga e recebe o recurso, sem cadastro nem chave de API.">
-<meta name="theme-color" content="#08090a">
+<meta name="theme-color" content="#072a2e">
 <link rel="icon" href="icon.ico" sizes="any">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/BigShouldersDisplay-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/SchibstedGrotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/IBMPlexMono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  /* Fontes servidas daqui mesmo (docs/fonts), licença SIL OFL. Sem pedido a terceiros. */
+  @font-face { font-family: "Big Shoulders Display"; src: url("fonts/BigShouldersDisplay-latin-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Schibsted Grotesk"; src: url("fonts/SchibstedGrotesk-latin-var.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-latin-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-latin-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-latin-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
   :root {
-    --bg: #08090a;
-    --bg-2: #0d0e10;
-    --panel: #111214;
-    --panel-2: #16171a;
-    --line: rgba(255,255,255,.08);
-    --line-2: rgba(255,255,255,.14);
-    --text: #f7f8f8;
-    --text-2: #b4b8bd;
-    --muted: #8a8f98;
-    --faint: #767b84;
-    --green: #32d583;
-    --green-2: #12b76a;
-    --green-glow: rgba(50,213,131,.35);
-    --amber: #fdb022;
-    --red: #f97066;
-    --blue: #84adff;
-    --radius: 14px;
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --display: "Space Grotesk", Inter, system-ui, sans-serif;
-    --sans: Inter, system-ui, -apple-system, sans-serif;
-    /* Escala tipográfica: display > h2 > statement > h3 > lede > body > small > label */
-    --fs-display: clamp(48px, 7.6vw, 96px);
-    --fs-h2: clamp(40px, 5.6vw, 68px);
-    --fs-statement: clamp(32px, 4.6vw, 54px);
-    --fs-h3: 18px;
-    --fs-lede: clamp(18px, 1.6vw, 20px);
-    --fs-body: 15px;
-    --fs-small: 13px;
-    --fs-label: 11px;
-    --mono: "JetBrains Mono", ui-monospace, monospace;
+    /* Campo: verde-petróleo. Papel: bobina térmica fria. Tinta: impressão. */
+    --field: #072a2e;
+    --field-2: #041c1f;
+    --field-3: #155159;
+    --paper: #eef4f1;
+    --paper-2: #dce7e3;
+    --print: #1b2f31;
+    --print-2: #3a5250;
+    --print-soft: #4e6664;
+    --cyan: #5eebd6;
+    --on-field: #e7f1ee;
+    --on-field-2: #a9c9c4;
+    --line-field: rgba(231,241,238,.16);
+    /* Estado: 402 a pagar (vermelho de carimbo), 200 pago (verde-azulado). */
+    --due: #d9452b;
+    --due-text: #b5361f;
+    --due-on-field: #ff8a73;
+    --paid: #0e8c7e;
+    --paid-text: #0a6b61;
+    --display: "Big Shoulders Display", "Arial Narrow", "Helvetica Neue", Impact, sans-serif;
+    --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --fs-display: clamp(52px, 7.4vw, 112px);
+    --fs-h2: clamp(44px, 6.2vw, 92px);
+    --fs-lede: clamp(17px, 1.45vw, 19px);
+    --ease-out: cubic-bezier(.23, 1, .32, 1);
+    --nav-h: 64px;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; overflow-x: clip; color-scheme: dark; }
+  html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 12px); color-scheme: dark; }
   body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    margin: 0; background: var(--field); color: var(--on-field);
+    font: 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased;
+    font-variant-ligatures: none; overflow-x: hidden;
   }
-  a { color: inherit; text-decoration: none; }
-  :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 6px; }
-  code { font-family: var(--mono); font-size: .9em; color: var(--text); background: rgba(255,255,255,.06); padding: 1px 6px; border-radius: 5px; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-  @media (max-width: 600px) { .wrap { padding: 0 16px; } }
+  a { color: inherit; }
+  img { max-width: 100%; }
+  :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+  .paper :focus-visible, .tape :focus-visible, .bill :focus-visible { outline-color: var(--print); }
+  .paper .slip :focus-visible { outline-color: var(--cyan); }
+  code { font-family: var(--mono); font-size: .86em; background: var(--paper-2); padding: 1px 6px; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 40px; }
+  .skip { position: absolute; left: 12px; top: -80px; z-index: 100; background: var(--paper); color: var(--print); padding: 10px 14px; font: 600 14px var(--mono); }
+  .skip:focus { top: 12px; }
 
   /* ---------- Nav ---------- */
-  nav {
-    position: sticky; top: 0; z-index: 50;
-    background: rgba(8,9,10,.72); backdrop-filter: saturate(180%) blur(14px);
-    border-bottom: 1px solid var(--line);
-  }
-  nav .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
-  .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.01em; }
-  .logo-mark {
-    width: 22px; height: 22px; border-radius: 6px;
-    background: linear-gradient(135deg, var(--green), #0b7a48);
-    display: grid; place-items: center; font: 600 10px var(--mono); color: #03160c;
-  }
-  .nav-links { display: flex; gap: 24px; margin-left: 12px; font-size: 14px; color: var(--text-2); }
-  .nav-links a:hover { color: var(--text); }
-  .nav-cta { margin-left: auto; }
-  @media (max-width: 760px) { .nav-links { display: none; } }
+  nav { position: sticky; top: 0; z-index: 50; background: var(--field); border-bottom: 1px solid var(--line-field); }
+  nav .wrap { display: flex; align-items: center; gap: 28px; height: var(--nav-h); }
+  .logo { display: flex; align-items: center; gap: 10px; font: 600 16px var(--mono); text-decoration: none; letter-spacing: -.01em; }
+  .logo b { font: 900 22px/1 var(--display); background: var(--paper); color: var(--field); padding: 3px 6px 2px; letter-spacing: .02em; }
+  .nav-links { display: flex; gap: 26px; margin-left: auto; font-size: 14.5px; }
+  .nav-links a { text-decoration: none; color: var(--on-field-2); padding: 6px 0; }
+  .nav-links a:hover { color: var(--on-field); }
+  .nav-gh { font: 500 13.5px var(--mono); color: var(--on-field-2); text-underline-offset: 5px; }
+  .nav-gh:hover { color: var(--on-field); }
+  .nav-cta { font: 600 13.5px var(--mono); text-decoration: none; background: var(--cyan); color: var(--field-2); padding: 9px 14px; white-space: nowrap; transition: background-color 150ms ease; }
+  .nav-cta:hover { background: var(--paper); }
 
+  /* ---------- Botões ---------- */
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .btn {
-    display: inline-flex; align-items: center; gap: 8px;
-    font: 500 14px var(--sans); padding: 9px 16px; border-radius: 999px;
-    border: 1px solid var(--line-2); color: var(--text); background: rgba(255,255,255,.03);
-    transition: background-color 150ms ease, border-color 150ms ease, transform 160ms var(--ease-out);
+    font: 500 15px var(--mono); text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
+    padding: 15px 20px; border: 1px solid rgba(231,241,238,.4); color: var(--on-field);
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 160ms var(--ease-out);
   }
-  .btn.primary { background: var(--text); color: #08090a; border-color: var(--text); }
-  .btn .arr { transition: transform 200ms var(--ease-out); }
-  .btn:active { transform: scale(.97); }
-  @media (hover: hover) and (pointer: fine) {
-    .btn:hover { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.22); }
-    .btn.primary:hover { background: #fff; }
-    .btn:hover .arr { transform: translateX(3px); }
-  }
+  .btn:hover { border-color: var(--on-field); }
+  .btn:active { transform: scale(.98); }
+  .btn.primary { background: var(--paper); color: var(--field-2); border-color: var(--paper); font-weight: 600; padding: 15px 22px; }
+  .btn.primary:hover { background: var(--cyan); border-color: var(--cyan); }
+  .btn.primary .st { font-size: 11px; background: var(--field-2); color: var(--paper); padding: 2px 6px; letter-spacing: .04em; }
+  .btn.ghost { border-color: transparent; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: rgba(231,241,238,.45); padding-left: 6px; padding-right: 6px; }
+  .btn.ghost:hover { border-color: transparent; text-decoration-color: var(--on-field); }
+  .arr { display: inline-block; width: .55em; height: .55em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); margin: 0 2px .3em 2px; }
 
   /* ---------- Hero ---------- */
-  .hero { position: relative; padding: 120px 0 40px; isolation: isolate; }
-  h1 {
-    font: 600 var(--fs-display)/1.02 var(--display); letter-spacing: -.04em;
-    margin: 0 0 28px; max-width: 980px; text-wrap: balance;
-  }
-  h1 .glow, .quote em { font-style: normal; color: var(--green); }
-  .sub { font-size: var(--fs-lede); line-height: 1.55; color: var(--text-2); max-width: 600px; margin: 0 0 36px; letter-spacing: -.01em; }
-  .sub b { color: var(--text); font-weight: 500; }
-  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
-  .hero-meta { margin: 20px 0 0; font-size: var(--fs-small); color: var(--muted); }
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; align-items: start; }
+  .hero-copy { padding: 44px 0 40px; }
+  h1 { font: 800 var(--fs-display)/.88 var(--display); letter-spacing: -.01em; text-transform: uppercase; margin: 0 0 34px; }
+  h1 .pix { display: inline-block; color: var(--field-2); background: var(--cyan); padding: .15em .12em 0; margin-top: .05em; }
+  .sub { font-size: var(--fs-lede); line-height: 1.5; max-width: 33em; color: var(--on-field-2); margin: 0 0 32px; }
+  .sub b { color: var(--on-field); font-weight: 500; }
+  .meta { margin: 28px 0 0; font: 12.5px/1.7 var(--mono); color: var(--on-field-2); max-width: 54em; }
 
-  /* ---------- Janela de demo (estilo Linear) ---------- */
-  .stage { position: relative; margin-top: 80px; }
-  .stage::before { /* luz sob a janela */
-    content: ""; position: absolute; left: 8%; right: 8%; top: -1px; height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent);
-  }
-  .window {
-    background: linear-gradient(180deg, var(--panel) 0%, var(--bg-2) 100%);
-    border: 1px solid var(--line-2); border-radius: 16px; overflow: hidden;
-    box-shadow: 0 40px 120px -20px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.06);
-  }
-  .win-bar {
-    display: flex; align-items: center; gap: 14px; padding: 12px 16px;
-    border-bottom: 1px solid var(--line); font: 12px var(--mono); color: var(--muted);
-  }
-  .dots { display: flex; gap: 7px; } .dots i { width: 11px; height: 11px; border-radius: 50%; background: #2a2c30; display: block; }
-  .win-bar .url { flex: 1; text-align: center; }
-  .win-bar .live { display: flex; align-items: center; gap: 6px; color: var(--muted); }
-  .win-bar .live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+  /* Os quatro tempos, logo abaixo da chamada */
+  .ribbon { list-style: none; margin: 40px 0 0; padding: 0; display: flex; flex-wrap: wrap; border-top: 1px solid var(--line-field); font: 13px var(--mono); color: var(--on-field-2); }
+  .ribbon li { display: flex; align-items: baseline; gap: 10px; padding: 16px 22px 0 0; margin-right: 22px; border-right: 1px solid var(--line-field); }
+  .ribbon li:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
+  .ribbon b { font: 800 30px/1 var(--display); color: var(--on-field); }
+  .ribbon b.r { color: var(--due-on-field); }
+  .ribbon b.c { color: var(--cyan); }
 
-  .win-body { display: grid; grid-template-columns: 1.35fr 1fr; min-height: 420px; }
-  .pane { padding: 22px; min-width: 0; }
-  .pane + .pane { border-left: 1px solid var(--line); background: rgba(255,255,255,.012); }
-  .pane-title { font: 500 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 16px; display: flex; justify-content: space-between; }
-  .log { font: 13px/1.75 var(--mono); color: var(--text-2); white-space: pre-wrap; word-break: break-word; margin: 0; }
-  .log .d { color: var(--muted); } .log .k { color: var(--blue); } .log .w { color: var(--amber); } .log .g { color: var(--green); }
-  .log .line { display: block; opacity: 0; transform: translateY(4px); transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out); }
-  .log .line.on { opacity: 1; transform: none; }
+  /* ---------- Recibo (a troca HTTP impressa) ---------- */
+  .printer { position: relative; padding-bottom: 72px; }
+  .slot { height: 30px; background: var(--field-2); margin: 0 -14px; position: relative; z-index: 1; box-shadow: inset 0 -8px 12px rgba(0,0,0,.45); display: flex; justify-content: space-between; align-items: center; padding: 0 14px; font: 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--on-field-2); }
+  .slot::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 3px; background: #03181a; }
+  .replay { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--cyan); background: none; border: 0; padding: 6px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; display: none; }
+  .js .replay { display: block; }
+  .replay:focus-visible { outline-offset: -2px; }
+  .tape, .bill {
+    position: relative; background-color: var(--paper); color: var(--print);
+    background-image: linear-gradient(90deg, rgba(27,47,49,.035) 0 1px, transparent 1px 100%); background-size: 3px 100%;
+    -webkit-mask: linear-gradient(#000,#000) top/100% calc(100% - 11px) no-repeat, conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) bottom/14px 11px repeat-x;
+            mask: linear-gradient(#000,#000) top/100% calc(100% - 11px) no-repeat, conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) bottom/14px 11px repeat-x;
+  }
+  .tape { font: 13px/1.62 var(--mono); padding: 22px 26px 46px; margin-top: -3px; }
+  .tape p { margin: 0; }
+  .tape-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px dashed var(--print-soft); padding-bottom: 12px; margin-bottom: 14px; }
+  .tape-head strong { font: 900 26px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
+  .sim { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; background: var(--print); color: var(--paper); padding: 3px 8px; font-weight: 600; white-space: nowrap; }
+  .ln { display: flex; gap: 8px; min-width: 0; }
+  .ln .k { white-space: nowrap; }
+  .ln .d { flex: 1; min-width: 16px; border-bottom: 2px dotted rgba(27,47,49,.45); transform: translateY(-6px); }
+  .ln .v { white-space: nowrap; font-weight: 600; text-align: right; }
+  .tape .dir { color: var(--print-soft); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; margin: 16px 0 2px; }
+  .req { font-weight: 600; }
+  .hdr b { font-weight: 600; }
+  .hdr i { font-style: normal; color: var(--print-soft); white-space: nowrap; }
+  .srow { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 2px 0 10px; }
+  .status { font-size: 15px; line-height: 1.35; font-weight: 600; }
+  .status .proto { font-size: 12px; font-weight: 400; color: var(--print-soft); }
+  .status small { font-size: 11.5px; margin-top: 4px; display: block; font-weight: 400; color: var(--print-soft); }
+  .brcode { font-size: 11.5px; word-break: break-all; background: var(--paper-2); padding: 8px 10px; margin: 6px 0 0; line-height: 1.5; }
+  .tape .event { text-align: center; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin: 18px 0 16px; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .event::before, .event::after { content: ""; flex: 1; border-top: 1px solid var(--print); }
+  .body-json { font-size: 12px; color: var(--print-soft); }
+  .total { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid var(--print); border-bottom: 2px solid var(--print); padding: 10px 0 8px; margin: 18px 0 10px; }
+  .total span { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+  .total b { font: 900 56px/.9 var(--display); }
+  .tape .foot { margin-top: 14px; font-size: 11px; color: var(--print-soft); text-align: center; line-height: 1.5; }
 
-  .agent-card { border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: var(--panel-2); margin-bottom: 14px; }
-  .charge { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
-  .charge .v { font: 600 30px var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-  .charge .l { font-size: 12px; color: var(--muted); }
-  .brcode { font: 11px var(--mono); color: var(--muted); word-break: break-all; margin-top: 8px; }
-  .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .checks li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); transition: color 200ms ease; }
-  .checks li .ic {
-    width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line-2); flex: none;
-    display: grid; place-items: center; font-size: 11px; color: transparent; transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+  /* Carimbos */
+  .stamp { flex: none; font: 900 16px/.8 var(--display); text-align: center; padding: 10px 14px 8px; border: 5px solid currentColor; border-radius: 6px; mix-blend-mode: multiply; opacity: .9; pointer-events: none; margin-right: 4px; transform: rotate(var(--r, 0deg)); }
+  .stamp .big { display: block; font-size: 84px; letter-spacing: -.01em; }
+  .stamp .small { display: block; font: 600 11.5px var(--mono); letter-spacing: .18em; text-transform: uppercase; margin-top: 8px; }
+  .stamp.due { color: var(--due); --r: -7deg; }
+  .stamp.paid { color: var(--paid); --r: 5deg; }
+  .stamp.due .small { color: var(--due-text); } .stamp.paid .small { color: var(--paid-text); }
+
+  /* Impressão linha a linha: só com JS e sem preferência por menos movimento */
+  @media (prefers-reduced-motion: no-preference) {
+    .js .tape.printing [data-p] { opacity: 0; transform: translateY(-4px); }
+    .js .tape [data-p] { transition: opacity 180ms linear, transform 180ms ease-out; }
+    .js .tape.printing [data-p].on { opacity: 1; transform: none; }
+    .js .tape.printing .stamp[data-p] { transform: rotate(var(--r)) scale(1.25); }
+    .js .tape .stamp[data-p] { transition: opacity 120ms linear, transform 220ms cubic-bezier(.2, 1.4, .4, 1); }
+    .js .tape.printing .stamp[data-p].on { opacity: .9; transform: rotate(var(--r)) scale(1); }
   }
-  .checks li.ok { color: var(--text); }
-  .checks li.ok .ic { background: var(--green); border-color: var(--green); color: #03160c; }
-  .pay-btn {
-    width: 100%; margin-top: 16px; padding: 11px; border-radius: 10px; border: 1px solid var(--line-2);
-    background: rgba(255,255,255,.04); color: var(--muted); font: 500 14px var(--sans); transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
-  }
-  .pay-btn.ready { background: var(--green); color: #03160c; border-color: var(--green); }
-  .pay-btn.done { background: transparent; color: var(--green); border-color: rgba(50,213,131,.4); }
-  @media (max-width: 600px) { .win-bar .url { display: none; } .win-bar .live { margin-left: auto; } }
-  @media (max-width: 860px) { .win-body { grid-template-columns: 1fr; } .pane + .pane { border-left: 0; border-top: 1px solid var(--line); } }
 
   /* ---------- Seções ---------- */
-  section.block { padding: 130px 0; position: relative; }
-  .statement { font: 500 var(--fs-statement)/1.12 var(--display); letter-spacing: -.03em; max-width: 960px; margin: 0; text-wrap: pretty; }
-  .statement span { color: var(--faint); }
-  h2 { font: 600 var(--fs-h2)/1.04 var(--display); letter-spacing: -.035em; margin: 0 0 18px; text-wrap: balance; }
-  h3 { font-family: var(--sans); letter-spacing: -.015em; color: var(--text); }
-  .lede { color: var(--text-2); font-size: var(--fs-lede); line-height: 1.6; max-width: 520px; margin: 0; }
-  .split { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 64px; align-items: end; margin-bottom: 64px; }
-  @media (max-width: 860px) { .split { grid-template-columns: 1fr; gap: 20px; } section.block { padding: 90px 0; } }
+  section { position: relative; padding: 120px 0; }
+  .paper { background: var(--paper); color: var(--print); }
+  h2 { font: 800 var(--fs-h2)/.9 var(--display); text-transform: uppercase; margin: 0; letter-spacing: -.005em; text-wrap: balance; }
+  h2 em { font-style: normal; color: var(--cyan); }
+  .paper h2 em { color: var(--paid); }
+  .lede { font-size: var(--fs-lede); line-height: 1.5; margin: 0; max-width: 34em; color: var(--on-field-2); }
+  .paper .lede { color: var(--print-2); }
+  .lede a, .src a { text-underline-offset: 4px; text-decoration-thickness: 2px; }
+  .paper .lede a { color: var(--print); text-decoration-color: var(--paid); }
+  .head { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); gap: 56px; align-items: end; margin-bottom: 72px; }
 
-  /* Figuras (estilo Linear FIG 0.x) */
-  .figs { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 80px; border-top: 1px solid var(--line); }
-  .fig { padding: 28px 28px 0 0; }
-  .fig + .fig { border-left: 1px solid var(--line); padding-left: 28px; }
-  .fig svg { width: 100%; height: 170px; margin: 18px 0 22px; }
-  .fig h3 { font-size: var(--fs-h3); font-weight: 600; margin: 0 0 8px; }
-  .fig p { margin: 0; color: var(--muted); font-size: var(--fs-body); line-height: 1.55; max-width: 290px; }
-  @media (max-width: 860px) { .figs { grid-template-columns: 1fr; } .fig + .fig { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; } }
+  /* ---------- Problema ---------- */
+  .statement { max-width: 1040px; }
+  .statement-rest { font-size: clamp(20px, 2.3vw, 30px); line-height: 1.3; max-width: 30em; margin: 28px 0 0; color: var(--print-2); letter-spacing: -.01em; }
+  .blocks { list-style: none; margin: 80px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--print); border-bottom: 2px solid var(--print); }
+  .block { padding: 26px 26px 34px; }
+  .block + .block { border-left: 2px dotted rgba(27,47,49,.45); }
+  .block .tag { font: 12px var(--mono); color: var(--print-soft); display: flex; justify-content: space-between; gap: 10px; white-space: nowrap; }
+  .block .tag b { color: var(--due-text); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  .block .word { display: block; font: 900 clamp(48px, 5.4vw, 76px)/.85 var(--display); text-transform: uppercase; margin: 14px 0 22px; color: var(--print); width: max-content; max-width: 100%; position: relative; }
+  .block .word::after { content: ""; position: absolute; left: -.06em; right: -.06em; top: 45%; height: .115em; background: var(--due); transform: rotate(-2deg); transform-origin: left center; }
+  /* O risco acompanha a rolagem: --p vai de 0 a 1 conforme o bloco sobe na tela (só com JS e sem "reduzir movimento") */
+  .strike .block .word::after { transform: rotate(-2deg) scaleX(var(--p, 0)); transition: transform 90ms linear; }
+  .block h3, .step h3, .rule h3 { font: 700 21px/1.2 var(--sans); margin: 0 0 6px; letter-spacing: -.01em; }
+  .block p, .step p { margin: 0; font-size: 15.5px; color: var(--print-2); line-height: 1.5; }
 
-  /* Fluxo */
-  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-  .flow-step { background: var(--bg); padding: 28px 24px 30px; position: relative; }
-  .flow-step .n { font: var(--fs-label) var(--mono); color: var(--faint); letter-spacing: .1em; }
-  .flow-step .chip { display: inline-block; margin: 22px 0 18px; font: 12px var(--mono); padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line-2); color: var(--text-2); }
-  .flow-step.hl .chip { color: var(--green); border-color: rgba(50,213,131,.35); background: rgba(50,213,131,.06); }
-  .flow-step h3 { font-size: var(--fs-h3); font-weight: 600; margin: 0 0 8px; }
-  .flow-step p { font-size: var(--fs-body); line-height: 1.55; color: var(--muted); margin: 0; }
-  @media (max-width: 860px) { .flow { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 480px) { .flow { grid-template-columns: 1fr; } }
+  .stats-lede { max-width: 26em; font: 500 clamp(22px, 2.5vw, 32px)/1.25 var(--sans); letter-spacing: -.015em; margin: 0 0 56px; }
+  .stats-lede span { color: var(--cyan); }
+  .stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line-field); }
+  .stat { padding: 26px 24px 0 0; }
+  .stat + .stat { border-left: 1px solid var(--line-field); padding-left: 24px; }
+  .stat b { display: block; font: 800 clamp(44px, 5vw, 68px)/.85 var(--display); color: var(--cyan); margin-bottom: 14px; text-transform: uppercase; white-space: nowrap; }
+  .stat span { color: var(--on-field-2); font-size: 15px; line-height: 1.4; display: block; max-width: 16em; }
+  .src { margin: 40px 0 0; font: 12.5px/1.7 var(--mono); color: var(--on-field-2); max-width: 60em; }
 
-  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
-  .card {
-    border: 1px solid var(--line); border-radius: var(--radius); padding: 28px;
-    background: linear-gradient(180deg, rgba(255,255,255,.025), transparent);
-  }
-  .card h3 { margin: 0 0 8px; font: 600 22px/1.2 var(--display); letter-spacing: -.02em; }
-  .card p { margin: 0 0 20px; color: var(--text-2); font-size: var(--fs-body); line-height: 1.55; }
-  .card pre { margin: 0; font: 12.5px/1.7 var(--mono); color: var(--text-2); background: #060707; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
-  .card pre .c { color: var(--faint); } .card pre .s { color: var(--green); } .card pre .f { color: var(--blue); }
-  @media (max-width: 860px) { .duo { grid-template-columns: 1fr; } }
+  /* ---------- Como funciona ---------- */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--print); border-bottom: 2px solid var(--print); }
+  .step { padding: 26px 26px 34px; }
+  .step + .step { border-left: 2px dotted rgba(27,47,49,.45); }
+  .step .n { font: 12px var(--mono); color: var(--print-soft); display: flex; justify-content: space-between; gap: 10px; }
+  .step .code { font: 900 84px/.8 var(--display); display: block; margin: 12px 0 20px; }
+  .step .code.due { color: var(--due); }
+  .step .code.paid { color: var(--paid); }
+  /* Os quatro passos sobem e aparecem conforme a rolagem: --s vai de 0 a 1 (só com JS e sem "reduzir movimento") */
+  .rise { overflow: hidden; }
+  .rise .step { opacity: var(--s, 0); transform: translateY(calc((1 - var(--s, 0)) * 36px)); transition: opacity 90ms linear, transform 90ms linear; }
+  .chip { font: 600 12.5px var(--mono); display: inline-block; border: 1.5px solid var(--print); padding: 2px 8px; margin-bottom: 16px; }
+  .duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin-top: 72px; }
+  .slip { background: var(--field); color: var(--on-field); padding-bottom: 24px; }
+  .slip-top { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; border-bottom: 1px dashed rgba(231,241,238,.3); font: 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--on-field-2); }
+  .slip-top b { color: var(--cyan); font-weight: 600; }
+  .slip h3 { font: 800 40px/.95 var(--display); text-transform: uppercase; margin: 22px 24px 8px; }
+  .slip p { margin: 0 24px 18px; color: var(--on-field-2); font-size: 15.5px; }
+  .slip p code { background: var(--field-3); color: var(--on-field); }
+  .slip pre { margin: 0 24px; padding: 18px; background: var(--field-2); font: 13.5px/1.65 var(--mono); overflow-x: auto; color: #cfe3df; }
+  .slip pre .f { color: var(--cyan); } .slip pre .s { color: #ffc7a8; } .slip pre .c { color: #8fb3ae; }
+  .langs { margin: 28px 0 0; font: 13px var(--mono); color: var(--print-soft); }
 
-  /* Tarifas (toque Stripe) */
-  .fees { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; position: relative; background: var(--bg-2); }
-  .fees-inner { position: relative; z-index: 1; padding: 36px; display: grid; gap: 22px; }
-  .bar-row { display: grid; grid-template-columns: 260px 1fr 90px; gap: 20px; align-items: center; }
-  .bar-row .lbl { font-size: var(--fs-body); font-weight: 500; color: var(--text-2); }
-  .bar-row .lbl small { display: block; font: 400 var(--fs-label) var(--mono); color: var(--faint); margin-top: 2px; }
-  .bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; }
-  .bar i { display: block; height: 100%; width: calc(var(--w) * 1%); border-radius: inherit; transform: scaleX(0); transform-origin: left; transition: transform 900ms var(--ease-out) 150ms; }
-  .fees.in .bar i { transform: scaleX(1); }
-  .bar-row .val { font: 500 18px var(--mono); text-align: right; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .bar-row.r .bar i { background: linear-gradient(90deg, #b42318, var(--red)); } .bar-row.r .val { color: var(--red); }
-  .bar-row.a .bar i { background: linear-gradient(90deg, #b54708, var(--amber)); } .bar-row.a .val { color: var(--amber); }
-  .bar-row.g .bar i { background: linear-gradient(90deg, var(--green-2), var(--green)); } .bar-row.g .val { color: var(--green); }
-  .bar-row.g { padding-top: 22px; border-top: 1px solid var(--line); }
-  .bar-row.g .lbl { color: var(--text); }
-  .fees-note { position: relative; z-index: 1; padding: 16px 36px; border-top: 1px solid var(--line); font-size: var(--fs-small); line-height: 1.55; color: var(--muted); background: rgba(0,0,0,.25); }
-  @media (max-width: 760px) { .bar-row { grid-template-columns: 1fr 70px; } .bar-row .bar { grid-column: 1 / -1; grid-row: 2; } .fees-inner { padding: 24px; } .fees-note { padding: 16px 24px; } }
+  /* ---------- A conta ---------- */
+  .bill { padding: 12px 40px 44px; }
+  .bill-head { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--print-soft); font: 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--print-soft); }
+  .fee { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr) 200px; gap: 28px; align-items: center; padding: 22px 0; border-bottom: 2px dotted rgba(27,47,49,.4); }
+  .fee .lbl { font: 700 19px/1.25 var(--sans); letter-spacing: -.01em; }
+  .fee .lbl small { display: block; font: 400 12.5px var(--mono); color: var(--print-soft); margin-top: 4px; letter-spacing: 0; }
+  .meter { height: 22px; background: var(--paper-2); position: relative; }
+  .meter i { display: block; height: 100%; width: calc(var(--w) * 1%); background: var(--due); }
+  .meter i.hatch { background: repeating-linear-gradient(-45deg, var(--due) 0 6px, transparent 6px 12px); }
+  .fee .val { font: 900 64px/.8 var(--display); text-align: right; color: var(--due); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fee .val small { display: block; font: 600 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; margin-top: 8px; color: var(--due-text); white-space: normal; }
+  .fee.mid .meter i { background: var(--print-2); } .fee.mid .val { color: var(--print); } .fee.mid .val small { color: var(--print-2); }
+  .fee.good { border-bottom: 0; border-top: 2px solid var(--print); margin-top: -2px; padding-top: 30px; }
+  .fee.good .meter i { background: var(--paid); } .fee.good .val { color: var(--paid); font-size: 96px; } .fee.good .val small { color: var(--paid-text); }
+  .bill-note { margin: 18px 0 0; padding-top: 16px; border-top: 1px dashed var(--print-soft); font: 12.5px/1.65 var(--mono); color: var(--print-2); }
+  .bill-note b { font-weight: 600; color: var(--print); }
 
-  /* Segurança */
-  .rules { display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; border-top: 1px solid var(--line); }
-  .rule { padding: 24px 0 26px; border-bottom: 1px solid var(--line); }
-  .rule h3 { margin: 0 0 6px; font-size: var(--fs-h3); font-weight: 600; }
-  .rule p { margin: 0; font-size: var(--fs-body); line-height: 1.55; color: var(--muted); max-width: 46ch; text-wrap: pretty; }
-  @media (max-width: 860px) { .rules { grid-template-columns: 1fr; } }
-  .quote {
-    margin-top: 96px; text-align: center; font: 500 var(--fs-statement)/1.12 var(--display); letter-spacing: -.03em;
-  }
-  .quote small { display: block; margin-top: 16px; font: 400 var(--fs-lede) var(--sans); letter-spacing: -.01em; color: var(--text-2); }
+  /* ---------- Segurança ---------- */
+  .rules { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; border-top: 2px solid var(--print); }
+  .rule { padding: 22px 0 24px 44px; border-bottom: 2px dotted rgba(27,47,49,.4); position: relative; }
+  .rule::before { content: ""; position: absolute; left: 0; top: 24px; width: 24px; height: 24px; border: 2px solid var(--print); }
+  .rule::after { content: ""; position: absolute; left: 8px; top: 25px; width: 8px; height: 15px; border: solid var(--paid); border-width: 0 4px 4px 0; transform: rotate(40deg); }
+  .rule p { margin: 0; font-size: 15.5px; line-height: 1.5; color: var(--print-2); max-width: 46ch; }
+  .direct { margin-top: 110px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; align-items: center; }
+  .quote { font: 800 var(--fs-h2)/.9 var(--display); text-transform: uppercase; margin: 0; }
+  .quote em { font-style: normal; background: var(--field); color: var(--cyan); padding: .1em .12em 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; line-height: 1.12; }
+  .quote small { display: block; margin-top: 28px; font: 400 var(--fs-lede)/1.5 var(--sans); text-transform: none; color: var(--print-2); letter-spacing: 0; }
+  .route { font: 12.5px/1.5 var(--mono); }
+  .route-row { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; align-items: center; gap: 14px; }
+  .pole { border: 2px solid var(--print); padding: 12px 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: 12px; background: var(--paper); }
+  .pole small { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--print-soft); margin-top: 2px; }
+  .pole.to { background: var(--print); color: var(--paper); } .pole.to small { color: #b9cbc7; }
+  .wire { position: relative; height: 2px; background: var(--print); }
+  .wire::after { content: ""; position: absolute; right: -1px; top: -6px; border: 7px solid transparent; border-left-color: var(--print); border-right: 0; }
+  .wire b { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--cyan); color: var(--field-2); font: 900 26px/1 var(--display); padding: 6px 10px 4px; white-space: nowrap; }
+  .aside { margin: 26px auto 0; width: max-content; max-width: 100%; border: 2px dotted rgba(27,47,49,.55); padding: 10px 14px; color: var(--print-2); text-align: center; }
+  .aside b { color: var(--print); font-weight: 600; }
 
-  /* Vídeo */
-  .video { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #000; }
+  /* ---------- Vídeo ---------- */
+  .video { position: relative; aspect-ratio: 16 / 9; background: var(--field-2); margin-top: 48px; }
   .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .poster { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(18px, 4vw, 48px); text-decoration: none; color: var(--on-field); border: 1px solid var(--line-field); }
+  .poster .big { font: 900 clamp(64px, 17vw, 240px)/.8 var(--display); text-transform: uppercase; letter-spacing: -.01em; }
+  .poster .big i { font-style: normal; color: var(--due-on-field); } .poster .big u { text-decoration: none; color: var(--cyan); }
+  .poster .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; font: 12.5px var(--mono); color: var(--on-field-2); }
+  .poster .play { display: inline-flex; align-items: center; gap: 12px; background: var(--paper); color: var(--field-2); font: 600 15px var(--mono); padding: 15px 22px; transition: background-color 150ms ease; }
+  .poster:hover .play { background: var(--cyan); }
+  .poster .play::before { content: ""; border: 7px solid transparent; border-left: 11px solid currentColor; border-right: 0; }
 
-  /* Time */
-  .team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .member {
-    border: 1px solid var(--line); border-radius: var(--radius); padding: 28px;
-    background: linear-gradient(180deg, rgba(255,255,255,.025), transparent);
+  /* ---------- Time ---------- */
+  .team { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--print); border-bottom: 2px solid var(--print); }
+  .member { padding: 28px 26px 30px; }
+  .member + .member { border-left: 2px dotted rgba(27,47,49,.45); }
+  .avatar { width: 168px; height: 168px; display: block; object-fit: cover; background: var(--paper-2); margin-bottom: 24px; }
+  .member h3 { margin: 0; font: 800 clamp(34px, 3.4vw, 46px)/.92 var(--display); text-transform: uppercase; }
+
+  /* ---------- Final ---------- */
+  .final { padding: 130px 0 120px; }
+  .final h2 { margin-bottom: 40px; }
+  footer { background: var(--field-2); padding: 28px 0 44px; font: 12.5px/1.7 var(--mono); color: var(--on-field-2); }
+  footer b { color: var(--on-field); font-weight: 600; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px 40px; flex-wrap: wrap; }
+
+  /* Itens de grid nunca alargam a página */
+  .hero .wrap > *, .head > *, .blocks > *, .stats > *, .steps > *, .duo > *, .fee > *, .rules > *, .direct > *, .team > * { min-width: 0; }
+
+  /* ---------- Responsivo ---------- */
+  @media (min-width: 1081px) {
+    .tape { transform: rotate(.9deg); transform-origin: 50% 0; }
+    .hero-copy { position: sticky; top: var(--nav-h); display: flex; flex-direction: column; min-height: min(calc(100vh - var(--nav-h)), 840px); }
+    .hero-copy .ribbon { margin-top: auto; }
+    .hero-copy .meta { margin-bottom: 32px; }
   }
-  .avatar {
-    width: 160px; height: 160px; border-radius: 50%; margin-bottom: 28px;
-    background: radial-gradient(circle at 30% 25%, #1f3a2c, #0b120e 70%);
-    display: block; object-fit: cover;
+  @media (max-width: 1080px) {
+    .nav-links { display: none; }
+    .nav-gh { margin-left: auto; }
+    .hero .wrap { grid-template-columns: 1fr; gap: 0; }
+    .hero-copy { padding: 56px 0 48px; }
+    .printer { max-width: 560px; margin-inline: auto; width: 100%; }
+    .blocks { grid-template-columns: 1fr; }
+    .block { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 32px; align-items: center; padding: 22px 0 26px; }
+    .block .tag { grid-column: 1 / -1; }
+    .block .word { grid-row: 2 / span 2; margin: 14px 0 0; }
+    .block h3 { align-self: end; margin-top: 14px; }
+    .block p { align-self: start; }
+    .block + .block { border-left: 0; border-top: 2px dotted rgba(27,47,49,.45); }
+    .head { grid-template-columns: 1fr; gap: 28px; margin-bottom: 56px; }
+    .steps, .stats { grid-template-columns: 1fr 1fr; }
+    .step:nth-child(3) { border-left: 0; }
+    .step:nth-child(n+3) { border-top: 2px dotted rgba(27,47,49,.45); }
+    .stat:nth-child(3) { border-left: 0; padding-left: 0; }
+    .stat:nth-child(n+3) { margin-top: 28px; border-top: 1px solid var(--line-field); }
+    .duo { grid-template-columns: minmax(0, 1fr); }
+    .fee { grid-template-columns: minmax(0, 1fr) 160px; gap: 10px 20px; }
+    .fee .meter { grid-column: 1 / -1; grid-row: 2; }
+    .direct { grid-template-columns: 1fr; gap: 48px; }
   }
-  .member h3 { margin: 0; font: 600 26px/1.1 var(--display); letter-spacing: -.03em; }
-  @media (max-width: 860px) { .team { grid-template-columns: 1fr; } }
-
-  .stats-lede { margin: 96px 0 28px; max-width: 760px; font: 500 22px/1.4 var(--display); letter-spacing: -.02em; }
-  .stats-lede span { color: var(--green); }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-  .stat { border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
-  .stat b { display: block; font: 600 40px/1 var(--display); letter-spacing: -.03em; color: var(--green); margin-bottom: 12px; }
-  .stat span { color: var(--muted); font-size: var(--fs-small); }
-  .stats-src { margin-top: 16px; font-size: var(--fs-small); color: var(--muted); }
-  .stats-src a { color: var(--text-2); }
-  .stats > * { min-width: 0; }
-  @media (max-width: 860px) { .stats { grid-template-columns: 1fr 1fr; } }
-
-  .final { text-align: center; padding: 150px 0 140px; position: relative; isolation: isolate; }
-  .final h2 { max-width: 820px; margin: 0 auto 32px; }
-  .final .hero-ctas { justify-content: center; }
-
-  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; font-size: var(--fs-small); color: var(--muted); }
-  footer b { color: var(--text-2); font-weight: 500; }
-  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-
-  /* Itens de grid nunca alargam a página (pre/código longos rolam dentro do card) */
-  .split > *, .figs > *, .flow > *, .duo > *, .rules > *, .team > *, .win-body > *, .hero-grid > * { min-width: 0; }
-
-  /* Reveal ao rolar */
-  .rv { opacity: 0; transform: translateY(12px); transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
-  .rv.in { opacity: 1; transform: none; }
-  .rv.d1 { transition-delay: 60ms; } .rv.d2 { transition-delay: 110ms; } .rv.d3 { transition-delay: 150ms; }
+  @media (max-width: 720px) {
+    :root { --nav-h: 58px; }
+    body { font-size: 16px; }
+    .wrap { padding: 0 18px; }
+    nav .wrap { gap: 12px; }
+    .nav-gh { display: none; }
+    .nav-cta { margin-left: auto; font-size: 12.5px; padding: 8px 11px; }
+    section { padding: 84px 0; }
+    .hero-copy { padding: 40px 0 44px; }
+    h1 { font-size: clamp(48px, 15.5vw, 80px); margin-bottom: 22px; }
+    h2, .quote { font-size: clamp(40px, 12.4vw, 64px); }
+    .sub { margin-bottom: 24px; }
+    .btn { font-size: 14px; padding: 13px 16px; }
+    .ctas .btn.primary { width: 100%; justify-content: space-between; }
+    .meta { margin-top: 20px; }
+    .ribbon { display: grid; grid-template-columns: 1fr 1fr; margin-top: 28px; }
+    .ribbon li { padding: 12px 0; margin-right: 0; border-right: 0; }
+    .ribbon li:nth-child(odd) { border-right: 1px solid var(--line-field); }
+    .ribbon li:nth-child(even) { padding-left: 16px; }
+    .ribbon li:nth-child(-n+2) { border-bottom: 1px solid var(--line-field); }
+    .ribbon b { font-size: 24px; }
+    .tape { padding: 18px 16px 40px; font-size: 12px; }
+    .slot { margin: 0 -6px; padding: 0 10px; }
+    .stamp .big { font-size: 62px; }
+    .stamp { border-width: 4px; padding: 8px 10px 6px; }
+    .stamp .small { font-size: 10px; }
+    .total b { font-size: 44px; }
+    .blocks { margin-top: 56px; }
+    .block { display: block; }
+    .block .word { margin: 14px 0 20px; }
+    .block h3 { margin-top: 0; }
+    .steps { grid-template-columns: 1fr; }
+    .step { padding: 22px 0 26px; display: grid; grid-template-columns: 112px 1fr; column-gap: 16px; align-items: start; }
+    .step + .step { border-left: 0; border-top: 2px dotted rgba(27,47,49,.45); }
+    .step .n { grid-column: 1 / -1; margin-bottom: 8px; }
+    .step .code { font-size: 62px; margin: 4px 0 0; }
+    .stats { grid-template-columns: 1fr; }
+    .stat, .stat + .stat, .stat:nth-child(n+3) { display: grid; grid-template-columns: 166px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 16px 0; margin: 0; border-left: 0; border-top: 1px solid var(--line-field); }
+    .stat:first-child { border-top: 0; }
+    .stat b { font-size: 46px; margin: 0; }
+    .stat span { font-size: 14.5px; }
+    .duo { margin-top: 56px; }
+    .slip h3 { font-size: 32px; margin: 20px 18px 8px; }
+    .slip p { margin: 0 18px 16px; }
+    .slip pre { margin: 0 18px; font-size: 11.5px; padding: 14px; }
+    .slip-top { padding: 12px 18px; }
+    .bill { padding: 8px 18px 38px; }
+    .fee { grid-template-columns: minmax(0, 1fr) 118px; }
+    .fee .lbl { font-size: 17px; }
+    .fee .val { font-size: 48px; } .fee.good .val { font-size: 64px; }
+    .rules { grid-template-columns: 1fr; }
+    .direct { margin-top: 72px; }
+    .route-row { grid-template-columns: 1fr; justify-items: start; gap: 0; }
+    .wire { width: 2px; height: 76px; margin-left: 28px; }
+    .wire::after { right: auto; left: -6px; top: auto; bottom: -1px; border: 7px solid transparent; border-top-color: var(--print); border-bottom: 0; }
+    .wire b { left: 0; transform: translate(-24px, -50%); }
+    .aside { margin-left: 0; text-align: left; width: auto; }
+    .team { grid-template-columns: 1fr; }
+    .member { padding: 20px 0; display: flex; align-items: center; gap: 20px; }
+    .member + .member { border-left: 0; border-top: 2px dotted rgba(27,47,49,.45); }
+    .avatar { width: 84px; height: 84px; margin: 0; flex: none; }
+    .final { padding: 96px 0 88px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .rv { transform: none; transition: opacity 300ms ease; }
-    .bar i, .log .line { transform: none; transition: none; }
+    * { transition: none !important; }
   }
 </style>
 </head>
 <body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
 <!--
   ROTEIRO DO VÍDEO (docs/roteiro-video.md): cada bloco é uma cena.
-  1 #inicio (hero + janela de demo) · 2 #problema · 3 #como · 4 #conta · 5 #seguranca · 6 #time
+  1 #inicio (hero + recibo da troca HTTP) · 2 #problema · 3 #como · 4 #conta · 5 #seguranca · 6 #time
 -->
 
-<nav>
+<nav aria-label="Principal">
   <div class="wrap">
-    <a class="logo" href="#inicio"><span class="logo-mark">402</span>p-x402</a>
+    <a class="logo" href="#inicio"><b>402</b>p-x402</a>
     <div class="nav-links">
       <a href="#problema">Problema</a>
       <a href="#como">Como funciona</a>
@@ -290,212 +410,265 @@
       <a href="#seguranca">Segurança</a>
       <a href="#time">Time</a>
     </div>
-    <a class="btn nav-cta" href="https://github.com/IagoDantas/p-x402">GitHub <span class="arr">→</span></a>
+    <a class="nav-gh" href="https://github.com/IagoDantas/p-x402">GitHub</a>
+    <a class="nav-cta" href="https://p-x402-demo.fly.dev">Ver demo ao vivo</a>
   </div>
 </nav>
 
 <!-- CENA 1 -->
 <header class="hero" id="inicio">
   <div class="wrap">
-    <h1 class="rv d1">O HTTP 402 finalmente tem um significado. <span class="glow">É&nbsp;Pix.</span></h1>
-    <p class="sub rv d2"><b>Agentes de IA pagam APIs brasileiras em reais</b>, sem cadastro nem chave de API. A cada chamada paga, a API responde 402 com o preço e uma cobrança Pix: o agente paga e recebe o recurso.</p>
-    <div class="hero-ctas rv d3">
-      <a class="btn primary" href="#como">Como funciona <span class="arr">→</span></a>
-      <a class="btn" href="https://github.com/IagoDantas/p-x402">Ver o código</a>
+    <div class="hero-copy">
+      <h1>O HTTP 402 finalmente tem um significado. <span class="pix">É&nbsp;Pix.</span></h1>
+      <p class="sub"><b>Agentes de IA pagam APIs brasileiras em reais</b>, sem cadastro nem chave de API. A cada chamada paga, a API responde 402 com o preço e uma cobrança Pix: o agente paga e recebe o recurso.</p>
+      <div class="ctas">
+        <a class="btn primary" href="https://p-x402-demo.fly.dev">Ver demo ao vivo <span class="st" aria-hidden="true">200 OK</span></a>
+        <a class="btn" href="#como">Como funciona <span class="arr" aria-hidden="true"></span></a>
+        <a class="btn ghost" href="https://github.com/IagoDantas/p-x402">Ver o código</a>
+      </div>
+      <p class="meta">Projeto do Hack Brasil 2026, trilha Pagamentos &amp; finanças. Segue o protocolo x402 v2. Na demo ao vivo, o pagamento é simulado.</p>
+      <ol class="ribbon" aria-label="Os quatro tempos de uma chamada paga">
+        <li><b>GET</b>pede</li>
+        <li><b class="r">402</b>recebe um Pix</li>
+        <li><b>PIX</b>paga</li>
+        <li><b class="c">200</b>recebe</li>
+      </ol>
     </div>
-    <p class="hero-meta rv d3">Projeto do Hack Brasil 2026, trilha Pagamentos &amp; finanças. Segue o protocolo x402 v2.</p>
 
-    <div class="stage rv d3">
-      <div class="window" aria-label="Demonstração: um agente recebe 402, confere e paga um Pix, e recebe o recurso">
-        <div class="win-bar">
-          <div class="dots"><i></i><i></i><i></i></div>
-          <span class="url">agente → api.exemplo.com.br/relatorio</span>
-          <span class="live">simulação</span>
+    <div class="printer">
+      <div class="slot"><span>api.exemplo.com.br</span><button class="replay" id="replay" type="button">Imprimir de novo</button></div>
+      <div class="tape" id="tape" role="group" aria-label="Simulação: recibo de uma chamada HTTP paga, com pedido, 402 com cobrança Pix, pagamento e 200 com recibo">
+        <div class="tape-head" data-p><strong>Recibo da chamada</strong><span class="sim">Simulação</span></div>
+        <div class="ln" data-p><span class="k">GET /relatorio</span><span class="d"></span><span class="v">30/11/2026</span></div>
+
+        <p class="dir" data-p>1 · cliente pede</p>
+        <div class="req" data-p>GET /relatorio HTTP/1.1</div>
+        <div data-p>Host: api.exemplo.com.br</div>
+
+        <p class="dir" data-p>2 · servidor cobra</p>
+        <div class="srow">
+          <div class="status" data-p><span class="proto">HTTP/1.1</span><br>402 Payment<br>Required<small>cobrança Pix nova · vale 5 min</small></div>
+          <div class="stamp due" data-p aria-hidden="true"><span class="big">402</span><span class="small">a pagar</span></div>
         </div>
-        <div class="win-body">
-          <div class="pane">
-            <div class="pane-title"><span>Requisição</span><span id="clock">00:00</span></div>
-            <pre class="log" id="log"></pre>
-          </div>
-          <div class="pane">
-            <div class="pane-title"><span>Carteira do agente</span><span>política</span></div>
-            <div class="agent-card">
-              <div class="charge"><span class="v" id="amt">—</span><span class="l" id="amt-l">aguardando 402</span></div>
-              <div class="brcode" id="br">&nbsp;</div>
-            </div>
-            <ul class="checks">
-              <li id="c1"><span class="ic">✓</span>Valor dentro do teto (R$ 10,00)</li>
-              <li id="c2"><span class="ic">✓</span>Recebedor confere com o domínio</li>
-              <li id="c3"><span class="ic">✓</span>Pix confirmado pelo PSP</li>
-              <li id="c4"><span class="ic">✓</span>Recurso entregue com recibo</li>
-            </ul>
-            <button class="pay-btn" id="pay" type="button" tabindex="-1">Aguardando cobrança</button>
-          </div>
+        <div class="hdr" data-p><b>PAYMENT-REQUIRED:</b> eyJ4NDAyVmVyc2lvbiI6… <i>JSON em base64</i></div>
+        <div class="ln" data-p><span class="k">scheme</span><span class="d"></span><span class="v">"exact"</span></div>
+        <div class="ln" data-p><span class="k">network</span><span class="d"></span><span class="v">"pix:br"</span></div>
+        <div class="ln" data-p><span class="k">amount · asset</span><span class="d"></span><span class="v">"500" · "BRL"</span></div>
+        <div class="ln" data-p><span class="k">payTo</span><span class="d"></span><span class="v">"loja-exemplo"</span></div>
+        <div class="ln" data-p><span class="k">maxTimeoutSeconds</span><span class="d"></span><span class="v">300</span></div>
+        <div class="ln" data-p><span class="k">extra.chargeId</span><span class="d"></span><span class="v">"pix_char_8f2a…"</span></div>
+        <div class="brcode" data-p>extra.brCode · 00020126580014br.gov.bcb.pix…5802BR5912LOJA EXEMPLO6009SAO PAULO…6304…</div>
+
+        <p class="event" data-p>cliente paga o copia e cola</p>
+
+        <p class="dir" data-p>3 · cliente repete com a credencial</p>
+        <div class="req" data-p>GET /relatorio HTTP/1.1</div>
+        <div class="hdr" data-p><b>PAYMENT-SIGNATURE:</b> eyJ4NDAyVmVyc2lvbiI6…</div>
+
+        <p class="dir" data-p>4 · servidor confere e entrega</p>
+        <div class="srow">
+          <div class="status" data-p><span class="proto">HTTP/1.1</span><br>200 OK<small>recurso entregue com recibo</small></div>
+          <div class="stamp paid" data-p aria-hidden="true"><span class="big">200</span><span class="small">pago</span></div>
         </div>
+        <div class="hdr" data-p><b>PAYMENT-RESPONSE:</b> eyJzdWNjZXNzIjp0cnVl…</div>
+        <div class="ln" data-p><span class="k">success</span><span class="d"></span><span class="v">true</span></div>
+        <div class="ln" data-p><span class="k">transaction</span><span class="d"></span><span class="v">"pix_char_8f2a…"</span></div>
+        <div class="body-json" data-p>{ "titulo": "Relatório", "linhas": 3 }</div>
+
+        <div class="total" data-p><span>Total pago</span><b>R$&nbsp;5,00</b></div>
+        <div class="ln" data-p><span class="k">direto para</span><span class="d"></span><span class="v">loja-exemplo</span></div>
+        <p class="foot" data-p>Ilustração com valores fictícios. Os nomes dos headers e dos campos são os do protocolo.</p>
       </div>
     </div>
   </div>
 </header>
 
+<main id="conteudo">
 <!-- CENA 2 -->
-<section class="block" id="problema">
+<section class="paper" id="problema">
   <div class="wrap">
-    <p class="statement rv">Cobrar por uso já é normal no Brasil. <span>O que trava um agente de IA é tudo o que vem antes da primeira chamada: conta, contrato, chave de API e recarga num painel.</span></p>
+    <h2 class="statement">Cobrar por uso já é normal no Brasil.</h2>
+    <p class="statement-rest">O que trava um agente de IA é tudo o que vem antes da primeira chamada: conta, contrato, chave de API e recarga num painel.</p>
 
-    <div class="figs">
-      <div class="fig rv">
-        <svg viewBox="0 0 240 170" fill="none" stroke="#3a3e44" stroke-width="1">
-          <rect x="60" y="20" width="120" height="130" rx="8"/><line x1="78" y1="48" x2="162" y2="48"/><rect x="78" y="62" width="84" height="14" rx="3"/><rect x="78" y="86" width="84" height="14" rx="3"/><rect x="78" y="116" width="50" height="16" rx="4" stroke="#6e737a"/>
-          <circle cx="186" cy="34" r="14" stroke="#f97066"/><line x1="180" y1="28" x2="192" y2="40" stroke="#f97066"/><line x1="192" y1="28" x2="180" y2="40" stroke="#f97066"/>
-        </svg>
+    <ul class="blocks">
+      <li class="block">
+        <span class="tag"><span>antes da 1ª chamada</span><b>trava</b></span>
+        <span class="word" aria-hidden="true">Cadastro</span>
         <h3>Cadastro em cada API</h3>
         <p>Conta, termos e chave por fornecedor. Um agente não faz isso sozinho.</p>
-      </div>
-      <div class="fig rv d1">
-        <svg viewBox="0 0 240 170" fill="none" stroke="#3a3e44" stroke-width="1">
-          <rect x="40" y="30" width="160" height="110" rx="8"/><line x1="40" y1="54" x2="200" y2="54"/>
-          <polyline points="58,120 88,104 112,112 140,84 170,92 184,70" stroke="#6e737a"/>
-          <rect x="140" y="62" width="48" height="18" rx="4" stroke="#fdb022"/><text x="164" y="75" fill="#fdb022" stroke="none" font-family="JetBrains Mono" font-size="9" text-anchor="middle">R$ 0,00</text>
-        </svg>
+      </li>
+      <li class="block">
+        <span class="tag"><span>a cada saldo zerado</span><b>trava</b></span>
+        <span class="word" aria-hidden="true">Recarga</span>
         <h3>Recarga manual</h3>
         <p>O saldo é recarregado por um humano, num painel, fornecedor por fornecedor.</p>
-      </div>
-      <div class="fig rv d2">
-        <svg viewBox="0 0 240 170" fill="none" stroke="#3a3e44" stroke-width="1">
-          <circle cx="90" cy="85" r="40"/><circle cx="90" cy="85" r="28"/><text x="90" y="89" fill="#6e737a" stroke="none" font-family="JetBrains Mono" font-size="11" text-anchor="middle">USDC</text>
-          <line x1="138" y1="85" x2="160" y2="85" stroke-dasharray="3 4"/>
-          <circle cx="182" cy="85" r="22" stroke="#32d583" stroke-dasharray="3 4"/><text x="182" y="89" fill="#32d583" stroke="none" font-family="JetBrains Mono" font-size="11" text-anchor="middle">R$</text>
-        </svg>
+      </li>
+      <li class="block">
+        <span class="tag"><span>a alternativa de hoje</span><b>sem reais</b></span>
+        <span class="word" aria-hidden="true">Cripto</span>
         <h3>Ou paga em cripto</h3>
         <p>As APIs brasileiras que já aceitam agentes cobram em stablecoin, não em reais.</p>
-      </div>
-    </div>
+      </li>
+    </ul>
+  </div>
+</section>
 
-    <p class="stats-lede rv">O padrão mundial para agentes pagarem já existe: o x402, hoje na Linux Foundation, com Google, Visa e Mastercard. <span>Só que em cripto. E o Pix?</span></p>
-    <div class="stats">
-      <div class="stat rv"><b>89%</b><span>dos adultos brasileiros usam Pix</span></div>
-      <div class="stat rv d1"><b>154 mi</b><span>pessoas e 14 mi de empresas</span></div>
-      <div class="stat rv d2"><b>76 bi</b><span>de transações em 2026, até outubro</span></div>
-      <div class="stat rv d3"><b>~500 mil</b><span>Pix a cada 3 minutos</span></div>
-    </div>
-    <p class="stats-src rv">Fonte: Banco Central, via <a href="https://agenciagov.ebc.com.br/noticias/202611/pix-celebra-6-anos-como-motor-de-inclusao-e-eficiencia-financeira-em-todo-o-brasil">Agência Gov</a> (dados de out/2026). A média por 3 minutos é uma estimativa a partir desses dados.</p>
+<section aria-label="O Pix em números">
+  <div class="wrap">
+    <p class="stats-lede">O padrão mundial para agentes pagarem já existe: o x402, hoje na Linux Foundation, com Google, Visa e Mastercard. <span>Só que em cripto. E o Pix?</span></p>
+    <ul class="stats">
+      <li class="stat"><b>89%</b><span>dos adultos brasileiros usam Pix</span></li>
+      <li class="stat"><b>154 mi</b><span>pessoas e 14 mi de empresas</span></li>
+      <li class="stat"><b>76 bi</b><span>de transações em 2026, até outubro</span></li>
+      <li class="stat"><b>~500 mil</b><span>Pix a cada 3 minutos</span></li>
+    </ul>
+    <p class="src">Fonte: Banco Central, via <a href="https://agenciagov.ebc.com.br/noticias/202611/pix-celebra-6-anos-como-motor-de-inclusao-e-eficiencia-financeira-em-todo-o-brasil">Agência Gov</a> (dados de out/2026). A média por 3 minutos é uma estimativa a partir desses dados.</p>
   </div>
 </section>
 
 <!-- CENA 3 -->
-<section class="block" id="como" style="padding-top:40px">
+<section class="paper" id="como">
   <div class="wrap">
-    <div class="split">
-      <div>
-        <h2 class="rv d1">Pediu. Recebeu um&nbsp;Pix.<br>Pagou. Recebeu.</h2>
-      </div>
-      <p class="lede rv d2">Segue o padrão aberto <a href="https://www.x402.org/" style="color:var(--text)">x402</a>, com o Pix como meio de pagamento: scheme <code>exact</code>, rede <code>pix:br</code>. Cada 402 gera uma cobrança Pix nova.</p>
+    <div class="head">
+      <h2>Pediu. Recebeu um&nbsp;<em>Pix.</em><br>Pagou. Recebeu.</h2>
+      <p class="lede">Segue o padrão aberto <a href="https://www.x402.org/">x402</a>, com o Pix como meio de pagamento: scheme <code>exact</code>, rede <code>pix:br</code>. Cada 402 gera uma cobrança Pix nova.</p>
     </div>
 
-    <div class="flow rv">
-      <div class="flow-step"><span class="n">01</span><br><span class="chip">GET /relatorio</span><h3>Pede</h3><p>O cliente, pessoa ou agente, chama um recurso pago.</p></div>
-      <div class="flow-step hl"><span class="n">02</span><br><span class="chip">402 · BR Code</span><h3>Recebe um Pix</h3><p>O servidor responde com uma cobrança nova: valor, validade e copia e cola.</p></div>
-      <div class="flow-step"><span class="n">03</span><br><span class="chip">pix pago ✓</span><h3>Paga</h3><p>O PSP do vendedor confirma por webhook, e o pagamento é reconfirmado.</p></div>
-      <div class="flow-step hl"><span class="n">04</span><br><span class="chip">200 · recibo</span><h3>Recebe</h3><p>A chamada é repetida com a credencial e o recurso chega com recibo.</p></div>
-    </div>
+    <ol class="steps">
+      <li class="step"><span class="n"><span>01</span><span>cliente</span></span><span class="code" aria-hidden="true">GET</span><div><span class="chip">GET /relatorio</span><h3>Pede</h3><p>O cliente, pessoa ou agente, chama um recurso pago.</p></div></li>
+      <li class="step"><span class="n"><span>02</span><span>servidor</span></span><span class="code due" aria-hidden="true">402</span><div><span class="chip">402 · BR Code</span><h3>Recebe um Pix</h3><p>O servidor responde com uma cobrança nova: valor, validade e copia e cola.</p></div></li>
+      <li class="step"><span class="n"><span>03</span><span>PSP do vendedor</span></span><span class="code" aria-hidden="true">PIX</span><div><span class="chip">pix pago</span><h3>Paga</h3><p>O PSP do vendedor confirma por webhook, e o pagamento é reconfirmado.</p></div></li>
+      <li class="step"><span class="n"><span>04</span><span>servidor</span></span><span class="code paid" aria-hidden="true">200</span><div><span class="chip">200 · recibo</span><h3>Recebe</h3><p>A chamada é repetida com a credencial e o recurso chega com recibo.</p></div></li>
+    </ol>
 
     <div class="duo">
-      <div class="card rv">
+      <article class="slip">
+        <div class="slip-top"><span>via do servidor</span><b>middleware</b></div>
         <h3>Para quem vende</h3>
         <p>Um middleware e um preço por rota. Sem cadastro, planos ou chaves.</p>
-<pre><span class="f">const</span> pix = <span class="f">pixPaywall</span>({ facilitator, token })
+<pre tabindex="0" role="region" aria-label="Exemplo de código para quem vende"><span class="f">const</span> pix = <span class="f">pixPaywall</span>({ facilitator, token })
 
 app.get(<span class="s">"/relatorio"</span>,
   <span class="f">pix</span>({ amount: <span class="s">500</span> }), <span class="c">// R$ 5,00</span>
   (c) =&gt; c.json(<span class="f">gerar</span>()))</pre>
-      </div>
-      <div class="card rv d1">
+      </article>
+      <article class="slip">
+        <div class="slip-top"><span>via do cliente</span><b>fetch</b></div>
         <h3>Para quem compra</h3>
         <p>Um <code>fetch</code> que entende 402, respeita um teto de gasto e paga em reais.</p>
-<pre><span class="f">const</span> fetchPago = <span class="f">wrapFetch</span>(fetch, {
+<pre tabindex="0" role="region" aria-label="Exemplo de código para quem compra"><span class="f">const</span> fetchPago = <span class="f">wrapFetch</span>(fetch, {
   payer: <span class="f">terminalPayer</span>(),
   policy: { maxPerRequest: <span class="s">1000</span> } <span class="c">// teto R$ 10</span>
 })
 <span class="f">await</span> fetchPago(<span class="s">"…/relatorio"</span>) <span class="c">// 402 → Pix → 200</span></pre>
-      </div>
+      </article>
     </div>
-    <p class="rv" style="margin:22px 0 0;color:var(--muted);font-size:14px;text-align:center">TypeScript hoje. Python, Java e PHP a partir da mesma spec aberta.</p>
+    <p class="langs">TypeScript hoje. Python, Java e PHP a partir da mesma spec aberta.</p>
   </div>
 </section>
 
 <!-- CENA 4 -->
-<section class="block" id="conta">
+<section id="conta">
   <div class="wrap">
-    <div class="split">
-      <div>
-        <h2 class="rv d1">Um Pix por chamada não fecha. Crédito pré-pago fecha.</h2>
-      </div>
-      <p class="lede rv d2">Receber um Pix custa uma tarifa fixa, e um dado brasileiro custa centavos. A saída é um Pix maior que vira saldo para centenas de chamadas.</p>
+    <div class="head">
+      <h2>Um Pix por chamada não fecha. <em>Crédito pré-pago fecha.</em></h2>
+      <p class="lede">Receber um Pix custa uma tarifa fixa, e um dado brasileiro custa centavos. A saída é um Pix maior que vira saldo para centenas de chamadas.</p>
     </div>
 
-    <div class="fees rv" id="fees">
-      <div class="fees-inner">
-        <div class="bar-row r"><div class="lbl">Chamada de R$ 0,05<small>1 Pix por chamada</small></div><div class="bar"><i style="--w:100"></i></div><div class="val">∅</div></div>
-        <div class="bar-row r"><div class="lbl">Chamada de R$ 1,00<small>1 Pix por chamada</small></div><div class="bar"><i style="--w:80"></i></div><div class="val">80%</div></div>
-        <div class="bar-row a"><div class="lbl">Chamada de R$ 10,00<small>1 Pix por chamada</small></div><div class="bar"><i style="--w:8"></i></div><div class="val">8%</div></div>
-        <div class="bar-row g"><div class="lbl">Depósito de R$ 20<small>400 chamadas de R$ 0,05</small></div><div class="bar"><i style="--w:4"></i></div><div class="val">4%</div></div>
+    <div class="bill" id="fees">
+      <div class="bill-head"><span>Tarifa do Pix sobre o valor</span><span>ref. R$ 0,80 por Pix</span></div>
+      <div role="list">
+      <div class="fee" role="listitem">
+        <div class="lbl">Chamada de R$&nbsp;0,05<small>1 Pix por chamada</small></div>
+        <div class="meter" aria-hidden="true"><i class="hatch" style="--w:100"></i></div>
+        <div class="val"><span aria-hidden="true">∅</span><small>abaixo do mínimo</small></div>
       </div>
-      <div class="fees-note">Tarifa do Pix sobre o valor. Referência: R$ 0,80 por Pix recebido, com mínimo de R$ 1,00 (AbacatePay). ∅ = abaixo do mínimo. O Pix por chamada roda na demo pública. O crédito pré-pago (um depósito vale só para um vendedor) já está no SDK TypeScript, com demo no terminal.</div>
+      <div class="fee" role="listitem">
+        <div class="lbl">Chamada de R$&nbsp;1,00<small>1 Pix por chamada</small></div>
+        <div class="meter" aria-hidden="true"><i style="--w:80"></i></div>
+        <div class="val">80%<small>vira tarifa</small></div>
+      </div>
+      <div class="fee mid" role="listitem">
+        <div class="lbl">Chamada de R$&nbsp;10,00<small>1 Pix por chamada</small></div>
+        <div class="meter" aria-hidden="true"><i style="--w:8"></i></div>
+        <div class="val">8%<small>vira tarifa</small></div>
+      </div>
+      <div class="fee good" role="listitem">
+        <div class="lbl">Depósito de R$&nbsp;20<small>400 chamadas de R$&nbsp;0,05</small></div>
+        <div class="meter" aria-hidden="true"><i style="--w:4"></i></div>
+        <div class="val">4%<small>vira tarifa</small></div>
+      </div>
+      </div>
+      <p class="bill-note">Referência: R$ 0,80 por Pix recebido, com mínimo de R$ 1,00 (AbacatePay). ∅ = abaixo do mínimo. <b>O Pix por chamada roda na demo pública.</b> O crédito pré-pago (um depósito vale só para um vendedor) já está no SDK TypeScript, com demo no terminal.</p>
     </div>
   </div>
 </section>
 
 <!-- CENA 5 -->
-<section class="block" id="seguranca">
+<section class="paper" id="seguranca">
   <div class="wrap">
-    <div class="split">
-      <div>
-        <h2 class="rv d1">O mesmo Pix nunca paga duas vezes.</h2>
+    <div class="head">
+      <h2>O mesmo Pix nunca paga duas vezes.</h2>
+      <p class="lede">Antes de liberar qualquer recurso, o facilitador confere tudo direto no PSP. O webhook sozinho não basta.</p>
+    </div>
+    <ul class="rules">
+      <li class="rule"><h3>Cobrança de origem</h3><p>Só vale a cobrança que o próprio facilitador criou.</p></li>
+      <li class="rule"><h3>Valor amarrado ao recurso</h3><p>Um pagamento barato não libera um recurso caro.</p></li>
+      <li class="rule"><h3>Reconfirmação no PSP</h3><p>O pagamento é checado direto no PSP antes do settle.</p></li>
+      <li class="rule"><h3>Sem replay</h3><p>O pagamento é consumido de forma atômica, uma única vez.</p></li>
+      <li class="rule"><h3>Disputa e reembolso</h3><p>Pix em MED ou reembolsado é recusado.</p></li>
+      <li class="rule"><h3>Sem dado pessoal</h3><p>O CPF do pagador não chega ao servidor.</p></li>
+    </ul>
+
+    <div class="direct">
+      <p class="quote">O dinheiro <em>nunca passa por&nbsp;nós.</em><small>Ele cai direto na conta do vendedor.</small></p>
+      <div class="route" role="img" aria-label="Diagrama: o Pix vai de quem compra direto para a conta de quem vende. O p-x402 cria a cobrança e confere o pagamento, fora do caminho do dinheiro.">
+        <div class="route-row">
+          <span class="pole">Quem compra<small>pessoa ou agente</small></span>
+          <span class="wire"><b>R$&nbsp;5,00</b></span>
+          <span class="pole to">Quem vende<small>conta no próprio PSP</small></span>
+        </div>
+        <p class="aside"><b>p-x402</b> fica fora do caminho do dinheiro: cria a cobrança e confere o pagamento.</p>
       </div>
-      <p class="lede rv d2">Antes de liberar qualquer recurso, o facilitador confere tudo direto no PSP. O webhook sozinho não basta.</p>
     </div>
-    <div class="rules">
-      <div class="rule rv"><h3>Cobrança de origem</h3><p>Só vale a cobrança que o próprio facilitador criou.</p></div>
-      <div class="rule rv d1"><h3>Valor amarrado ao recurso</h3><p>Um pagamento barato não libera um recurso caro.</p></div>
-      <div class="rule rv"><h3>Reconfirmação no PSP</h3><p>O pagamento é checado direto no PSP antes do settle.</p></div>
-      <div class="rule rv d1"><h3>Sem replay</h3><p>O pagamento é consumido de forma atômica, uma única vez.</p></div>
-      <div class="rule rv"><h3>Disputa e reembolso</h3><p>Pix em MED ou reembolsado é recusado.</p></div>
-      <div class="rule rv d1"><h3>Sem dado pessoal</h3><p>O CPF do pagador não chega ao servidor.</p></div>
-    </div>
-    <p class="quote rv">O dinheiro <em>nunca passa por nós.</em><small>Ele cai direto na conta do vendedor.</small></p>
   </div>
 </section>
 
-<section class="block" id="video" style="padding-bottom:0">
+<section id="video">
   <div class="wrap">
-    <h2 class="rv d1" style="margin-bottom:48px">Veja em 3 minutos</h2>
-    <div class="video rv">
-      <iframe src="https://www.youtube-nocookie.com/embed/HQqExYAyf_4" title="Vídeo de apresentação do p-x402" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <h2>Veja em 3 minutos</h2>
+    <div class="video">
+      <a class="poster" id="poster" href="https://www.youtube.com/watch?v=HQqExYAyf_4">
+        <span class="big" aria-hidden="true"><i>402</i> <u>200</u></span>
+        <span class="row"><span class="play">Assistir ao vídeo</span><span>Apresentação do p-x402 · YouTube</span></span>
+      </a>
     </div>
   </div>
 </section>
 
 <!-- CENA 6 -->
-<section class="block" id="time" style="padding-bottom:0">
+<section class="paper" id="time">
   <div class="wrap">
-    <h2 class="rv d1" style="margin-bottom:48px">Quem está construindo</h2>
-    <div class="team">
-      <div class="member rv"><img class="avatar" src="profile-pics/iago.jpeg" alt=""><h3>Iago Dantas</h3></div>
-      <div class="member rv d1"><img class="avatar" src="profile-pics/rafa.jpeg" alt=""><h3>Rafael Marcondes</h3></div>
-      <div class="member rv d2"><img class="avatar" src="profile-pics/henrique.jpg" alt=""><h3>Henrique Sanches</h3></div>
-    </div>
+    <h2>Quem está construindo</h2>
+    <ul class="team">
+      <li class="member"><img class="avatar" src="profile-pics/iago.jpeg" alt="" width="168" height="168" loading="lazy"><h3>Iago Dantas</h3></li>
+      <li class="member"><img class="avatar" src="profile-pics/rafa.jpeg" alt="" width="168" height="168" loading="lazy"><h3>Rafael Marcondes</h3></li>
+      <li class="member"><img class="avatar" src="profile-pics/henrique.jpg" alt="" width="168" height="168" loading="lazy"><h3>Henrique Sanches</h3></li>
+    </ul>
   </div>
 </section>
 
 <section class="final">
   <div class="wrap">
-    <h2 class="rv">O 402 com Pix, para agentes pagarem APIs brasileiras em reais.</h2>
-    <div class="hero-ctas rv d1">
-      <a class="btn primary" href="https://github.com/IagoDantas/p-x402">Ver no GitHub <span class="arr">→</span></a>
-      <a class="btn" href="#inicio">Voltar ao topo</a>
+    <h2>O 402 com Pix, para agentes pagarem APIs brasileiras <em>em reais.</em></h2>
+    <div class="ctas">
+      <a class="btn primary" href="https://p-x402-demo.fly.dev">Ver demo ao vivo <span class="st" aria-hidden="true">200 OK</span></a>
+      <a class="btn" href="https://github.com/IagoDantas/p-x402">Ver no GitHub</a>
+      <a class="btn ghost" href="#inicio">Voltar ao topo</a>
     </div>
   </div>
 </section>
+</main>
 
 <footer>
   <div class="wrap">
@@ -505,55 +678,114 @@ app.get(<span class="s">"/relatorio"</span>,
 </footer>
 
 <script>
-  // Reveal ao rolar
-  const io = new IntersectionObserver((es) => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add('in');
-    io.unobserve(e.target);
-  }), { threshold: .15 });
-  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+  // Recibo: imprime linha a linha uma vez (puramente visual, sem rede).
+  // Sem JS ou com "reduzir movimento", o recibo já está inteiro na página.
+  (function () {
+    var tape = document.getElementById('tape'), btn = document.getElementById('replay');
+    if (!tape || !btn || !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var items = [].slice.call(tape.querySelectorAll('[data-p]')), timer = 0;
+    document.documentElement.classList.add('js');
+    function print() {
+      clearTimeout(timer);
+      items.forEach(function (el) { el.classList.remove('on'); });
+      tape.classList.add('printing');
+      var i = 0;
+      (function next() {
+        if (i >= items.length) return;
+        var el = items[i++];
+        el.classList.add('on');
+        var pause = el.classList.contains('stamp') ? 520 : el.classList.contains('event') ? 800 : 70;
+        timer = setTimeout(next, pause);
+      })();
+    }
+    btn.addEventListener('click', print);
+    print();
+  })();
 
-  // Janela de demo: fluxo encenado (puramente visual, sem rede)
-  const log = document.getElementById('log');
-  const $ = id => document.getElementById(id);
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const steps = [
-    [400,  () => line('<span class="d">$</span> GET /relatorio')],
-    [700,  () => line('<span class="w">← 402 Payment Required</span>')],
-    [250,  () => line('<span class="k">PAYMENT-REQUIRED</span> scheme=exact network=pix:br')],
-    [200,  () => { line('  amount="500" asset="BRL" chargeId="pix_char_8f2a…"');
-                   $('amt').textContent = 'R$ 5,00'; $('amt-l').textContent = 'cobrança Pix';
-                   $('br').textContent = '00020101021226870014br.gov.bcb.pix…6304A1F3'; }],
-    [700,  () => ok('c1')],
-    [600,  () => { ok('c2'); const p = $('pay'); p.textContent = 'Pagar R$ 5,00 com Pix'; p.className = 'pay-btn ready'; }],
-    [1100, () => { line('<span class="d"># pagando o Pix…</span>'); $('pay').textContent = 'Pagando…'; }],
-    [1200, () => { line('<span class="g">✓ webhook: pagamento confirmado</span>'); ok('c3');
-                   const p = $('pay'); p.textContent = 'Pago ✓'; p.className = 'pay-btn done'; }],
-    [700,  () => line('<span class="d">$</span> GET /relatorio <span class="k">+ PAYMENT-SIGNATURE</span>')],
-    [700,  () => line('<span class="g">← 200 OK</span>')],
-    [200,  () => { line('<span class="k">PAYMENT-RESPONSE</span> success=true network=pix:br'); ok('c4'); }],
-    [200,  () => line('{ "relatorio": "…", "recibo": "eyJhbGciOi…" }')],
-    [3800, () => {}],
-  ];
-  function line(html) { const s = document.createElement('span'); s.className = 'line'; s.innerHTML = html; log.appendChild(s); requestAnimationFrame(() => s.classList.add('on')); }
-  function ok(id) { $(id).classList.add('ok'); }
-  function reset() {
-    log.innerHTML = ''; ['c1','c2','c3','c4'].forEach(id => $(id).classList.remove('ok'));
-    $('amt').textContent = '—'; $('amt-l').textContent = 'aguardando 402'; $('br').innerHTML = '&nbsp;';
-    const p = $('pay'); p.textContent = 'Aguardando cobrança'; p.className = 'pay-btn';
-  }
-  let t0 = 0;
-  function play() {
-    reset(); t0 = performance.now();
-    if (reduce) { steps.forEach(s => s[1]()); return; }
-    let i = 0;
-    (function next() {
-      if (i >= steps.length) return play();
-      const [d, fn] = steps[i++]; setTimeout(() => { fn(); next(); }, d);
-    })();
-  }
-  setInterval(() => { const s = Math.floor((performance.now() - t0) / 1000); $('clock').textContent = '00:' + String(s).padStart(2, '0'); }, 250);
-  play();
+  // Efeitos ligados à rolagem (só sem "reduzir movimento"; sem JS a página fica completa e parada):
+  // 1. riscos de #problema, 2. os quatro passos de #como, 3. desfoque da seção que está saindo por cima.
+  (function () {
+    if (!window.requestAnimationFrame || !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var list = document.querySelector('.blocks'), problema = document.getElementById('problema') || list;
+    var words = list ? [].slice.call(list.querySelectorAll('.word')) : [];
+    var stepList = document.querySelector('.steps'), steps = stepList ? [].slice.call(stepList.children) : [];
+    var stepHead = document.querySelector('#como .head'), nav = document.querySelector('nav');
+    var wraps = [].slice.call(document.querySelectorAll('header.hero > .wrap, main > section > .wrap'));
+    function clamp(v) { return Math.max(0, Math.min(1, v)); }
+    function mid(el) { var r = el.getBoundingClientRect(); return r.top + r.height / 2; }
+    function update() {
+      var vh = window.innerHeight;
+
+      // 1. Riscos: descendo, o risco é traçado; subindo, recolhe, na mesma proporção.
+      if (words.length) {
+        var range = vh * .35, n = words.length, lag = .25;
+        // blocos lado a lado, ou seção que cabe inteira na tela: a referência é a seção centralizada; senão, cada bloco
+        var sameRow = n > 1 && Math.abs(words[0].getBoundingClientRect().top - words[1].getBoundingClientRect().top) < 4;
+        var fits = sameRow || problema.getBoundingClientRect().height <= vh;
+        words.forEach(function (w, i) {
+          var p = fits
+            ? ((range - (mid(problema) - vh / 2)) / range) * (1 + lag * (n - 1)) - lag * i  // completos com a seção centralizada
+            : (range - (mid(w.parentNode) - vh / 2)) / range;                               // celular: completo com o bloco centralizado
+          w.parentNode.style.setProperty('--p', clamp(p).toFixed(3));
+        });
+      }
+
+      // 2. Passos: começam quando a tabela entra por baixo e ficam completos, alinhados, um pouco antes de o conjunto
+      //    título + tabela ficar centralizado na área visível (abaixo do nav).
+      if (steps.length) {
+        var lr = stepList.getBoundingClientRect(), m = steps.length, slag = .22;
+        var navH = nav ? nav.getBoundingClientRect().height : 0;
+        var blockTop = stepHead ? stepHead.getBoundingClientRect().top : lr.top;
+        // quanto falta rolar até o centro do conjunto ficar 12% da tela abaixo do centro da área visível
+        var left = (blockTop + lr.bottom) / 2 - ((navH + vh) / 2 + vh * .12);
+        var span = Math.max(vh * .25, vh - (lr.top - left));
+        var row = m > 1 && steps[0].offsetTop === steps[1].offsetTop;
+        steps.forEach(function (st, i) {
+          var s;
+          if (row) {
+            s = ((vh - lr.top) / span) * (1 + slag * (m - 1)) - slag * i;
+          } else {
+            // empilhados: cada passo pela sua própria posição (sem contar o deslocamento da animação)
+            var top = lr.top + (st.offsetTop - steps[0].offsetTop);
+            s = (vh * .97 - top) / (vh * .3);
+          }
+          st.style.setProperty('--s', clamp(s).toFixed(3));
+        });
+      }
+
+      // 3. Desfoque: a seção que sai por cima perde o foco na proporção em que sai; voltando, fica nítida de novo.
+      wraps.forEach(function (w) {
+        var r = w.parentNode.getBoundingClientRect();
+        var b = r.top < 0 ? clamp((vh * .5 - r.bottom) / (vh * .42)) : 0;
+        var px = (b * 8).toFixed(1);
+        if (w._blur !== px) { w._blur = px; w.style.filter = b > .01 ? 'blur(' + px + 'px)' : ''; }
+      });
+    }
+    if (list) list.classList.add('strike');
+    if (stepList) stepList.classList.add('rise');
+    update();
+    // o evento de rolagem já chega uma vez por quadro; as leituras vêm antes das escritas em cada bloco
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  })();
+
+  // Vídeo: o player do YouTube só carrega no clique. Sem JS, o link abre o YouTube.
+  (function () {
+    var poster = document.getElementById('poster');
+    if (!poster) return;
+    poster.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/HQqExYAyf_4?autoplay=1';
+      f.title = 'Vídeo de apresentação do p-x402';
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.allowFullscreen = true;
+      poster.parentNode.replaceChild(f, poster);
+      f.focus();
+    });
+  })();
 </script>
 </body>
 </html>

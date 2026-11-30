@@ -42,7 +42,7 @@ Um processo Bun só (`src/index.ts`) com o agente, a loja, o facilitator e a pá
   - No AbacatePay, a demo usa o `simulate-payment` do modo de teste.
 
   Os saldos são fictícios e só mudam quando o PSP confirma a cobrança. A página mostra qual modo está ativo.
-- **Sem dependências externas na página.** Ela usa as fontes do sistema e não carrega nada de terceiros; o QR é gerado no navegador.
+- **Sem dependências externas na página.** Ela usa as mesmas fontes da landing page, copiadas em `src/web/fonts` (licença SIL OFL, ver `NOTICE.txt`) e embutidas no CSS pelo bundler do Bun, e não carrega nada de terceiros; o QR é gerado no navegador.
 - **Dados do pagador.** O webhook do PSP traz nome e CPF do pagador. O parser descarta esses campos e nada disso é guardado ou exibido; um teste garante isso.
 
 ### Rotas públicas
@@ -59,6 +59,8 @@ Um processo Bun só (`src/index.ts`) com o agente, a loja, o facilitator e a pá
 | `POST /api/admin/reset` | zera todas as sessões; exige `Authorization: Bearer $DEMO_ADMIN_SECRET` (sem o segredo, responde 404) |
 | `POST /facilitator/webhooks/pix` | webhook do PSP |
 | `GET /facilitator/supported` | capacidades do facilitator |
+| `POST /api/credito` | só com `DEMO_CREDIT=on`: começa o crédito pré-pago; corpo `{ "recarga": "aprovar" \| "auto", "limite"?: centavos }` (múltiplo de 500, de 500 a 5000) |
+| `POST /api/credito/aprovar`, `/recusar`, `/parar` | só com `DEMO_CREDIT=on`: aprova ou recusa a recarga pedida, ou para o agente |
 
 O resto do facilitator (inclusive `/dev/charges/:id/simulate-payment`) e a loja não têm rota pública.
 
@@ -73,7 +75,15 @@ Não há login. No lugar dele:
 - **Gasto do agente:** R$ 50,00 por sessão.
 - **Reinício diário:** às 04:00 de Brasília (`DEMO_RESET_UTC_HOUR=7`), mais o reset manual por segredo.
 
-O reset apaga sessões, saldos e limites. Os registros de cobrança continuam no SQLite, porque o facilitator precisa deles para reenvios e para expirar cobranças.
+Com `DEMO_CREDIT=on`, o crédito pré-pago tem limites próprios, além dos de cima (uma execução de crédito conta como uma compra):
+
+- **Execuções de crédito por IP:** `DEMO_CREDIT_RUNS_PER_IP_PER_HOUR`, padrão 10 por hora.
+- **Uma execução de crédito por sessão**, que ocupa uma das 3 vagas simultâneas.
+- **Depósitos:** R$ 5,00 cada, no máximo R$ 50,00 por sessão até o reset (dez cobranças pagas e uma oferta recusada no máximo por execução). O agente nunca deposita além do limite escolhido.
+- **Chamadas por execução:** no máximo o limite dividido por R$ 0,05, mais 5.
+- **Aprovação:** uma recarga parada esperando o clique termina em 60 s e libera a vaga. Sem a página aberta, a execução termina depois de 15 s.
+
+O reset apaga sessões, saldos e limites. Uma execução de crédito em andamento para. Os lançamentos de crédito ficam no SQLite (o razão só cresce), mas a chave que gastaria cada crédito vive só na memória da execução e some com ela. Os registros de cobrança continuam no SQLite, porque o facilitator precisa deles para reenvios e para expirar cobranças.
 
 ## Variáveis de ambiente
 
@@ -94,6 +104,8 @@ O reset apaga sessões, saldos e limites. Os registros de cobrança continuam no
 | `DEMO_MERCHANT_CHARGES_PER_MINUTE` | `60` | cobranças por minuto da loja inteira (facilitator) |
 | `DEMO_STEP_TIMEOUT_SECONDS` | até a cobrança vencer | tempo máximo de uma compra passo a passo parada, de 1 a 300 |
 | `DEMO_RESET_UTC_HOUR` | `7` | hora UTC do reinício diário (`7` = 04:00 em Brasília); `off` desliga |
+| `DEMO_CREDIT` | `off` | `on` mostra a aba "Crédito pré-pago" e liga as rotas `/api/credito*`, a rota de crédito da loja (`GET /consulta`, R$ 0,05) e o razão de crédito do facilitator. Desligado, nada disso existe |
+| `DEMO_CREDIT_RUNS_PER_IP_PER_HOUR` | `10` | execuções de crédito por IP por hora |
 
 Um valor inválido derruba a subida com o nome da variável na mensagem.
 
@@ -164,6 +176,7 @@ A demo está no ar em https://p-x402-demo.fly.dev, com o AbacatePay em modo de t
 - O serviço não desliga sozinho (`auto_stop_machines = "off"`, `min_machines_running = 1`). A Fly reinicia a máquina se o `/health` falhar.
 - Se o AbacatePay sair do ar ou recusar a chave, `fly secrets set --app p-x402-demo PX402_PROVIDER=mock` põe a demo no mock sem mudar código. A página passa a mostrar "PSP agora: simulado em memória (modo de contingência)" e explica no quadro "Real / Simulado" que o PSP também é simulado.
 - Logs: `fly logs --app p-x402-demo`.
+- Crédito pré-pago: `fly secrets set --app p-x402-demo DEMO_CREDIT=on` liga a aba; `fly secrets unset --app p-x402-demo DEMO_CREDIT` desliga. Cada mudança reinicia a máquina e derruba as execuções em andamento.
 
 ### Página em outro host (opcional)
 

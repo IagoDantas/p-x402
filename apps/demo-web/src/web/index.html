@@ -5,26 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>p-x402 · demo ao vivo</title>
 <meta name="description" content="Uma API cobra R$ 5,00 por Pix e um agente paga sozinho, sem cadastro e sem chave de API. Veja a troca acontecer, passo a passo.">
-<meta name="theme-color" content="#08090a">
+<meta name="theme-color" content="#072a2e">
 <meta name="px402-api" content="">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2332d583%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22monospace%22 font-size=%2211%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22%2303160c%22%3E402%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%23eef4f1%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22monospace%22 font-size=%2213%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22%23072a2e%22%3E402%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 <a class="skip" href="#cta">Pular para os botões da demo</a>
-<div class="shell">
-  <header class="top">
+<header class="top">
+  <div class="shell">
     <a class="brand" href="https://p-x402.com"><span class="mark" aria-hidden="true">402</span><span>p-x402</span></a>
+    <span class="live">Demo ao vivo</span>
     <nav class="links" aria-label="Links do projeto">
       <a href="https://github.com/IagoDantas/p-x402">Código no GitHub</a>
       <a href="https://p-x402.com">p-x402.com</a>
     </nav>
-  </header>
-
+  </div>
+</header>
+<div class="shell">
   <section class="hero" aria-labelledby="titulo">
-    <p class="eyebrow">Demo ao vivo · Pix + protocolo x402</p>
-    <h1 id="titulo">Uma API cobra R$&nbsp;5,00 por Pix. Um agente paga sozinho e recebe o relatório na hora, sem cadastro e sem chave de API.</h1>
-    <p class="lede">O agente é um programa que compra sozinho, como um agente de IA faria. Clique e acompanhe os quatro momentos da compra, com o dinheiro passando de quem compra para quem vende.</p>
+    <h1 id="titulo">Uma API cobra R$&nbsp;5,00 <span class="pix">por&nbsp;Pix.</span> Um agente paga sozinho e recebe o relatório na hora, sem cadastro e sem chave de API.</h1>
+    <p class="lede" id="lede">Clique e acompanhe os quatro momentos da compra, com o dinheiro passando de quem compra para quem vende.</p>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Modo da demo" hidden>
+      <button class="tab" id="tab-compra" type="button" role="tab" aria-selected="true" aria-controls="palco">Pagar por chamada</button>
+      <button class="tab" id="tab-credito" type="button" role="tab" aria-selected="false" aria-controls="credito" tabindex="-1">Crédito pré-pago</button>
+    </div>
     <div class="cta" id="cta" tabindex="-1">
       <button class="btn btn-primary" id="buy" type="button" disabled>Ver a compra acontecer</button>
       <button class="btn btn-ghost" id="start-steps" type="button" disabled>Fazer passo a passo</button>
@@ -74,6 +79,7 @@
     </div>
 
     <p class="sr-only" id="announcer" role="status" aria-live="polite"></p>
+    <div class="tape">
     <div class="now" id="now" aria-hidden="true">Clique em <b>Ver a compra acontecer</b> para começar.</div>
 
     <ol class="moments" id="moments"></ol>
@@ -87,9 +93,80 @@
         <button class="btn btn-ghost" id="again" type="button">Comprar de novo</button>
       </div>
     </section>
+    </div>
   </main>
 
-  <section class="why" aria-labelledby="why-title">
+  <section id="credito" class="stage credit" role="tabpanel" aria-labelledby="tab-credito" tabindex="-1" hidden>
+    <h2 class="credit-h">Um Pix de R$&nbsp;5,00, cem chamadas de R$&nbsp;0,05</h2>
+    <p class="credit-lede">O agente deposita uma vez nesta API e cada chamada desconta do saldo, sem um Pix novo.</p>
+    <fieldset class="credit-choice" id="credit-choice">
+      <legend>Quando o crédito acabar, o agente…</legend>
+      <label class="opt">
+        <input type="radio" name="recarga" value="aprovar" checked>
+        <span><b>Pede aprovação</b><span class="opt-d">Espera você aprovar cada recarga.</span></span>
+      </label>
+      <label class="opt">
+        <input type="radio" name="recarga" value="auto">
+        <span><b>Recarrega sozinho até um limite</b><span class="opt-d">R$&nbsp;5,00 por vez, até
+          <select id="credit-limit" aria-label="Limite total de depósitos">
+            <option value="1000">R$ 10,00</option>
+            <option value="2000">R$ 20,00</option>
+            <option value="5000" selected>R$ 50,00</option>
+          </select></span></span>
+      </label>
+    </fieldset>
+    <div class="cta credit-cta">
+      <button class="btn btn-primary" id="credit-start" type="button" disabled>Começar</button>
+      <button class="btn btn-ghost" id="credit-stop" type="button" hidden>Parar</button>
+    </div>
+    <p class="cta-hint" id="credit-hint">Conectando à demo…</p>
+
+    <div class="parties">
+      <article class="party" aria-labelledby="c-buyer-title">
+        <p class="party-k">Quem compra</p>
+        <h3 id="c-buyer-title">Agente<span class="wide"> (um programa)</span></h3>
+        <p class="money"><span id="c-payer-balance">R$ 100,00</span></p>
+        <p class="party-l">saldo fictício no banco</p>
+        <p class="party-meta" id="c-credit-line">Crédito nesta API: R$ 0,00</p>
+        <div class="meter" aria-hidden="true"><span id="c-deposit-bar"></span></div>
+        <p class="party-meta" id="c-deposit-label">Depositado: R$ 0,00</p>
+      </article>
+      <div class="wire" aria-hidden="true">
+        <span class="wire-line"></span>
+        <span class="coin" id="c-coin">R$ 5,00</span>
+        <span class="wire-l">Pix</span>
+      </div>
+      <article class="party party-seller" aria-labelledby="c-seller-title">
+        <p class="party-k">Quem vende</p>
+        <h3 id="c-seller-title">API de cotações</h3>
+        <p class="money"><span id="c-merchant-balance">R$ 0,00</span></p>
+        <p class="party-l">recebido via Pix</p>
+        <p class="party-meta"><code>GET /consulta</code> custa R$ 0,05</p>
+      </article>
+    </div>
+
+    <div class="tape">
+      <div class="now" id="c-now" aria-hidden="true">Escolha como o agente recarrega e clique em <b>Começar</b>.</div>
+      <div class="c-count">
+        <p class="c-big"><span id="c-calls">0</span> <span class="c-unit">chamadas</span></p>
+        <p class="c-bal">Crédito: <b id="c-balance">R$ 0,00</b></p>
+        <div class="c-meter" aria-hidden="true"><span id="c-balance-bar"></span></div>
+        <p class="hint" id="c-sub">Nenhum depósito ainda.</p>
+      </div>
+      <div class="c-ask" id="c-ask" hidden>
+        <p class="c-ask-t"><b>402: o crédito acabou.</b> A API pede uma recarga de R$&nbsp;5,00.</p>
+        <div class="replay-actions">
+          <button class="btn btn-primary" id="c-approve" type="button">Aprovar recarga de R$ 5,00</button>
+          <button class="btn btn-ghost" id="c-refuse" type="button">Não aprovar</button>
+        </div>
+        <p class="hint" id="c-ask-time"></p>
+      </div>
+      <div class="c-end" id="c-end" hidden></div>
+      <ol class="c-log" id="c-log" aria-label="Trocas decodificadas"></ol>
+    </div>
+  </section>
+
+  <section class="why" aria-labelledby="why-title" hidden>
     <h2 id="why-title">Por que isso importa</h2>
     <ul>
       <li><b>Sem cadastro e sem chave de API.</b> Quem compra não cria conta nem assina plano: paga o pedido e recebe.</li>
@@ -98,8 +175,10 @@
       <li><b>Cobrança por uso.</b> A API cobra por pedido, sem mensalidade, usando o padrão aberto x402 (HTTP 402).</li>
     </ul>
   </section>
+</div>
 
-  <section class="dev" aria-labelledby="dev-title">
+<section class="dev" aria-labelledby="dev-title">
+  <div class="shell">
     <h2 id="dev-title">Para quem desenvolve</h2>
     <div class="dev-grid">
       <div>
@@ -142,14 +221,16 @@ const r = await pagar("https://api.exemplo.com/relatorio")</code></pre>
         </details>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <footer class="foot">
+<footer class="foot">
+  <div class="shell">
     <span><span class="conn" id="sse-badge" data-state="connecting"><i class="dot" aria-hidden="true"></i><span>conectando</span></span></span>
     <button class="btn btn-ghost btn-small" id="reset" type="button">Começar de novo</button>
     <span>Protocolo x402 v2 sobre Pix · <a href="https://github.com/IagoDantas/p-x402">GitHub</a> · <a href="https://p-x402.com">p-x402.com</a></span>
-  </footer>
-</div>
+  </div>
+</footer>
 <script type="module" src="./main.ts"></script>
 </body>
 </html>
