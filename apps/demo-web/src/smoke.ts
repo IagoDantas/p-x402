@@ -192,6 +192,23 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeResult> {
     return finished(runId)
   })
 
+  await check("reenvio do mesmo comprovante é recusado", async () => {
+    if (!events) throw new Error("no event stream")
+    const response = await post("/api/passos", { acao: "reusar" })
+    expectStatus(response, 202, "reusar")
+    const runId = ((await response.json()) as { runId: unknown }).runId
+    const end = await events.until(
+      (m) => m.event === "compra.fim" && m.data.runId === runId,
+      timeoutMs,
+      "compra.fim do reenvio",
+    )
+    const code = (end.data.erro as { code?: unknown } | undefined)?.code
+    if (end.data.status !== "recusada" || code !== "charge_already_consumed") {
+      throw new Error(`reuse ended ${String(end.data.status)} ${String(code)}`)
+    }
+    return "402 charge_already_consumed"
+  })
+
   events?.close()
 
   await check("reiniciar a sessão", async () => {

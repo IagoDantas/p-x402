@@ -4,151 +4,150 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>p-x402 · demo ao vivo</title>
-<meta name="description" content="Um agente paga uma API com Pix pelo protocolo x402 v2, passo a passo, e a loja recebe na hora.">
+<meta name="description" content="Uma API cobra R$ 5,00 por Pix e um agente paga sozinho, sem cadastro e sem chave de API. Veja a troca acontecer, passo a passo.">
 <meta name="theme-color" content="#08090a">
 <meta name="px402-api" content="">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2332d583%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22monospace%22 font-size=%2211%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22%2303160c%22%3E402%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+<a class="skip" href="#cta">Pular para os botões da demo</a>
 <div class="shell">
   <header class="top">
-    <div class="brand">
-      <a class="mark" href="https://p-x402.com" aria-label="p-x402.com">402</a>
-      <div>
-        <h1>p-x402 <span class="h1-sub">demo ao vivo</span></h1>
-        <p class="lede">Um agente compra um relatório de uma API e paga com Pix pelo protocolo x402 v2. Cada compra roda o fluxo de verdade: 402, cobrança Pix, pagamento, nova tentativa, settle, 200.</p>
-      </div>
-    </div>
-    <div class="top-meta">
-      <span class="badge" id="provider-badge" title="Provedor de pagamento (PSP) em uso">PSP …</span>
-      <span class="badge" id="sse-badge" data-state="connecting"><i class="dot" aria-hidden="true"></i><span>conectando</span></span>
-      <button class="btn btn-ghost" id="reset" type="button">Reiniciar</button>
-    </div>
+    <a class="brand" href="https://p-x402.com"><span class="mark" aria-hidden="true">402</span><span>p-x402</span></a>
+    <nav class="links" aria-label="Links do projeto">
+      <a href="https://github.com/IagoDantas/p-x402">Código no GitHub</a>
+      <a href="https://p-x402.com">p-x402.com</a>
+    </nav>
   </header>
 
-  <p class="notice" id="notice" role="status" hidden></p>
+  <section class="hero" aria-labelledby="titulo">
+    <p class="eyebrow">Demo ao vivo · Pix + protocolo x402</p>
+    <h1 id="titulo">Uma API cobra R$&nbsp;5,00 por Pix. Um agente paga sozinho e recebe o relatório na hora, sem cadastro e sem chave de API.</h1>
+    <p class="lede">O agente é um programa que compra sozinho, como um agente de IA faria. Clique e acompanhe os quatro momentos da compra, com o dinheiro passando de quem compra para quem vende.</p>
+    <div class="cta" id="cta" tabindex="-1">
+      <button class="btn btn-primary" id="buy" type="button" disabled>Ver a compra acontecer</button>
+      <button class="btn btn-ghost" id="start-steps" type="button" disabled>Fazer passo a passo</button>
+    </div>
+    <p class="cta-hint" id="cta-hint">Conectando à demo…</p>
+  </section>
 
-  <main class="grid">
-    <section class="card account" aria-labelledby="payer-title">
-      <div class="account-head">
-        <span class="avatar" aria-hidden="true">AG</span>
-        <div>
-          <p class="role">Pagador</p>
-          <h2 id="payer-title">Agente de compras</h2>
-        </div>
-      </div>
-      <div class="balance">
-        <span class="balance-v" id="payer-balance">R$ 0,00</span>
-        <span class="delta" id="payer-delta" aria-hidden="true"></span>
-        <span class="balance-l">Saldo no banco (simulado)</span>
-      </div>
+  <aside class="truth" aria-labelledby="truth-title">
+    <h2 id="truth-title" class="sr-only">O que é real e o que é simulado</h2>
+    <div class="truth-col">
+      <p class="truth-k truth-real">Real</p>
+      <p id="truth-real">As chamadas HTTP e o protocolo x402, a cobrança Pix no PSP, o aviso de pagamento do PSP e a liberação do relatório.</p>
+    </div>
+    <div class="truth-col">
+      <p class="truth-k truth-sim">Simulado</p>
+      <p id="truth-sim">O ato de pagar: em vez de abrir o app do banco, a demo aciona o pagamento de teste do PSP. Nenhum dinheiro real se move e os saldos são fictícios.</p>
+    </div>
+    <p class="psp" id="provider-badge">PSP: …</p>
+  </aside>
 
-      <div class="policy">
-        <div class="policy-row">
-          <span>Gasto pelo agente</span>
-          <span class="mono" id="spent-label">R$ 0,00 de R$ 50,00</span>
-        </div>
+  <p class="notice" id="notice" role="alert" hidden><span id="notice-text"></span><button class="notice-x" id="notice-close" type="button" aria-label="Fechar aviso">×</button></p>
+
+  <main id="palco" class="stage" tabindex="-1" aria-labelledby="stage-title">
+    <h2 id="stage-title" class="sr-only">A compra</h2>
+    <div class="parties">
+      <article class="party" aria-labelledby="buyer-title">
+        <p class="party-k">Quem compra</p>
+        <h3 id="buyer-title">Agente<span class="wide"> (um programa)</span></h3>
+        <p class="money"><span id="payer-balance">R$ 100,00</span><span class="delta" id="payer-delta" aria-hidden="true"></span></p>
+        <p class="party-l">saldo fictício no banco</p>
+        <p class="party-meta" id="policy-line">Limite: R$ 10,00 por compra, R$ 50,00 no total</p>
         <div class="meter" aria-hidden="true"><span id="spent-bar"></span></div>
-        <p class="hint" id="policy-hint">Política do <code>wrapFetch</code>: até R$ 10,00 por compra e R$ 50,00 no total.</p>
+        <p class="party-meta" id="spent-label">Gasto: R$ 0,00</p>
+      </article>
+      <div class="wire" aria-hidden="true">
+        <span class="wire-line"></span>
+        <span class="coin" id="coin">R$ 5,00</span>
+        <span class="wire-l">Pix</span>
       </div>
+      <article class="party party-seller" aria-labelledby="seller-title">
+        <p class="party-k">Quem vende</p>
+        <h3 id="seller-title">API de relatórios</h3>
+        <p class="money"><span id="merchant-balance">R$ 0,00</span><span class="delta" id="merchant-delta" aria-hidden="true"></span></p>
+        <p class="party-l">recebido via Pix</p>
+        <p class="party-meta"><code>GET /relatorio</code> custa R$ 5,00</p>
+      </article>
+    </div>
 
-      <div class="product">
-        <div>
-          <p class="product-name">Relatório de vendas</p>
-          <p class="mono product-route">GET /relatorio</p>
-        </div>
-        <span class="price">R$ 5,00</span>
-      </div>
+    <p class="sr-only" id="announcer" role="status" aria-live="polite"></p>
+    <div class="now" id="now" aria-hidden="true">Clique em <b>Ver a compra acontecer</b> para começar.</div>
 
-      <div class="modes" role="tablist" aria-label="Modo da demo">
-        <button type="button" role="tab" id="tab-auto" aria-selected="true" aria-controls="panel-auto">Um clique</button>
-        <button type="button" role="tab" id="tab-steps" aria-selected="false" aria-controls="panel-steps">Passo a passo</button>
-      </div>
+    <ol class="moments" id="moments"></ol>
 
-      <div class="mode-panel" id="panel-auto" role="tabpanel" aria-labelledby="tab-auto">
-        <div class="actions">
-          <button class="btn btn-primary" id="buy" type="button">Comprar com Pix</button>
-          <button class="btn btn-ghost" id="buy-3" type="button">3 compras em paralelo</button>
-        </div>
-        <label class="toggle">
-          <input type="checkbox" id="slow-bank">
-          <span class="switch" aria-hidden="true"></span>
-          <span>Banco lento: Pix confirma em 1,5 s</span>
-        </label>
+    <section class="replay" id="replay" aria-labelledby="replay-title" hidden>
+      <h3 id="replay-title"><span class="m-n" aria-hidden="true">5</span>E se alguém reusar o mesmo pagamento?</h3>
+      <p class="m-plain">Cada Pix libera um pedido só. Mande de novo o mesmo comprovante e veja a API recusar.</p>
+      <div class="replay-body" id="replay-body"></div>
+      <div class="replay-actions">
+        <button class="btn btn-ghost" id="reuse" type="button">Reenviar o mesmo comprovante</button>
+        <button class="btn btn-ghost" id="again" type="button">Comprar de novo</button>
       </div>
-
-      <div class="mode-panel" id="panel-steps" role="tabpanel" aria-labelledby="tab-steps" hidden>
-        <ol class="stepper">
-          <li><button class="btn btn-step" id="step-pedir" type="button"><span class="n">1</span>Pedir o relatório</button></li>
-          <li><button class="btn btn-step" id="step-pagar" type="button" disabled><span class="n">2</span>Pagar o Pix (simulado)</button></li>
-          <li><button class="btn btn-step" id="step-tentar" type="button" disabled><span class="n">3</span>Tentar de novo com a prova</button></li>
-        </ol>
-        <p class="hint" id="step-hint">O agente para em cada passo e espera o seu clique. Os headers de cada passo aparecem na linha do tempo.</p>
-      </div>
-    </section>
-
-    <section class="card flow" aria-labelledby="flow-title">
-      <div class="flow-head">
-        <div>
-          <h2 id="flow-title">Linha do tempo do protocolo</h2>
-          <p class="hint" id="flow-sub">Faça uma compra para começar.</p>
-        </div>
-        <div class="runs" id="runs" role="tablist" aria-label="Compras"></div>
-      </div>
-      <div class="expired" id="expired" hidden>
-        <p><b>Sessão expirada, comece de novo.</b> <span id="expired-why">A compra ficou parada até a cobrança vencer.</span></p>
-        <button class="btn btn-ghost" id="expired-restart" type="button">Começar de novo</button>
-      </div>
-      <ol class="timeline" id="timeline"></ol>
-      <div class="empty" id="empty">
-        <ol class="legend">
-          <li><span class="mono">GET</span> o agente pede o recurso sem pagar</li>
-          <li><span class="mono">402</span> a loja responde com <code>PAYMENT-REQUIRED</code> e uma cobrança Pix</li>
-          <li><span class="mono">PIX</span> o agente paga (simulado); o PSP confirma e a loja é avisada por SSE</li>
-          <li><span class="mono">RETRY</span> nova tentativa com <code>PAYMENT-SIGNATURE</code></li>
-          <li><span class="mono">200</span> verify → handler → settle e <code>PAYMENT-RESPONSE</code></li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="card account" aria-labelledby="merchant-title">
-      <div class="account-head">
-        <span class="avatar avatar-green" aria-hidden="true">LJ</span>
-        <div>
-          <p class="role">Recebedor</p>
-          <h2 id="merchant-title">Loja <span class="mono faint" id="merchant-id">loja1</span></h2>
-        </div>
-      </div>
-      <div class="balance">
-        <span class="balance-v" id="merchant-balance">R$ 0,00</span>
-        <span class="delta" id="merchant-delta" aria-hidden="true"></span>
-        <span class="balance-l">Recebido via Pix (simulado)</span>
-      </div>
-
-      <div class="latency">
-        <div>
-          <span class="latency-v" id="lat-last">–</span>
-          <span class="latency-l">Pix enviado → loja avisada</span>
-        </div>
-        <div class="latency-side">
-          <span><b id="lat-median">–</b> mediana</span>
-          <span><b id="lat-push">–</b> entrega SSE</span>
-          <span><b id="lat-count">0</b> pagamentos</span>
-        </div>
-      </div>
-
-      <h3 class="feed-title">Pagamentos recebidos</h3>
-      <ul class="feed" id="feed"></ul>
-      <p class="hint feed-empty" id="feed-empty">Nenhum Pix ainda. Eles chegam aqui por Server-Sent Events, sem polling.</p>
     </section>
   </main>
 
+  <section class="why" aria-labelledby="why-title">
+    <h2 id="why-title">Por que isso importa</h2>
+    <ul>
+      <li><b>Sem cadastro e sem chave de API.</b> Quem compra não cria conta nem assina plano: paga o pedido e recebe.</li>
+      <li><b>Feito para agentes de IA.</b> Um programa não consegue preencher cadastro, mas consegue pagar um Pix dentro de um limite que você define.</li>
+      <li><b>Em reais, sem cripto.</b> Com o AbacatePay ligado, o pagamento é um Pix comum e o dinheiro cai direto na conta do vendedor no PSP.</li>
+      <li><b>Cobrança por uso.</b> A API cobra por pedido, sem mensalidade, usando o padrão aberto x402 (HTTP 402).</li>
+    </ul>
+  </section>
+
+  <section class="dev" aria-labelledby="dev-title">
+    <h2 id="dev-title">Para quem desenvolve</h2>
+    <div class="dev-grid">
+      <div>
+        <h3>Cobrar na sua API (Hono)</h3>
+        <pre class="code snippet"><code>import { pixPaywall } from "@p-x402/server/hono"
+
+const pix = pixPaywall({ facilitatorUrl, token })
+
+app.get("/relatorio", pix({ amount: "500" }), (c) =&gt;
+  c.json(gerarRelatorio()))</code></pre>
+        <h3>Pagar do lado do cliente</h3>
+        <pre class="code snippet"><code>import { wrapFetch } from "@p-x402/client"
+
+// payer: quem paga o Pix, ex.: terminalPayer()
+const pagar = wrapFetch(fetch, {
+  payer, policy: { maxPerRequest: 1000, maxTotal: 5000 },
+})
+const r = await pagar("https://api.exemplo.com/relatorio")</code></pre>
+        <p class="hint">Quem fala com quem: a API devolve <code>402</code> com o header <code>PAYMENT-REQUIRED</code>; o cliente paga e repete o pedido com <code>PAYMENT-SIGNATURE</code>; a API confere com o facilitador (<code>/verify</code>), entrega e consome a cobrança (<code>/settle</code>), e responde <code>200</code> com <code>PAYMENT-RESPONSE</code>. O facilitador é um serviço do projeto que fala com o PSP; o vendedor pode hospedar o seu.</p>
+        <p class="hint"><span id="timing-note">Nesta demo o agente, a API e o facilitador rodam no mesmo servidor, por isso os tempos são de milissegundos.</span> Capacidades públicas do facilitador: <a id="supported-link" href="./facilitator/supported">/facilitator/supported</a>.</p>
+      </div>
+      <div class="log">
+        <div class="log-head">
+          <h3>Registro completo do protocolo</h3>
+          <p class="hint" id="flow-sub">Faça uma compra para ver cada chamada.</p>
+        </div>
+        <div class="runs" id="runs" role="group" aria-label="Compras desta sessão"></div>
+        <ol class="timeline" id="timeline"></ol>
+        <details class="more">
+          <summary>Mais opções da demo: banco lento e compras em paralelo</summary>
+          <div class="more-body">
+            <label class="toggle">
+              <input type="checkbox" id="slow-bank">
+              <span class="switch" aria-hidden="true"></span>
+              <span>Banco lento: o Pix confirma 1,5 s depois, e o agente encontra <code>settlement_pending</code> antes</span>
+            </label>
+            <button class="btn btn-ghost" id="buy-3" type="button">3 compras em paralelo</button>
+            <p class="hint" id="latency">Pix pago → PSP confirmou: –</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
   <footer class="foot">
-    <span>Protocolo x402 v2 sobre Pix · <code>wrapFetch</code>, <code>pixPaywall</code> e facilitator rodando no servidor. Pagamentos simulados: nenhum dinheiro real se move.</span>
-    <span><span id="foot-provider"></span> · <a href="https://p-x402.com">p-x402.com</a></span>
+    <span><span class="conn" id="sse-badge" data-state="connecting"><i class="dot" aria-hidden="true"></i><span>conectando</span></span></span>
+    <button class="btn btn-ghost btn-small" id="reset" type="button">Começar de novo</button>
+    <span>Protocolo x402 v2 sobre Pix · <a href="https://github.com/IagoDantas/p-x402">GitHub</a> · <a href="https://p-x402.com">p-x402.com</a></span>
   </footer>
 </div>
 <script type="module" src="./main.ts"></script>

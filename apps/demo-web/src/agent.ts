@@ -22,9 +22,9 @@ import { CLIENT_IP_HEADER } from "./seller"
 
 export const SESSION_ID = /^[A-Za-z0-9_-]{16,64}$/
 
-export type RunMode = "auto" | "passos"
+export type RunMode = "auto" | "passos" | "reuso"
 export type StepAction = "pagar" | "tentar"
-export type RunEnd = "ok" | "erro" | "expirada"
+export type RunEnd = "ok" | "erro" | "expirada" | "recusada"
 
 /** Everything a session's page receives. Plain JSON, never payer data. */
 export type SessionEvent = { type: string; at: number } & Record<string, unknown>
@@ -83,6 +83,8 @@ interface Run {
   gate?: Gate
   retryGatePassed: boolean
   cancelled?: RunCancelled
+  /** The PAYMENT-SIGNATURE that got the 200, kept so the visitor can try to reuse it. */
+  proof?: string
 }
 
 interface Session {
@@ -94,6 +96,8 @@ interface Session {
   runs: Map<string, Run>
   disconnectTimer?: ReturnType<typeof setTimeout>
   nextRun: number
+  /** runId → the proof of a run that ended in 200 (the last few only). */
+  proofs: Map<string, { signature: string; chargeId: string }>
 }
 
 /** Ends a run that was waiting for a click. */
@@ -111,6 +115,8 @@ const IDLE_SESSION_MS = 2 * 3600_000
 const ORPHAN_TTL_MS = 60_000
 /** Charge → run links kept for late PSP events; the daily reset clears them all. */
 const MAX_OWNED_CHARGES = 20_000
+/** Paid proofs kept per session for the "reuse the payment" action. */
+const MAX_PROOFS = 10
 
 function record(value: unknown): Record<string, unknown> {
   return typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {}
@@ -188,6 +194,7 @@ export function createDemoAgent(options: DemoAgentOptions) {
         listeners: new Set(),
         runs: new Map(),
         nextRun: 1,
+        proofs: new Map(),
       }
       found.paidFetch = createPaidFetch(found)
       sessions.set(id, found)
@@ -302,6 +309,8 @@ export function createDemoAgent(options: DemoAgentOptions) {
         ...(body !== undefined ? { corpo: body } : {}),
       })
 
+      if (response.ok && signature) run.proof = signature
+
       const accepted = decodedRequired?.accepts[0]
       const extra = record(accepted?.extra)
       if (response.status === 402 && !signature && typeof extra.chargeId === "string") {
@@ -370,6 +379,13 @@ export function createDemoAgent(options: DemoAgentOptions) {
       const response = await s.paidFetch(options.resourceUrl, { headers: { "x-demo-run": run.id } })
       end = response.ok ? "ok" : "erro"
       if (!response.ok) error = { code: `http_${response.status}` }
+      if (response.ok && run.proof && run.chargeId) {
+        s.proofs.set(run.id, { signature: run.proof, chargeId: run.chargeId })
+        if (s.proofs.size > MAX_PROOFS) {
+          const oldest = s.proofs.keys().next().value
+          if (oldest !== undefined) s.proofs.delete(oldest)
+        }
+      }
       await response.body?.cancel().catch(() => undefined)
     } catch (caught) {
       const cause =
@@ -398,8 +414,12 @@ export function createDemoAgent(options: DemoAgentOptions) {
     }
   }
 
-  function start(sessionId: string, ip: string, mode: RunMode, slow: boolean): StartResult {
-    const s = session(sessionId)
+  /** The checks every new run passes: a valid session, the per-session and per-IP caps. */
+  function admit(
+    s: Session | undefined,
+    sessionId: string,
+    ip: string,
+  ): Extract<StartResult, { ok: false }> | undefined {
     if (!s) {
       return sessionId && SESSION_ID.test(sessionId)
         ? { ok: false, status: 503, error: "sessoes_esgotadas" }
@@ -415,6 +435,18 @@ export function createDemoAgent(options: DemoAgentOptions) {
         retryAfterSeconds: take.retryAfterSeconds,
       }
     }
+    return undefined
+  }
+
+  function start(
+    sessionId: string,
+    ip: string,
+    mode: "auto" | "passos",
+    slow: boolean,
+  ): StartResult {
+    const s = session(sessionId)
+    const refused = admit(s, sessionId, ip)
+    if (refused || !s) return refused ?? { ok: false, status: 400, error: "sessao_invalida" }
     const run: Run = {
       id: `c${s.nextRun++}`,
       session: s,
@@ -428,6 +460,112 @@ export function createDemoAgent(options: DemoAgentOptions) {
     send(s, { type: "compra.inicio", runId: run.id, modo: mode, lento: slow, at: run.startedAt })
     void execute(run)
     return { ok: true, runId: run.id }
+  }
+
+  /**
+   * Sends the proof of an earlier paid run (`runId`, or the latest one) to the seller once more,
+   * exactly as a client replaying a captured PAYMENT-SIGNATURE would. The paywall and facilitator
+   * decide; the expected answer is a 402 with charge_already_consumed. Nothing is paid.
+   */
+  function reuse(sessionId: string, ip: string, runId?: string): StartResult {
+    const s = SESSION_ID.test(sessionId) ? sessions.get(sessionId) : undefined
+    const proofId = runId ?? [...(s?.proofs.keys() ?? [])].at(-1)
+    const proof = proofId === undefined ? undefined : s?.proofs.get(proofId)
+    if (!s || !proof || proofId === undefined) {
+      return SESSION_ID.test(sessionId)
+        ? { ok: false, status: 409, error: "nada_para_reusar" }
+        : { ok: false, status: 400, error: "sessao_invalida" }
+    }
+    if ([...s.runs.values()].some((r) => r.mode === "reuso" && r.chargeId === proof.chargeId)) {
+      return { ok: false, status: 409, error: "compra_em_andamento" }
+    }
+    const refused = admit(s, sessionId, ip)
+    if (refused) return refused
+    const run: Run = {
+      id: `c${s.nextRun++}`,
+      session: s,
+      ip,
+      mode: "reuso",
+      startedAt: clock(),
+      slow: false,
+      chargeId: proof.chargeId,
+      retryGatePassed: true,
+    }
+    s.runs.set(run.id, run)
+    // The facilitator's /verify event for this charge belongs to the reuse run while it lasts;
+    // the paid run gets the charge back afterwards (late refund or dispute events).
+    const previousOwner = owners.get(proof.chargeId)
+    owners.set(proof.chargeId, run)
+    send(s, {
+      type: "compra.inicio",
+      runId: run.id,
+      modo: "reuso",
+      origem: proofId,
+      chargeId: proof.chargeId,
+      lento: false,
+      at: run.startedAt,
+    })
+    void executeReuse(run, proof.signature).finally(() => {
+      if (owners.get(proof.chargeId) === run && previousOwner) {
+        owners.set(proof.chargeId, previousOwner)
+      }
+    })
+    return { ok: true, runId: run.id }
+  }
+
+  async function executeReuse(run: Run, signature: string) {
+    const s = run.session
+    let end: RunEnd = "erro"
+    let error: Record<string, unknown> | undefined
+    try {
+      send(s, {
+        type: "http.pedido",
+        runId: run.id,
+        method: "GET",
+        path: new URL(options.resourceUrl).pathname,
+        assinatura: signature,
+        assinaturaDecodificada: safe(() => decodePaymentPayload(signature)),
+        reuso: true,
+      })
+      const response = await options.sellerFetch(
+        new Request(options.resourceUrl, {
+          headers: { [HEADER_PAYMENT_SIGNATURE]: signature, [CLIENT_IP_HEADER]: run.ip },
+        }),
+      )
+      const paymentResponse = response.headers.get(HEADER_PAYMENT_RESPONSE)
+      const settlement = paymentResponse
+        ? safe(() => decodeSettlementResponse(paymentResponse))
+        : undefined
+      await response.body?.cancel().catch(() => undefined)
+      send(s, {
+        type: "http.resposta",
+        runId: run.id,
+        status: response.status,
+        reuso: true,
+        ...(paymentResponse
+          ? { liquidacao: paymentResponse, liquidacaoDecodificada: settlement }
+          : {}),
+      })
+      if (response.status === 402) {
+        end = "recusada"
+        error = { code: settlement?.errorReason ?? "http_402" }
+      } else {
+        error = { code: `http_${response.status}` }
+      }
+    } catch (caught) {
+      console.error("demo-web: reuse failed", caught)
+      error = { code: "unexpected_error" }
+    } finally {
+      s.runs.delete(run.id)
+      send(s, {
+        type: "compra.fim",
+        runId: run.id,
+        status: end,
+        totalMs: clock() - run.startedAt,
+        gasto: s.paidFetch.spent,
+        ...(error ? { erro: error } : {}),
+      })
+    }
   }
 
   /** Advances the session's step-mode run that waits for `action`. */
@@ -513,6 +651,7 @@ export function createDemoAgent(options: DemoAgentOptions) {
   function resetSession(s: Session) {
     for (const run of s.runs.values()) cancelRun(run, new RunCancelled("reiniciada"))
     s.balances = { pagador: initialPayerBalance, recebedor: 0 }
+    s.proofs.clear()
     s.paidFetch = createPaidFetch(s)
   }
 
@@ -548,6 +687,7 @@ export function createDemoAgent(options: DemoAgentOptions) {
 
   return {
     start,
+    reuse,
     step,
     connect,
     state,
