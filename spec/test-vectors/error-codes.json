@@ -172,6 +172,41 @@
       "code": "payment_rejected",
       "group": "client",
       "meaning": "the server refused the paid request with a reason that is not a p-x402 code"
+    },
+    {
+      "code": "credit_not_found",
+      "group": "credit",
+      "meaning": "no credit for this key at this merchant; the 402 offers a deposit"
+    },
+    {
+      "code": "credit_insufficient",
+      "group": "credit",
+      "meaning": "the credit balance is below the call price; the 402 offers a top-up"
+    },
+    {
+      "code": "credit_frozen",
+      "group": "credit",
+      "meaning": "a deposit of this credit is disputed or refunded; the credit cannot be spent"
+    },
+    {
+      "code": "credit_expired",
+      "group": "credit",
+      "meaning": "no deposit within the credit lifetime; a new deposit with the same key revives it"
+    },
+    {
+      "code": "credit_proof_invalid",
+      "group": "credit",
+      "meaning": "the credit proof signature does not verify for this key, method, URL, payee, cap, charge, time and nonce"
+    },
+    {
+      "code": "credit_proof_expired",
+      "group": "credit",
+      "meaning": "the credit proof timestamp is outside the facilitator's time window"
+    },
+    {
+      "code": "credit_proof_replayed",
+      "group": "credit",
+      "meaning": "this credit proof nonce was already used, or its debit was voided"
     }
   ]
 }

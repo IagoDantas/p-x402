@@ -15,3 +15,14 @@ export const CHARGE_TTL_SECONDS = 300
 export const PAID_GRACE_SECONDS = 86_400
 /** Retry-After sent with `settlement_pending`. */
 export const SETTLEMENT_PENDING_RETRY_AFTER_SECONDS = 2
+
+export const CREDIT_SCHEME = "credit"
+export const CREDIT_PROOF_DOMAIN = "p-x402-credit-v1"
+export const CREDIT_EXTENSION_KEY = "credit"
+/** ±window, in seconds, around facilitator time. */
+export const CREDIT_PROOF_WINDOW_SECONDS = 60
+/** Nonce rows live this much longer than the window (see section 10). */
+export const CREDIT_NONCE_RETENTION_SLACK_SECONDS = 300
+/** A credit is usable this long after its latest deposit. */
+export const CREDIT_TTL_SECONDS = 2_592_000
+export const CREDIT_DEFAULT_DESCRIPTION = "Crédito pré-pago"
