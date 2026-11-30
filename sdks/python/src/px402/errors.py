@@ -13,6 +13,7 @@ PX402_ERROR_CODES: Tuple[str, ...] = (
     "unsupported_scheme",
     "unsupported_network",
     "invalid_request",
+    "method_not_payable",
     # verify and settle
     "charge_not_found",
     "merchant_mismatch",
@@ -35,6 +36,7 @@ PX402_ERROR_CODES: Tuple[str, ...] = (
     # webhook
     "invalid_webhook_secret",
     "invalid_webhook_payload",
+    "webhook_retry",
     # client
     "policy_exceeded",
     "no_supported_requirements",

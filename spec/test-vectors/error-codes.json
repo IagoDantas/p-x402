@@ -44,6 +44,11 @@
       "meaning": "a request to the facilitator or a paywall route is malformed"
     },
     {
+      "code": "method_not_payable",
+      "group": "protocol",
+      "meaning": "HEAD and OPTIONS requests never create or settle a charge"
+    },
+    {
       "code": "charge_not_found",
       "group": "verify-settle",
       "meaning": "the facilitator has no charge with this chargeId"
@@ -137,6 +142,11 @@
       "code": "invalid_webhook_payload",
       "group": "webhook",
       "meaning": "the PSP webhook body is unreadable"
+    },
+    {
+      "code": "webhook_retry",
+      "group": "webhook",
+      "meaning": "the webhook was valid but could not be processed now; the PSP should retry"
     },
     {
       "code": "policy_exceeded",

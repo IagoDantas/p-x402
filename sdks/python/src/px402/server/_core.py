@@ -365,6 +365,11 @@ class Paywall:
         )
 
     @staticmethod
+    def _charge_facilitator_error() -> PaywallResponse:
+        """Charge creation failed: nothing was paid, so no PAYMENT-RESPONSE receipt is attached."""
+        return _json_response(502, {"error": "facilitator_error"})
+
+    @staticmethod
     def _unauthorized(path: str) -> PaywallResponse:
         log.error("p-x402: facilitator rejected the merchant token (401 on %s)", path)
         return _json_response(500, {"error": "unauthorized"})
@@ -428,7 +433,8 @@ class Paywall:
                     "retry-after": str(SETTLEMENT_PENDING_RETRY_AFTER_SECONDS),
                 },
             )
-        return _json_response(402, {}, {HEADER_PAYMENT_RESPONSE: settlement})
+        # A refused charge is not offered again (no PAYMENT-REQUIRED); the body names the reason.
+        return _json_response(402, {"error": reason}, {HEADER_PAYMENT_RESPONSE: settlement})
 
     @staticmethod
     def _bad_header(reason: str) -> PaywallResponse:
@@ -463,7 +469,7 @@ class Paywall:
             body["description"] = route.description
         answer = await self._post("/pix/charges", body)
         if not answer.ok or answer.status >= 500:
-            return self._facilitator_error("")
+            return self._charge_facilitator_error()
         if answer.status == 401:
             return self._unauthorized("/pix/charges")
         if answer.status == 400:
@@ -480,10 +486,10 @@ class Paywall:
             except SchemaError:
                 requirements = None
         if requirements is None:
-            return self._facilitator_error("")
+            return self._charge_facilitator_error()
         # The charge must be for this route and this resource.
         if requirements.amount != amount or requirements.extra.resource_url != resource["url"]:
-            return self._facilitator_error(requirements.extra.charge_id)
+            return self._charge_facilitator_error()
         payment_required = {
             "x402Version": X402_VERSION,
             "error": "payment_required",

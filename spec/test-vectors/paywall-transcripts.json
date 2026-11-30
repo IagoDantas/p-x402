@@ -644,8 +644,7 @@
             "response": {
               "status": 502,
               "headers": {
-                "content-type": "application/json",
-                "payment-response": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3JSZWFzb24iOiJmYWNpbGl0YXRvcl9lcnJvciIsInRyYW5zYWN0aW9uIjoiIiwibmV0d29yayI6InBpeDpiciJ9"
+                "content-type": "application/json"
               },
               "body": "{\"error\":\"facilitator_error\"}"
             }
@@ -765,8 +764,7 @@
             "response": {
               "status": 502,
               "headers": {
-                "content-type": "application/json",
-                "payment-response": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3JSZWFzb24iOiJmYWNpbGl0YXRvcl9lcnJvciIsInRyYW5zYWN0aW9uIjoicGl4X2NoYXJfdmVjdG9yXzAwMDEiLCJuZXR3b3JrIjoicGl4OmJyIn0="
+                "content-type": "application/json"
               },
               "body": "{\"error\":\"facilitator_error\"}"
             }
@@ -986,7 +984,7 @@
                 "content-type": "application/json",
                 "payment-response": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3JSZWFzb24iOiJhbW91bnRfbWlzbWF0Y2giLCJ0cmFuc2FjdGlvbiI6InBpeF9jaGFyX3ZlY3Rvcl8wMDAxIiwibmV0d29yayI6InBpeDpiciJ9"
               },
-              "body": "{}"
+              "body": "{\"error\":\"amount_mismatch\"}"
             }
           }
         }
@@ -1100,7 +1098,7 @@
                 "content-type": "application/json",
                 "payment-response": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3JSZWFzb24iOiJjaGFyZ2VfZXhwaXJlZCIsInRyYW5zYWN0aW9uIjoicGl4X2NoYXJfdmVjdG9yXzAwMDEiLCJuZXR3b3JrIjoicGl4OmJyIn0="
               },
-              "body": "{}"
+              "body": "{\"error\":\"charge_expired\"}"
             }
           }
         }
@@ -1795,7 +1793,7 @@
                 "content-type": "application/json",
                 "payment-response": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3JSZWFzb24iOiJjaGFyZ2VfYWxyZWFkeV9jb25zdW1lZCIsInRyYW5zYWN0aW9uIjoicGl4X2NoYXJfdmVjdG9yXzAwMDEiLCJuZXR3b3JrIjoicGl4OmJyIn0="
               },
-              "body": "{}"
+              "body": "{\"error\":\"charge_already_consumed\"}"
             }
           }
         }
