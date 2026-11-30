@@ -183,7 +183,7 @@ function qrSvg(text: string): string {
       if (dark) path += `M${x} ${y}h1v1h-1z`
     })
   })
-  return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="QR Code da cobrança Pix de teste" shape-rendering="crispEdges"><path d="${path}" fill="#08090a"/></svg>`
+  return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="QR Code da cobrança Pix de teste" shape-rendering="crispEdges"><path d="${path}" fill="#1b2f31"/></svg>`
 }
 
 function sessionId(): string {
@@ -824,6 +824,7 @@ function clearLocal() {
   state.logRun = undefined
   state.paidCharges.clear()
   state.latencies = []
+  stamped.clear()
   renderRuns()
   renderTimeline()
   renderLatency()
@@ -984,6 +985,8 @@ interface MomentView {
   state: MomentState
   plain: string
   tech: string
+  /** Receipt stamp on the moment: the 402 that asks for payment, the 200 that delivers. */
+  stamp?: "due" | "paid"
   extra?: Node[]
 }
 
@@ -1011,9 +1014,9 @@ function moments(run: Run | undefined): MomentView[] {
         : `O agente pede o relatório. A API não pede cadastro nem chave: responde com o preço, ${price}.`,
     tech: "<code>GET /relatorio</code> → <code>402 Payment Required</code> com o header <code>PAYMENT-REQUIRED</code>",
   })
+  if (s.asked) m1.stamp = "due"
   if (s.asked)
     m1.extra = [
-      requiredSummary(s.asked.decoded),
       detailNode({ label: "PAYMENT-REQUIRED", raw: s.asked.raw, decoded: s.asked.decoded }, "m1"),
     ]
 
@@ -1071,6 +1074,7 @@ function moments(run: Run | undefined): MomentView[] {
   })
   if (waitingRetry) m4.extra = [stepButton("tentar", "Mandar o comprovante", run)]
   if (s.delivered) m4.extra = deliveredNodes(s.delivered)
+  if (s.delivered) m4.stamp = "paid"
 
   return [m1, m2, m3, m4]
 }
@@ -1078,16 +1082,6 @@ function moments(run: Run | undefined): MomentView[] {
 function firstAmount(story: Story): string {
   const accepts = record(story.asked?.decoded).accepts
   return Array.isArray(accepts) ? String(record(accepts[0]).amount ?? "0") : "0"
-}
-
-function requiredSummary(decoded: unknown): HTMLElement {
-  const accepted = record((record(decoded).accepts as unknown[] | undefined)?.[0])
-  const rows: [string, string][] = [
-    ["valor", `${String(accepted.amount ?? "")} centavos (${brl(accepted.amount)})`],
-    ["rede", String(accepted.network ?? "")],
-    ["recebedor", `${String(accepted.payTo ?? "")} (a API de relatórios)`],
-  ]
-  return kv(rows)
 }
 
 function kv(rows: [string, string][]): HTMLElement {
@@ -1200,6 +1194,26 @@ function failureNode(failure: NonNullable<Story["failure"]>): HTMLElement {
   )
 }
 
+/** When each stamp first landed, so it lands once although the list is rebuilt on every event. */
+const stamped = new Map<string, number>()
+const STAMP_MS = 260
+
+/** Decorative only: the moment's heading already says its state to screen readers. */
+function stampNode(run: Run | undefined, kind: "due" | "paid"): HTMLElement {
+  const key = `${run?.id ?? ""}-${kind}`
+  const first = stamped.get(key) ?? performance.now()
+  stamped.set(key, first)
+  const elapsed = performance.now() - first
+  const node = el(
+    "span",
+    { class: `stamp ${kind}${elapsed < STAMP_MS ? " hit" : ""}`, "aria-hidden": "true" },
+    el("span", { class: "big" }, kind === "due" ? "402" : "200"),
+    el("span", { class: "small" }, kind === "due" ? "a pagar" : "pago"),
+  )
+  if (elapsed > 0 && elapsed < STAMP_MS) node.style.animationDelay = `-${Math.round(elapsed)}ms`
+  return node
+}
+
 /** Keeps open <details> and keyboard focus across re-renders. */
 function preserve(container: HTMLElement, render: () => void) {
   const open = new Set(
@@ -1228,11 +1242,12 @@ function renderStory() {
         const failure = run?.story.failure
         const item = el(
           "li",
-          { class: "moment", "data-state": m.state },
+          { class: `moment${m.stamp ? " has-stamp" : ""}`, "data-state": m.state },
+          m.stamp ? stampNode(run, m.stamp) : false,
           el(
             "div",
             { class: "m-head" },
-            el("span", { class: "m-n", "aria-hidden": "true" }, m.state === "done" ? "✓" : m.n),
+            el("span", { class: "m-n", "aria-hidden": "true" }, m.n),
             el(
               "h3",
               {},
@@ -1563,7 +1578,7 @@ function renderControls() {
     hint.textContent = `O agente chegou ao limite de ${brl(state.policy.maxTotal)}. Use “Começar de novo” no fim da página.`
   else
     hint.textContent =
-      "“Ver a compra” roda tudo sozinho, em menos de um segundo. “Passo a passo” pausa antes do pagamento e antes da entrega, para você clicar."
+      "Um clique roda tudo sozinho. O passo a passo pausa antes do pagamento e antes da entrega."
   const run = storyRun()
   if (run) renderReplay(run)
 }
