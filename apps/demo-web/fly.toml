@@ -1,5 +1,7 @@
 # Fly.io config for the p-x402 public demo. Deploy from the repository root:
-#   fly deploy . --config apps/demo-web/fly.toml --dockerfile apps/demo-web/Dockerfile
+#   fly deploy . --config apps/demo-web/fly.toml --dockerfile apps/demo-web/Dockerfile --ha=false
+# Exactly one machine: sessions and their event streams live in the process's memory, so a second
+# machine would split a visitor's requests between two states. --ha=false keeps the first deploy at one.
 # Secrets (never here): fly secrets set ABACATEPAY_API_KEY=... ABACATEPAY_WEBHOOK_SECRET=... DEMO_ADMIN_SECRET=...
 app = "p-x402-demo"
 primary_region = "gru"
@@ -23,6 +25,12 @@ primary_region = "gru"
   auto_stop_machines = "off"
   auto_start_machines = true
   min_machines_running = 1
+
+  # Every open page holds one SSE request. Fly's default (25) would turn visitor 26 away.
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 400
+    hard_limit = 500
 
   [[http_service.checks]]
     grace_period = "15s"

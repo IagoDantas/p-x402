@@ -1,0 +1,193 @@
+# Checklist de deploy da demo pública
+
+Passo a passo para pôr `apps/demo-web` no ar na Fly.io, com o AbacatePay em **modo de teste**. Cada passo diz quem roda:
+
+- **Rafael**: login, qualquer comando com segredo, qualquer coisa num painel. Roda no próprio terminal ou navegador.
+- **sessão**: seguro para a sessão do Claude rodar depois do login, sem ver segredo. Passos que criam recurso pago ou mudam a demo no ar só rodam com o "sim" do Rafael.
+
+Todos os comandos rodam da raiz do repositório. Os segredos ficam em `~/.config/p-x402-demo/`, fora do repositório, e nenhum comando abaixo os mostra na tela.
+
+Custo esperado na Fly.io: uma máquina `shared-cpu-1x` com 512 MB ligada o tempo todo (alguns dólares por mês, cobrados por segundo) e um volume de 1 GB (centavos por mês). Para apagar tudo, veja [Desfazer tudo](#desfazer-tudo).
+
+## 0. CLI da Fly (sessão, com o sim do Rafael)
+
+```bash
+brew install flyctl
+```
+
+Instala o `flyctl` pela fórmula oficial do Homebrew (`homebrew/core`, código em github.com/superfly/flyctl). Esperado: `fly version` mostra `fly v0.x.y`. Desfazer: `brew uninstall flyctl`.
+
+## 1. Conta e login (Rafael)
+
+```bash
+fly auth login
+```
+
+Abre o navegador. Crie a conta se ainda não tiver; a Fly pede um cartão antes de criar máquinas. Esperado: `successfully logged in as <seu e-mail>`. Confira com `fly auth whoami`. Desfazer: `fly auth logout`.
+
+## 2. App (sessão, com o sim do Rafael)
+
+```bash
+fly apps create p-x402-demo
+```
+
+Esperado: `New app created: p-x402-demo`. Se o nome estiver ocupado, escolha outro e troque `app` em `apps/demo-web/fly.toml` e o nome nos comandos abaixo. Desfazer: `fly apps destroy p-x402-demo` (apaga máquinas, volume, segredos e certificados do app).
+
+## 3. Volume (sessão, com o sim do Rafael)
+
+```bash
+fly volumes create px402_data --app p-x402-demo --region gru --size 1 --yes
+```
+
+Esperado: uma tabela com `ID vol_...`, `Name px402_data`, `Size 1GB`, `Region gru`. O aviso sobre "only one volume" é esperado: a demo usa uma máquina só. Desfazer: `fly volumes list --app p-x402-demo`, depois `fly volumes destroy <vol_id> --yes`.
+
+## 4. Segredos locais e segredo de admin (Rafael)
+
+Gera os segredos em arquivos só seus, sem mostrar o valor:
+
+```bash
+mkdir -p ~/.config/p-x402-demo && chmod 700 ~/.config/p-x402-demo && (umask 077 && openssl rand -hex 32 > ~/.config/p-x402-demo/admin-secret && openssl rand -hex 32 > ~/.config/p-x402-demo/webhook-secret) && ls ~/.config/p-x402-demo
+```
+
+Esperado: `admin-secret  webhook-secret`. Depois grava o de admin na Fly, sem ainda reiniciar nada:
+
+```bash
+fly secrets set --app p-x402-demo --stage DEMO_ADMIN_SECRET="$(cat ~/.config/p-x402-demo/admin-secret)"
+```
+
+Esperado: `Secrets have been staged, but not set on VMs`. Desfazer: `fly secrets unset --app p-x402-demo DEMO_ADMIN_SECRET`.
+
+## 5. Primeiro deploy, com o PSP simulado (sessão, com o sim do Rafael)
+
+```bash
+fly deploy . --config apps/demo-web/fly.toml --dockerfile apps/demo-web/Dockerfile --ha=false
+```
+
+A imagem é construída no builder remoto da Fly; não precisa de Docker local. `--ha=false` mantém uma máquina só, porque as sessões vivem na memória do processo. Esperado, no fim: `Visit your newly deployed app at https://p-x402-demo.fly.dev/` e a máquina `started` com o check `passing`. Confira com `fly status --app p-x402-demo` (uma máquina, região `gru`). Desfazer: `fly apps destroy p-x402-demo`, ou voltar a uma versão anterior com `fly releases --app p-x402-demo --image` e `fly deploy --image <imagem anterior> --config apps/demo-web/fly.toml --ha=false`.
+
+## 6. Smoke test no mock (sessão)
+
+```bash
+bun run demo:web:smoke https://p-x402-demo.fly.dev mock
+```
+
+Esperado, uma linha `ok` por item e `SMOKE OK` no fim:
+
+```text
+ok     GET /health (...) provider=mock store=sqlite
+ok     GET / (página)
+ok     GET /facilitator/supported
+ok     SSE /api/eventos
+ok     compra em um clique (...) em ... ms
+ok     compra passo a passo (...) em ... ms
+ok     reiniciar a sessão
+ok     webhook sem segredo responde 401
+ok     reset admin sem segredo responde 401
+pulado reset admin com segredo (DEMO_ADMIN_SECRET não está no ambiente)
+SMOKE OK
+```
+
+O script sai com código 1 se algo falhar. Abra também https://p-x402-demo.fly.dev no navegador e faça uma compra.
+
+## 7. AbacatePay em modo de teste (Rafael)
+
+Com a conta do AbacatePay em **modo de teste** (dev mode), copie a chave de API de teste do painel. Nunca use a chave de produção. No terminal, cole a chave quando o `read` pedir; ela não aparece na tela nem fica no histórico:
+
+```bash
+printf 'Chave de TESTE do AbacatePay: ' && read -rs K && echo && fly secrets set --app p-x402-demo ABACATEPAY_API_KEY="$K" ABACATEPAY_WEBHOOK_SECRET="$(cat ~/.config/p-x402-demo/webhook-secret)"; unset K
+```
+
+Esperado: a Fly reinicia a máquina (`Updating existing machines ... ✔ Machine ... is now in a good state`). Desfazer: `fly secrets unset --app p-x402-demo ABACATEPAY_API_KEY ABACATEPAY_WEBHOOK_SECRET` (volta ao mock).
+
+## 8. Smoke test no AbacatePay (sessão)
+
+```bash
+bun run demo:web:smoke https://p-x402-demo.fly.dev abacatepay
+```
+
+Esperado: `provider=abacatepay store=sqlite` e `SMOKE OK`. Sem o webhook cadastrado (passo 11) a compra funciona, porque o facilitator consulta a cobrança no AbacatePay quando o agente tenta de novo; só fica mais lenta. Se falhar com `provider is mock`, a chave não chegou; com erro do PSP, veja `fly logs --app p-x402-demo`.
+
+## 9. Domínio (sessão, com o sim do Rafael; o registro DNS é de quem administra o p-x402.com)
+
+```bash
+fly certs add demo.p-x402.com --app p-x402-demo
+```
+
+Esperado: as instruções de DNS. No Cloudflare do `p-x402.com`, quem tem acesso cria:
+
+| Tipo | Nome | Conteúdo | Proxy |
+| --- | --- | --- | --- |
+| CNAME | `demo` | `p-x402-demo.fly.dev` | **desligado** (nuvem cinza) |
+
+Com o proxy ligado, a Fly não emite o certificado e o SSE passa por mais um proxy. Depois:
+
+```bash
+fly certs show demo.p-x402.com --app p-x402-demo
+```
+
+Esperado, em alguns minutos: `Status = Ready` / certificado emitido. Desfazer: apagar o registro `demo` no Cloudflare e `fly certs remove demo.p-x402.com --app p-x402-demo`.
+
+Sem acesso ao DNS hoje, a equipe testa em https://p-x402-demo.fly.dev e os passos 9 a 11 esperam o endereço final.
+
+## 10. Smoke test no endereço final (sessão)
+
+```bash
+bun run demo:web:smoke https://demo.p-x402.com abacatepay
+```
+
+Esperado: `SMOKE OK`.
+
+## 11. Webhook do AbacatePay (Rafael, no painel)
+
+Só depois do passo 10, porque um webhook do AbacatePay não pode ser editado depois de criado. Copie o segredo para a área de transferência sem mostrá-lo:
+
+```bash
+pbcopy < ~/.config/p-x402-demo/webhook-secret
+```
+
+No painel, com a conta em modo de teste: Integração → Webhooks → Criar (versão v2):
+
+- Endereço: `https://demo.p-x402.com/facilitator/webhooks/pix`
+- Eventos: `transparent.completed`, `transparent.disputed`, `transparent.refunded`
+- Segredo: cole o que o `pbcopy` copiou.
+
+Desfazer: apagar o webhook no painel. Para trocar o endereço, crie outro e apague o antigo. Apague também os webhooks antigos que apontam para túneis do `trycloudflare.com`.
+
+## 12. Teste final (Rafael)
+
+O smoke completo, com o reset de admin (zera as sessões de todos os visitantes):
+
+```bash
+DEMO_ADMIN_SECRET="$(cat ~/.config/p-x402-demo/admin-secret)" bun run demo:web:smoke https://demo.p-x402.com abacatepay
+```
+
+Esperado: `ok     reset admin com segredo` e `SMOKE OK`. Em https://demo.p-x402.com, faça uma compra em "Um clique" e outra em "Passo a passo", confirme o selo "AbacatePay · modo de teste" e que "Pix enviado → loja avisada" fica abaixo de 1 s, sinal de que o webhook chega.
+
+## 13. Link na landing (colega que cuida do site)
+
+Na landing https://p-x402.com, o link **"Ver demo ao vivo"** aponta para https://demo.p-x402.com (ou https://p-x402-demo.fly.dev, se o domínio não estiver pronto).
+
+## Durante o congelamento (até 12 de dezembro)
+
+- **Estado**: `fly status --app p-x402-demo` e `fly checks list --app p-x402-demo` (sessão).
+- **Logs**: `fly logs --app p-x402-demo` (sessão).
+- **Reinício**: `fly machine restart <id> --app p-x402-demo` (sessão, com o sim). Sessões e compras em andamento se perdem; as cobranças ficam no SQLite do volume, e a página reconecta sozinha.
+- **AbacatePay fora do ar ou chave recusada**: volta para o PSP simulado sem mudar código (sessão, com o sim):
+
+  ```bash
+  fly secrets set --app p-x402-demo PX402_PROVIDER=mock
+  ```
+
+  A máquina reinicia e a página mostra "PSP simulado". Confira com `bun run demo:web:smoke https://demo.p-x402.com mock`. Para voltar ao AbacatePay:
+
+  ```bash
+  fly secrets unset --app p-x402-demo PX402_PROVIDER
+  ```
+
+## Desfazer tudo
+
+1. `fly apps destroy p-x402-demo` (sessão, com o sim): apaga máquina, volume, segredos e certificado.
+2. Webhook no painel do AbacatePay (Rafael).
+3. Registro `demo` no Cloudflare (quem administra o DNS).
+4. `rm -r ~/.config/p-x402-demo` (Rafael).
+5. `brew uninstall flyctl`, se quiser.

@@ -12,6 +12,7 @@ import {
   type RateLimiter,
 } from "@p-x402/core"
 import { clock, type DemoHub, type HubEvent } from "./hub"
+import { CLIENT_IP_HEADER } from "./seller"
 
 /**
  * The demo buyer runs here, on the server, with the real `wrapFetch` from @p-x402/client. Visitors
@@ -71,6 +72,8 @@ interface Gate {
 interface Run {
   id: string
   session: Session
+  /** The visitor's IP, passed to the seller so its per-IP charge cap counts each visitor. */
+  ip: string
   mode: RunMode
   startedAt: number
   slow: boolean
@@ -266,6 +269,7 @@ export function createDemoAgent(options: DemoAgentOptions) {
       }
       const forwarded = new Request(request)
       forwarded.headers.delete("x-demo-run")
+      if (run) forwarded.headers.set(CLIENT_IP_HEADER, run.ip)
       const response = await options.sellerFetch(forwarded)
       if (!run) return response
 
@@ -414,6 +418,7 @@ export function createDemoAgent(options: DemoAgentOptions) {
     const run: Run = {
       id: `c${s.nextRun++}`,
       session: s,
+      ip,
       mode,
       startedAt: clock(),
       slow,

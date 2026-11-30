@@ -93,6 +93,8 @@ Para trocar de modo durante o congelamento do código, sem mudar código:
 
 ## Pôr no ar (passos do time)
 
+O passo a passo com comandos exatos, quem roda cada um, a saída esperada e como desfazer está em [DEPLOY-CHECKLIST.md](DEPLOY-CHECKLIST.md). Depois de cada mudança, `bun run demo:web:smoke <endereço> [mock|abacatepay]` confere a demo de ponta a ponta.
+
 Esta seção não foi executada: ninguém fez deploy, criou conta, registrou domínio ou cadastrou webhook. O desenho recomendado é um serviço só em `demo.p-x402.com`, servindo a página e a API na mesma origem, sem CORS. A landing em `p-x402.com` não muda, exceto pelo link do último passo.
 
 1. **Conta e CLI.** Crie a conta na Fly.io, instale o `flyctl` (`brew install flyctl`) e rode `fly auth login`.
@@ -116,10 +118,10 @@ Esta seção não foi executada: ninguém fez deploy, criou conta, registrou dom
 4. **Deploy**, da raiz do repositório:
 
    ```bash
-   fly deploy . --config apps/demo-web/fly.toml --dockerfile apps/demo-web/Dockerfile
+   fly deploy . --config apps/demo-web/fly.toml --dockerfile apps/demo-web/Dockerfile --ha=false
    ```
 
-   Confira em `https://p-x402-demo.fly.dev/health`: a resposta deve ser `"ok":true`, com `"provider":"abacatepay"` e `"store":"sqlite"`.
+   `--ha=false` mantém uma máquina só: as sessões vivem na memória do processo, e duas máquinas dividiriam os pedidos de um visitante entre dois estados. Confira em `https://p-x402-demo.fly.dev/health`: a resposta deve ser `"ok":true`, com `"provider":"abacatepay"` e `"store":"sqlite"`.
 5. **Domínio.** Rode `fly certs add demo.p-x402.com --app p-x402-demo`. No DNS do `p-x402.com` (Cloudflare), crie o registro que o comando pedir. Normalmente é um `CNAME demo → p-x402-demo.fly.dev` com o proxy **desligado** (nuvem cinza), para a Fly emitir o certificado e o SSE não passar por outro proxy. Espere `fly certs show demo.p-x402.com` indicar o certificado emitido e abra https://demo.p-x402.com/health.
 6. **Webhook do AbacatePay.** Faça este passo só depois que `https://demo.p-x402.com` responder, porque **um webhook não pode ser editado depois de criado**. Para mudar o endereço, é preciso criar outro e apagar o antigo.
    - Endereço: `https://demo.p-x402.com/facilitator/webhooks/pix`
