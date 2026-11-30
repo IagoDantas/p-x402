@@ -505,6 +505,8 @@ export async function runPaywallScenario(scenario: PaywallScenario) {
           if (step.handler !== undefined)
             throw new Error(`${scenario.id}: step ${index} was not paid`)
           outcome = { type: "response", response: await wire(result.response) }
+        } else if (result.type === "credit") {
+          throw new Error("credit results are not part of the paywall vectors")
         } else {
           const paid = { chargeId: result.chargeId, amount: result.amount }
           if (step.handler === undefined)

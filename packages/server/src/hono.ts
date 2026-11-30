@@ -1,8 +1,12 @@
+import type { CreditReceiptInfo } from "@p-x402/core"
 import type { Context, MiddlewareHandler } from "hono"
 import { createMiddleware } from "hono/factory"
 import { createPaywall, type PaywallConfig, type PaywallRoute, validateRoute } from "./index"
 
-export type Px402Variables = { px402: { chargeId: string; amount: string } }
+/** On a credit route, `chargeId` is the debit entry id and `credit` the credit state after it. */
+export type Px402Variables = {
+  px402: { chargeId: string; amount: string; credit?: CreditReceiptInfo }
+}
 
 export interface HonoPaywallConfig extends PaywallConfig {
   /**
@@ -48,7 +52,12 @@ export function pixPaywall(
       const clientIp = getClientIp(c)
       const result = await paywall.handle(c.req.raw, route, clientIp ? { clientIp } : {})
       if (result.type === "response") return result.response
-      c.set("px402", { chargeId: result.chargeId, amount: result.amount })
+      c.set(
+        "px402",
+        result.type === "credit"
+          ? { chargeId: result.transaction, amount: result.amount, credit: result.credit }
+          : { chargeId: result.chargeId, amount: result.amount },
+      )
       try {
         await next()
       } catch (error) {
@@ -70,4 +79,4 @@ export function pixPaywall(
   }
 }
 
-export type { PaywallConfig, PaywallRoute } from "./index"
+export type { CreditRouteOptions, PaywallConfig, PaywallRoute } from "./index"

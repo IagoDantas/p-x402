@@ -1,6 +1,8 @@
 import {
   AtomicAmountSchema,
+  CREDIT_SCHEME,
   CreateChargeResponseSchema,
+  type CreditReceiptInfo,
   createRateLimiter,
   decodePaymentPayload,
   defaultFetch,
@@ -31,8 +33,10 @@ import {
   VerifyResponseSchema,
   X402_VERSION,
 } from "@p-x402/core"
+import { createCreditPaywall } from "./credit"
 import { clientIpKey, UNKNOWN_IP_KEY } from "./ip"
 
+export { rebuildDepositRequirements } from "./credit"
 export { clientIpKey, UNKNOWN_IP_KEY } from "./ip"
 
 /**
@@ -68,13 +72,27 @@ export interface PaywallConfig {
   settlementPendingRetryAfterSeconds?: number
 }
 
+export interface CreditRouteOptions {
+  /** Deposit (and top-up) amount in centavos. Must be >= the route amount. */
+  deposit: string | number
+  /** Also offer per-call exact Pix in the 402. Default false (route price may be below the PSP minimum). */
+  perCall?: boolean
+  /** Description of the deposit charge. Default "Crédito pré-pago". Max 140 chars. */
+  description?: string
+}
+
 export interface PaywallRoute {
   /** Price in centavos. */
   amount: string | number
   description?: string
   mimeType?: string
-  /** Absolute resource URL; overrides the request URL (but not `publicOrigin`). */
+  /**
+   * Absolute resource URL; overrides the request URL (but not `publicOrigin`). Not allowed with
+   * `credit`: the client signs the URL it requested, so the two must match.
+   */
   resource?: string
+  /** Prepaid credit: the 402 offers a deposit, and later calls are debited from it. */
+  credit?: CreditRouteOptions
 }
 
 export interface PaywallContext {
@@ -100,6 +118,21 @@ export type PaywallResult =
        * Releases the chargeId lock without settling. Call it when the handler threw and
        * finalize will not run. Idempotent; finalize calls it too.
        */
+      release(): void
+    }
+  | {
+      type: "credit"
+      /** Debit entry id (the receipt's transaction). */
+      transaction: string
+      /** Centavos debited (the route price). */
+      amount: string
+      credit: CreditReceiptInfo
+      /**
+       * The debit is already committed. A 2xx gets the receipt; anything else reverses the debit
+       * (a 3xx is replaced by a 500). Only the first call to finalize or release acts.
+       */
+      finalize(response: Response): Promise<Response>
+      /** Reverses the debit in the background. Call it when the handler threw. */
       release(): void
     }
 
@@ -158,15 +191,41 @@ function parseOrigin(value: string): string {
   return url.origin
 }
 
-function routeAmount(amount: string | number): string {
+function routeAmount(amount: string | number, what = "route amount"): string {
   const text = typeof amount === "number" ? String(amount) : amount
   if (typeof amount === "number" && !Number.isSafeInteger(amount)) {
-    throw new Px402Error("invalid_request", "route amount must be a positive integer")
+    throw new Px402Error("invalid_request", `${what} must be a positive integer`)
   }
   if (!AtomicAmountSchema.safeParse(text).success) {
-    throw new Px402Error("invalid_request", "route amount must be a positive integer")
+    throw new Px402Error("invalid_request", `${what} must be a positive integer`)
   }
   return text
+}
+
+/** Checks `route.credit` and returns its deposit amount as a string. */
+function creditDeposit(route: PaywallRoute, amount: string): string {
+  const credit: unknown = route.credit
+  if (typeof credit !== "object" || credit === null) {
+    throw new Px402Error("invalid_request", "route credit must be an object")
+  }
+  const options = credit as CreditRouteOptions
+  const deposit = routeAmount(options.deposit, "credit deposit")
+  if (BigInt(deposit) < BigInt(amount)) {
+    throw new Px402Error("invalid_request", "credit deposit must be at least the route amount")
+  }
+  if (route.resource !== undefined) {
+    throw new Px402Error("invalid_request", "route resource cannot be set on a credit route")
+  }
+  if (options.perCall !== undefined && typeof options.perCall !== "boolean") {
+    throw new Px402Error("invalid_request", "credit perCall must be a boolean")
+  }
+  if (
+    options.description !== undefined &&
+    (typeof options.description !== "string" || options.description.length > 140)
+  ) {
+    throw new Px402Error("invalid_request", "credit description is longer than 140 characters")
+  }
+  return deposit
 }
 
 /**
@@ -184,6 +243,7 @@ export function validateRoute(route: PaywallRoute): string {
   if (route.resource !== undefined && !HttpUrlSchema.safeParse(route.resource).success) {
     throw new Px402Error("invalid_request", "route resource must be an absolute http(s) URL")
   }
+  if (route.credit !== undefined) creditDeposit(route, amount)
   return amount
 }
 
@@ -396,12 +456,8 @@ export function createPaywall(config: PaywallConfig): Paywall {
     })
   }
 
-  async function createCharge(
-    resource: ResourceInfo,
-    amount: string,
-    route: PaywallRoute,
-    clientIp: string | undefined,
-  ): Promise<Response> {
+  /** Takes one hit of the per-IP cap; a 429 when it is exhausted. */
+  function takeIpCap(clientIp: string | undefined): Response | undefined {
     const key = clientIpKey(clientIp)
     if (key === UNKNOWN_IP_KEY && !warnedUnknownIp) {
       warnedUnknownIp = true
@@ -415,41 +471,79 @@ export function createPaywall(config: PaywallConfig): Paywall {
         "retry-after": String(cap.retryAfterSeconds),
       })
     }
+    return undefined
+  }
 
+  /** POST /pix/charges; the requirements, or the response that reports why there are none. */
+  async function postCharge(
+    resource: ResourceInfo,
+    amount: string,
+    description: string | undefined,
+  ): Promise<Exclude<Outcome<PixPaymentRequirements>, { kind: "failed" }>> {
     const answer = await post("/pix/charges", {
       resource,
       amount,
-      ...(route.description !== undefined ? { description: route.description } : {}),
+      ...(description !== undefined ? { description } : {}),
     })
-    if (!answer.ok || answer.status >= 500) return chargeFacilitatorError()
-    if (answer.status === 401) return unauthorized("/pix/charges")
+    if (!answer.ok || answer.status >= 500) {
+      return { kind: "response", response: chargeFacilitatorError() }
+    }
+    if (answer.status === 401) return { kind: "response", response: unauthorized("/pix/charges") }
     if (answer.status === 400) {
       console.error("p-x402: facilitator refused the charge request (400)")
-      return jsonResponse(500, errorBody("invalid_request"))
+      return { kind: "response", response: jsonResponse(500, errorBody("invalid_request")) }
     }
     if (answer.status === 429) {
       const retryAfter = answer.headers.get("retry-after")
-      return jsonResponse(429, errorBody("rate_limited"), {
-        "retry-after": retryAfter && /^\d+$/.test(retryAfter) ? retryAfter : "1",
-      })
+      return {
+        kind: "response",
+        response: jsonResponse(429, errorBody("rate_limited"), {
+          "retry-after": retryAfter && /^\d+$/.test(retryAfter) ? retryAfter : "1",
+        }),
+      }
     }
     const parsed = CreateChargeResponseSchema.safeParse(answer.body)
-    if (answer.status !== 200 || !parsed.success) return chargeFacilitatorError()
+    if (answer.status !== 200 || !parsed.success) {
+      return { kind: "response", response: chargeFacilitatorError() }
+    }
     const requirements = parsed.data.paymentRequirements
     // The charge must be for this route and this resource.
     if (requirements.amount !== amount || requirements.extra.resourceUrl !== resource.url) {
-      return chargeFacilitatorError()
+      return { kind: "response", response: chargeFacilitatorError() }
     }
+    return { kind: "value", value: requirements }
+  }
+
+  async function createCharge(
+    resource: ResourceInfo,
+    amount: string,
+    route: PaywallRoute,
+    clientIp: string | undefined,
+  ): Promise<Response> {
+    const capped = takeIpCap(clientIp)
+    if (capped !== undefined) return capped
+    const charge = await postCharge(resource, amount, route.description)
+    if (charge.kind === "response") return charge.response
     const paymentRequired: PaymentRequired = {
       x402Version: X402_VERSION,
       error: "payment_required",
       resource,
-      accepts: [requirements],
+      accepts: [charge.value],
     }
     return jsonResponse(402, paymentRequired, {
       [HEADER_PAYMENT_REQUIRED]: encodePaymentRequired(paymentRequired),
     })
   }
+
+  const credit = createCreditPaywall({
+    post,
+    json: jsonResponse,
+    takeIpCap,
+    postCharge,
+    unauthorized,
+    badHeader,
+    pendingRetryAfter,
+  })
 
   async function handle(
     request: Request,
@@ -475,6 +569,15 @@ export function createPaywall(config: PaywallConfig): Paywall {
 
     const header = request.headers.get(HEADER_PAYMENT_SIGNATURE)
     if (header === null) {
+      if (route.credit !== undefined) {
+        const deposit = creditDeposit(route, amount)
+        return {
+          type: "response",
+          response: await credit.creditOffer(resource, amount, deposit, route, ctx.clientIp, {
+            error: "payment_required",
+          }),
+        }
+      }
       return {
         type: "response",
         response: await createCharge(resource, amount, route, ctx.clientIp),
@@ -487,6 +590,10 @@ export function createPaywall(config: PaywallConfig): Paywall {
     } catch (error) {
       if (isPx402Error(error)) return { type: "response", response: badHeader("invalid_header") }
       throw error
+    }
+    if (route.credit !== undefined && payload.accepted.scheme === CREDIT_SCHEME) {
+      const deposit = creditDeposit(route, amount)
+      return credit.creditPay(request, payload, resource, amount, deposit, route, ctx.clientIp)
     }
     const pix = PixPaymentPayloadSchema.safeParse(payload)
     if (!pix.success) return { type: "response", response: badHeader("invalid_payload") }
