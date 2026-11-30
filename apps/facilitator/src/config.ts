@@ -16,6 +16,8 @@ export interface FacilitatorConfig {
   mock?: ReturnType<typeof createMockPixProvider>
   merchant: { id: string; token: string; payTo: string }
   devSimulate: boolean
+  /** PX402_CREDIT=1 turns on prepaid credit (/credit/*). */
+  credit: boolean
   dbPath?: string
   chargeTtlSeconds?: number
   warnings: string[]
@@ -50,6 +52,11 @@ export function loadConfig(env: Env): FacilitatorConfig {
     throw new ConfigError("PX402_REAL_MONEY must be 1 or 0")
   }
   const realMoney = realMoneyFlag === "1"
+  const creditFlag = read(env, "PX402_CREDIT")
+  if (creditFlag !== undefined && creditFlag !== "1" && creditFlag !== "0") {
+    throw new ConfigError("PX402_CREDIT must be 1 or 0")
+  }
+  const credit = creditFlag === "1"
   const port = Number(read(env, "PORT") ?? "4020")
   const providerName = read(env, "PX402_PROVIDER") ?? (realMoney ? undefined : "mock")
   const devSimulate = read(env, "PX402_DEV_SIMULATE") === "1"
@@ -78,7 +85,7 @@ export function loadConfig(env: Env): FacilitatorConfig {
     if (!dbPath) throw new ConfigError("PX402_REAL_MONEY=1 needs PX402_DB_PATH")
   }
 
-  const base = { port, realMoney, merchant, devSimulate, warnings }
+  const base = { port, realMoney, merchant, devSimulate, credit, warnings }
   const extras = {
     ...(dbPath ? { dbPath } : {}),
     ...(chargeTtlSeconds !== undefined ? { chargeTtlSeconds } : {}),

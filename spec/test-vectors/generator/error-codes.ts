@@ -1,6 +1,6 @@
 import { PX402_ERROR_CODES } from "@p-x402/core"
 
-type Group = "protocol" | "verify-settle" | "infrastructure" | "webhook" | "client"
+type Group = "protocol" | "verify-settle" | "infrastructure" | "webhook" | "client" | "credit"
 
 /**
  * One line per code. Codes that exist only on other branches are listed too so that merging them
@@ -84,6 +84,31 @@ const MEANINGS: Record<string, [Group, string]> = {
   payment_rejected: [
     "client",
     "the server refused the paid request with a reason that is not a p-x402 code",
+  ],
+  credit_not_found: ["credit", "no credit for this key at this merchant; the 402 offers a deposit"],
+  credit_insufficient: [
+    "credit",
+    "the credit balance is below the call price; the 402 offers a top-up",
+  ],
+  credit_frozen: [
+    "credit",
+    "a deposit of this credit is disputed or refunded; the credit cannot be spent",
+  ],
+  credit_expired: [
+    "credit",
+    "no deposit within the credit lifetime; a new deposit with the same key revives it",
+  ],
+  credit_proof_invalid: [
+    "credit",
+    "the credit proof signature does not verify for this key, method, URL, payee, cap, charge, time and nonce",
+  ],
+  credit_proof_expired: [
+    "credit",
+    "the credit proof timestamp is outside the facilitator's time window",
+  ],
+  credit_proof_replayed: [
+    "credit",
+    "this credit proof nonce was already used, or its debit was voided",
   ],
 }
 

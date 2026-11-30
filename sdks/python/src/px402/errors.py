@@ -43,6 +43,14 @@ PX402_ERROR_CODES: Tuple[str, ...] = (
     "payment_timeout",
     "payer_failed",
     "payment_rejected",
+    # prepaid credit
+    "credit_not_found",
+    "credit_insufficient",
+    "credit_frozen",
+    "credit_expired",
+    "credit_proof_invalid",
+    "credit_proof_expired",
+    "credit_proof_replayed",
 )
 
 _CODE_SET = frozenset(PX402_ERROR_CODES)

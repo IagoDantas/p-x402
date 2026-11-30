@@ -37,6 +37,14 @@ export const PX402_ERROR_CODES = [
   "payment_timeout",
   "payer_failed",
   "payment_rejected",
+  // prepaid credit
+  "credit_not_found",
+  "credit_insufficient",
+  "credit_frozen",
+  "credit_expired",
+  "credit_proof_invalid",
+  "credit_proof_expired",
+  "credit_proof_replayed",
 ] as const
 
 export type Px402ErrorCode = (typeof PX402_ERROR_CODES)[number]

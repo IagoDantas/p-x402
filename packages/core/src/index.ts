@@ -1,6 +1,7 @@
 export * from "./brcode"
 export * from "./codec"
 export * from "./constants"
+export * from "./credit"
 export * from "./crypto"
 export * from "./errors"
 export * from "./fetch"
