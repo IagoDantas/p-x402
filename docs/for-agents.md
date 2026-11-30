@@ -22,7 +22,7 @@ p-x402 is x402 version 2 with Pix (Brazil's instant payment system) as the payme
    - The response did not come through a redirect.
    - `accepts[i].extra.resourceUrl` equals `resource.url`, and its origin is the origin you requested.
    - `amount` is within your budget, per call and in total.
-   - If you pay the BR Code (`extra.brCode`, the Pix "copy and paste" EMV string): its CRC is valid and its amount (tag 54, in reais, e.g. `5.00`) equals `amount` in centavos. Refuse dynamic codes (with a location URL) unless you check the amount the bank shows.
+   - If you pay the BR Code (`extra.brCode`, the Pix "copy and paste" EMV string): its CRC is valid (tag 63, CRC16/CCITT-FALSE, polynomial 0x1021, initial value 0xFFFF, over the whole string up to and including `6304`) and its amount (tag 54, in reais, e.g. `5.00`) equals `amount` in centavos. Refuse dynamic codes (sub-tag 25, a location URL, inside the Pix merchant account template, tag 26) unless you check the amount the bank shows.
 5. **Pay the Pix charge** before `extra.expiresAt`. Never pay more than `amount`.
 6. **Build `PAYMENT-SIGNATURE`:** base64 of `{"x402Version": 2, "resource": <resource from the 402>, "accepted": <the chosen accepts entry, unchanged>, "payload": {"chargeId": <extra.chargeId>}}`. Keep it: it is a bearer proof of your payment.
 7. **Repeat the original request** (same method, URL and body) with that header. Do not follow redirects with it.
@@ -131,9 +131,12 @@ PAYMENT-SIGNATURE: eyJ4NDAyVmVyc2lvbiI6MiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cDovL2xvY
 
 ```http
 HTTP/1.1 402 Payment Required
+Content-Type: application/json
 Retry-After: 2
 PAYMENT-RESPONSE: eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3JSZWFzb24iOiJzZXR0bGVtZW50X3BlbmRpbmciLCJ0cmFuc2FjdGlvbiI6InBpeF9jaGFyX21vY2tfMDAwMSIsIm5ldHdvcmsiOiJwaXg6YnIifQ==
 PAYMENT-REQUIRED: <the same charge, with "error": "settlement_pending">
+
+<body: the same JSON as PAYMENT-REQUIRED>
 ```
 
 `PAYMENT-RESPONSE` decoded:
@@ -142,7 +145,7 @@ PAYMENT-REQUIRED: <the same charge, with "error": "settlement_pending">
 { "success": false, "errorReason": "settlement_pending", "transaction": "pix_char_mock_0001", "network": "pix:br" }
 ```
 
-**Request 3**: the same as request 2, sent again after 2 seconds.
+**Request 3**: the same as request 2, sent again after 2 seconds. (The body below is what the captured route returned; the seller snippet further down returns `{"paidWith": …}` instead.)
 
 **Response 3**
 
@@ -273,7 +276,8 @@ Codes appear as `errorReason` in `PAYMENT-RESPONSE`, as `error` in JSON error bo
 | `charge_not_found`, `merchant_mismatch` | maybe | the signature belongs to another seller or facilitator |
 | `invalid_header`, `invalid_payload` (HTTP 400) | no | fix the header encoding or the payload shape |
 | `invalid_payment_requirements`, `invalid_x402_version`, `unsupported_scheme`, `unsupported_network` | no | the offer or your payload is not p-x402 Pix |
-| `method_not_payable` | no | `HEAD` and `OPTIONS` never pay; use the real method |
+| `method_not_payable` (HTTP 402, no `PAYMENT-REQUIRED`) | no | `HEAD` and `OPTIONS` never pay; use the real method. Your framework may answer `OPTIONS` itself first (for example `404`) |
+| `invalid_request` | no | a malformed request; with HTTP 414, the URL is too long |
 | `rate_limited` (HTTP 429) | no | wait `Retry-After`; at most 10 new charges per minute per client IP by default |
 | `facilitator_error` (HTTP 502), `psp_error`, `unexpected_error` | maybe | try later; if you paid, resend the same `PAYMENT-SIGNATURE` |
 | `unauthorized` (HTTP 500 from the API) | no | the seller's configuration is broken |
@@ -290,7 +294,13 @@ Some routes may offer `scheme: "credit"` instead of, or next to, `exact`: one Pi
 
 You need two things: a facilitator (holds the PSP key, creates and checks charges) and a paywall in your API.
 
-1. **Run a facilitator** from a clone, with the mock PSP for testing:
+1. **Run a facilitator** from a clone, with the mock PSP for testing. First, once:
+
+   ```bash
+   git clone https://github.com/IagoDantas/p-x402.git && cd p-x402 && bun install
+   ```
+
+   Then:
 
    ```bash
    PX402_PROVIDER=mock PX402_MERCHANT_TOKEN=tok-local PX402_DEV_SIMULATE=1 PX402_DB_PATH= bun apps/facilitator/src/index.ts
@@ -298,7 +308,7 @@ You need two things: a facilitator (holds the PSP key, creates and checks charge
 
    For AbacatePay test mode, set `PX402_PROVIDER=abacatepay` and `ABACATEPAY_API_KEY` (a test key, `abc_dev_…`). Never commit keys. Every variable is in [`facilitator.md`](facilitator.md).
 
-2. **Protect a route.** TypeScript with Hono:
+2. **Protect a route.** TypeScript with Hono. The packages resolve only inside the workspace, so save the file in a folder that already depends on them, for example `apps/demo-server/src/my-api.ts`, and run it with `PX402_MERCHANT_TOKEN=tok-local bun apps/demo-server/src/my-api.ts`:
 
    ```ts
    import { type Px402Variables, pixPaywall } from "@p-x402/server/hono"
@@ -309,9 +319,11 @@ You need two things: a facilitator (holds the PSP key, creates and checks charge
    app.get("/relatorio", pix({ amount: "500", description: "Relatório de vendas" }), (c) =>
      c.json({ paidWith: c.get("px402").chargeId }),
    )
+
+   export default { port: 4021, fetch: app.fetch }
    ```
 
-   Python with FastAPI:
+   Python with FastAPI (after `pip install ./sdks/python fastapi uvicorn`; save as `my_api.py` and run `uvicorn my_api:app --port 4022`):
 
    ```python
    from fastapi import Depends, FastAPI

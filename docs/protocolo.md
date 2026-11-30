@@ -234,7 +234,7 @@ O que o SDK do vendedor em TypeScript (`packages/server`) responde. Os códigos 
 | `402` | requisição sem `PAYMENT-SIGNATURE` | `PAYMENT-REQUIRED` | o mesmo `PaymentRequired` |
 | `402` | pagamento ainda não confirmado (`settlement_pending`), ou outra requisição com a mesma cobrança está em andamento | `PAYMENT-REQUIRED` (mesma cobrança), `PAYMENT-RESPONSE`, `Retry-After` | `PaymentRequired` com `error: "settlement_pending"` |
 | `402` | pagamento recusado (cobrança usada, vencida, de outro valor, em disputa…) | só `PAYMENT-RESPONSE` | `{"error": "<código>"}`. Nenhuma cobrança nova é oferecida: para pagar de novo, faça a requisição sem `PAYMENT-SIGNATURE` |
-| `402` | `HEAD` ou `OPTIONS` numa rota paga | nenhum | `{"error": "method_not_payable"}`; nenhuma cobrança é criada |
+| `402` | `HEAD` ou `OPTIONS` numa rota paga | nenhum | `{"error": "method_not_payable"}`; nenhuma cobrança é criada. O framework pode responder `OPTIONS` antes (o Hono dá `404` numa rota só `GET`) |
 | `400` | `PAYMENT-SIGNATURE` ilegível (`invalid_header`) ou não é um pagamento Pix do p-x402 (`invalid_payload`) | `PAYMENT-RESPONSE` | `{"error": "<código>"}` |
 | `414` | a URL pedida não cabe num `ResourceInfo` (mais de 2048 caracteres, por exemplo) | nenhum | `{"error": "invalid_request"}` |
 | `429` | limite de cobranças por IP (10 por minuto por padrão) ou por loja no facilitator (60 por minuto) | `Retry-After` | `{"error": "rate_limited"}` |
