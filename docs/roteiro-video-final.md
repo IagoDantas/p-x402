@@ -2,7 +2,7 @@
 
 **Duração:** ~3–4 min · **Trilha:** Pagamentos & finanças · **Formato:** time na câmera + gravação de tela da demo (`demo-web`)
 
-**Diferença em relação ao rascunho:** agora tem demo funcionando, e ela é o centro do vídeo. O rascunho mostrou a visão de **saldo pré-pago** ("um Pix de R$ 30 vira saldo"). O MVP entrega **uma cobrança Pix por chamada** (scheme `exact`). Em 30/11 o crédito pré-pago entrou no SDK TypeScript (PR #12), com demo no terminal, mas não na demo pública. O vídeo final mostra a demo pública e cita o crédito como pronto só no SDK. Ver a [issue #7](https://github.com/IagoDantas/p-x402/issues/7).
+**Diferença em relação ao rascunho:** agora tem demo funcionando, e ela é o centro do vídeo. O rascunho mostrou a visão de **saldo pré-pago** ("um Pix de R$ 30 vira saldo"). O MVP entrega os dois: **uma cobrança Pix por chamada** (scheme `exact`) e o **crédito pré-pago** (scheme `credit`), que entrou no SDK TypeScript (PR #12) e na aba "Crédito pré-pago" da demo pública (PR #18, com Pix simulado no modo de teste do AbacatePay). Ver a [issue #7](https://github.com/IagoDantas/p-x402/issues/7).
 
 ---
 
@@ -47,7 +47,7 @@ _Tela: terminal rodando `bun run interop` (as três combinações OK) e o README
 
 _Tela: os três juntos, ou em sequência rápida._
 
-> **Henrique:** "Na demo, cada chamada é um Pix. O saldo pré-pago que a gente mostrou no rascunho já está no SDK TypeScript: um Pix para um vendedor paga centenas de chamadas, e isso deixa viável cobrar centavos.
+> **Henrique:** "O saldo pré-pago que a gente mostrou no rascunho já funciona, na demo e no SDK TypeScript: um Pix para um vendedor paga centenas de chamadas, e isso deixa viável cobrar centavos.
 > Depois vêm um PSP em produção e o Pix Automático."
 >
 > **Henrique:** "O mundo já decidiu como as máquinas vão pagar."
@@ -69,6 +69,6 @@ _Tela final:_ **link da demo** · **github.com/IagoDantas/p-x402** · `bun run d
 ## Lembretes
 
 - Não chamar o produto de "Pix". O certo é "p-x402, que usa Pix" (a marca é do BCB).
-- **Crédito pré-pago:** está no SDK TypeScript e em `bun run demo:credit`, não na demo pública. Vale só para um vendedor e o saldo não usado não é devolvido. Não dizer que um saldo paga qualquer API.
+- **Crédito pré-pago:** está no SDK TypeScript, em `bun run demo:credit` e na aba "Crédito pré-pago" da demo pública. Não está no SDK Python. Vale só para um vendedor e o saldo não usado não é devolvido. Não dizer que um saldo paga qualquer API.
 - Os três aparecem na câmera.
 - Se passar do tempo, corte primeiro o trecho do Rafael sobre testes e revisões.
