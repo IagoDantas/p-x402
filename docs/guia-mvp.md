@@ -367,7 +367,7 @@ Faltam cinco dias. A ordem abaixo prioriza ter uma demo sólida e o PR entregue;
 
 ### O que não fazer agora
 
-SDKs em outras linguagens, adapters para outros frameworks, geração de OpenAPI, saldo pré-pago (scheme B), MCP e modo hospedado estão no roadmap, mas fora do escopo do hackathon.
+SDKs em outras linguagens, adapters para outros frameworks, geração de OpenAPI, MCP e modo hospedado estão no roadmap, mas fora do escopo do hackathon. O saldo pré-pago (scheme B) entrou depois deste guia: veja [`prepaid-credit.md`](prepaid-credit.md).
 
 ### Limites conhecidos (para não ser pego de surpresa)
 
