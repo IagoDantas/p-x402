@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "@p-x402/core"
+import { CreditStatementSchema, timingSafeEqual } from "@p-x402/core"
 import { type ChargeStore, createFacilitator } from "@p-x402/facilitator"
 import { memoryStore } from "@p-x402/facilitator/stores/memory"
 import type { PixProvider } from "@p-x402/psp"
@@ -18,6 +18,12 @@ export type { DemoHub } from "./hub"
 export const RESOURCE_PRICE = 500
 export const RESOURCE_PATH = "/relatorio"
 export const MERCHANT_ID = "loja1"
+/** Prepaid credit mode (DEMO_CREDIT=on): the route, its price per call and the deposit, in centavos. */
+export const CREDIT_PATH = "/consulta"
+export const CREDIT_PRICE = 5
+export const CREDIT_DEPOSIT = 500
+/** The largest total a credit run may deposit (ten top-ups of R$ 5,00). */
+export const CREDIT_MAX_LIMIT = 5000
 /** The seller is never public; the agent reaches it in-process at this origin. */
 const SELLER_ORIGIN = "http://loja.p-x402.interno"
 const SESSION_HEADER = "x-px402-sessao"
@@ -54,6 +60,14 @@ export interface DemoWebOptions {
   slowBankMs?: number
   /** Label for /health. */
   storeName?: string
+  /** Prepaid credit mode, off by default (DEMO_CREDIT=on). Off: none of its routes exist. */
+  credit?: boolean
+  /** Credit runs per client IP per hour. Default 10. */
+  creditRunsPerIpPerHour?: number
+  /** A credit run paused for a top-up approval ends after this long. Default 60000. */
+  creditApprovalTimeoutMs?: number
+  /** Minimum time per credit call. Default 110. */
+  creditCallIntervalMs?: number
 }
 
 export interface DemoWeb {
@@ -85,10 +99,11 @@ export function createDemoWeb(options: DemoWebOptions): DemoWeb {
 
   const facilitator = createFacilitator({
     provider: options.provider,
-    store: observedStore(options.store ?? memoryStore(), hub),
+    store: observedStore(options.store ?? memoryStore(), hub, options.credit === true),
     merchants: [{ id: MERCHANT_ID, token, payTo: MERCHANT_ID }],
     devSimulate: true,
     merchantRateLimit: { limit: options.merchantChargesPerMinute ?? 60, windowMs: 60_000 },
+    ...(options.credit ? { credit: {} } : {}),
   })
   const facilitatorFetch = async (request: Request) => facilitator.fetch(request)
 
@@ -99,7 +114,20 @@ export function createDemoWeb(options: DemoWebOptions): DemoWeb {
     price: RESOURCE_PRICE,
     chargesPerMinute: options.chargesPerIpPerMinute ?? 20,
     pendingRetryAfterSeconds: options.pendingRetryAfterSeconds ?? 0,
+    ...(options.credit ? { credit: { price: CREDIT_PRICE, deposit: CREDIT_DEPOSIT } } : {}),
   })
+
+  /** The facilitator's statement of a credit, read in-process with the merchant token. */
+  async function creditStatement(creditId: string) {
+    const response = await facilitator.fetch(
+      new Request(`http://facilitator.interno/credit/${encodeURIComponent(creditId)}`, {
+        headers: { authorization: `Bearer ${token}` },
+      }),
+    )
+    if (!response.ok) return undefined
+    const body = CreditStatementSchema.safeParse(await response.json())
+    return body.success ? body.data : undefined
+  }
 
   const agent = createDemoAgent({
     hub,
@@ -120,6 +148,26 @@ export function createDemoWeb(options: DemoWebOptions): DemoWeb {
       : { disconnectGraceMs: options.disconnectGraceMs }),
     ...(options.stepTimeoutMs === undefined ? {} : { stepTimeoutMs: options.stepTimeoutMs }),
     ...(options.slowBankMs === undefined ? {} : { slowBankMs: options.slowBankMs }),
+    ...(options.credit
+      ? {
+          credit: {
+            resourceUrl: `${SELLER_ORIGIN}${CREDIT_PATH}`,
+            price: CREDIT_PRICE,
+            deposit: CREDIT_DEPOSIT,
+            maxLimit: CREDIT_MAX_LIMIT,
+            statement: creditStatement,
+            ...(options.creditRunsPerIpPerHour === undefined
+              ? {}
+              : { runsPerIpPerHour: options.creditRunsPerIpPerHour }),
+            ...(options.creditApprovalTimeoutMs === undefined
+              ? {}
+              : { approvalTimeoutMs: options.creditApprovalTimeoutMs }),
+            ...(options.creditCallIntervalMs === undefined
+              ? {}
+              : { callIntervalMs: options.creditCallIntervalMs }),
+          },
+        }
+      : {}),
   })
 
   const info = () => ({
@@ -218,6 +266,31 @@ export function createDemoWeb(options: DemoWebOptions): DemoWeb {
     agent.resetAll()
     return c.json({ ok: true, ...agent.stats() })
   })
+
+  if (options.credit) {
+    // Prepaid credit mode. Off: these routes do not exist (404 like any unknown path).
+    app.post("/api/credito", async (c) => {
+      const body = await readBody(c)
+      const topUp = body.recarga
+      if (topUp !== "aprovar" && topUp !== "auto") return c.json({ erro: "recarga_invalida" }, 400)
+      const limit = body.limite === undefined ? CREDIT_MAX_LIMIT : body.limite
+      if (
+        typeof limit !== "number" ||
+        !Number.isInteger(limit) ||
+        limit < CREDIT_DEPOSIT ||
+        limit > CREDIT_MAX_LIMIT ||
+        limit % CREDIT_DEPOSIT !== 0
+      ) {
+        return c.json({ erro: "limite_invalido" }, 400)
+      }
+      return startAnswer(c, agent.startCredit(sessionOf(c), clientIp(c), topUp, limit))
+    })
+    app.post("/api/credito/aprovar", (c) => startAnswer(c, agent.step(sessionOf(c), "recarregar")))
+    app.post("/api/credito/recusar", (c) =>
+      startAnswer(c, agent.stopCredit(sessionOf(c), "recusada")),
+    )
+    app.post("/api/credito/parar", (c) => startAnswer(c, agent.stopCredit(sessionOf(c), "parada")))
+  }
 
   app.get("/api/eventos", (c) => {
     let push: (event: SessionEvent) => void = () => undefined

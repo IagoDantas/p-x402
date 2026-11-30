@@ -22,8 +22,10 @@ import { CLIENT_IP_HEADER } from "./seller"
 
 export const SESSION_ID = /^[A-Za-z0-9_-]{16,64}$/
 
-export type RunMode = "auto" | "passos" | "reuso"
-export type StepAction = "pagar" | "tentar"
+export type RunMode = "auto" | "passos" | "reuso" | "credito"
+export type StepAction = "pagar" | "tentar" | "recarregar"
+/** How a prepaid-credit run tops up: the visitor approves each top-up, or up to a total limit. */
+export type TopUpMode = "aprovar" | "auto"
 export type RunEnd = "ok" | "erro" | "expirada" | "recusada"
 
 /** Everything a session's page receives. Plain JSON, never payer data. */
@@ -60,10 +62,63 @@ export interface DemoAgentOptions {
   /** Retry pacing for the agent's wrapFetch. */
   retry?: { initialDelayMs: number; factor: number; maxDelayMs: number }
   now?: () => number
+  /** Prepaid credit mode (DEMO_CREDIT=on). Absent: none of the credit code runs. */
+  credit?: CreditDemoOptions
+}
+
+export interface CreditDemoOptions {
+  /** The seller's credit route (GET /consulta), called in-process. */
+  resourceUrl: string
+  /** Price per call, centavos. */
+  price: number
+  /** Deposit and top-up amount, centavos. */
+  deposit: number
+  /** The largest total limit a visitor may pick, centavos. Approval mode always uses it. */
+  maxLimit: number
+  /** Credit runs per client IP per hour, on top of the shared run cap. Default 10. */
+  runsPerIpPerHour?: number
+  /** A paused approval run ends after this long. Default 60000. */
+  approvalTimeoutMs?: number
+  /** Minimum time per call, so a visitor can watch. Default 110. */
+  callIntervalMs?: number
+  /** The facilitator's statement for a credit (GET /credit/:creditId), read with the merchant token. */
+  statement?: (creditId: string) => Promise<CreditStatementView | undefined>
+}
+
+export interface CreditStatementView {
+  balance: string
+  entries: { kind: string; amount: string }[]
+}
+
+/** What a credit run counts, all from receipts the facilitator signed off on. */
+interface CreditRunState {
+  topUp: TopUpMode
+  /** Centavos the agent may deposit in this run. */
+  limit: number
+  calls: number
+  debited: number
+  deposits: number
+  deposited: number
+  /** Deposit offers (each one a PSP charge) seen by this run. */
+  offers: number
+  balance?: number
+  creditId?: string
+  /** The next receipt is shown decoded. */
+  showNext: boolean
+  shown: number
+}
+
+/** A credit run hit one of its own caps (calls or charges). */
+class CreditCap extends Error {
+  constructor(readonly cap: "chamadas" | "cobrancas") {
+    super(`credit run cap: ${cap}`)
+  }
 }
 
 interface Gate {
   action: StepAction
+  /** Epoch ms when the wait ends. */
+  until?: number
   resolve: () => void
   reject: (error: Error) => void
   timer: ReturnType<typeof setTimeout>
@@ -85,6 +140,8 @@ interface Run {
   cancelled?: RunCancelled
   /** The PAYMENT-SIGNATURE that got the 200, kept so the visitor can try to reuse it. */
   proof?: string
+  /** Prepaid credit runs only. */
+  credit?: CreditRunState
 }
 
 interface Session {
@@ -98,11 +155,15 @@ interface Session {
   nextRun: number
   /** runId → the proof of a run that ended in 200 (the last few only). */
   proofs: Map<string, { signature: string; chargeId: string }>
+  /** Centavos deposited as prepaid credit since the last reset (all credit runs together). */
+  creditDeposited: number
+  /** Bumped by every reset, so a cancelled run's late receipts do not count after it. */
+  epoch: number
 }
 
 /** Ends a run that was waiting for a click. */
 export class RunCancelled extends Error {
-  constructor(readonly reason: "expirada" | "desconectada" | "reiniciada") {
+  constructor(readonly reason: "expirada" | "desconectada" | "reiniciada" | "parada" | "recusada") {
     super(`run ${reason}`)
   }
 }
@@ -151,6 +212,13 @@ export function createDemoAgent(options: DemoAgentOptions) {
   /** Hub events for charges whose 402 has not reached the agent yet. */
   let orphans = new Map<string, { at: number; events: HubEvent[] }>()
   let ipLimiter: RateLimiter = createRateLimiter({ limit: runsPerHour, windowMs: 3600_000, now })
+  const creditOptions = options.credit
+  const creditRunsPerHour = creditOptions?.runsPerIpPerHour ?? 10
+  let creditIpLimiter: RateLimiter = createRateLimiter({
+    limit: creditRunsPerHour,
+    windowMs: 3600_000,
+    now,
+  })
 
   // ---------- sessions ----------
 
@@ -195,6 +263,8 @@ export function createDemoAgent(options: DemoAgentOptions) {
         runs: new Map(),
         nextRun: 1,
         proofs: new Map(),
+        creditDeposited: 0,
+        epoch: 0,
       }
       found.paidFetch = createPaidFetch(found)
       sessions.set(id, found)
@@ -211,25 +281,55 @@ export function createDemoAgent(options: DemoAgentOptions) {
       gasto: s.paidFetch.spent,
       politica: { ...policy },
       limites: { comprasSimultaneas: maxRuns, comprasPorHora: runsPerHour },
-      compras: [...s.runs.values()].map((run) => ({
-        runId: run.id,
-        modo: run.mode,
-        aguardando: run.gate?.action ?? null,
-      })),
+      compras: [...s.runs.values()]
+        .filter((run) => run.mode !== "credito")
+        .map((run) => ({
+          runId: run.id,
+          modo: run.mode,
+          aguardando: run.gate?.action ?? null,
+        })),
+      ...(creditOptions ? { credito: creditSnapshot(s, creditOptions) } : {}),
+    }
+  }
+
+  function creditSnapshot(s: Session, cfg: CreditDemoOptions) {
+    const run = [...s.runs.values()].find((r) => r.mode === "credito")
+    return {
+      preco: cfg.price,
+      deposito: cfg.deposit,
+      limiteMaximo: cfg.maxLimit,
+      aprovacaoSegundos: Math.round((cfg.approvalTimeoutMs ?? 60_000) / 1000),
+      execucao:
+        run?.credit === undefined
+          ? null
+          : {
+              runId: run.id,
+              recarga: run.credit.topUp,
+              limite: run.credit.limit,
+              chamadas: run.credit.calls,
+              depositos: run.credit.deposits,
+              depositado: run.credit.deposited,
+              saldo: run.credit.balance ?? 0,
+              aguardando: run.gate?.action ?? null,
+              ...(run.gate?.until === undefined
+                ? {}
+                : { expiraEm: new Date(run.gate.until).toISOString() }),
+            },
     }
   }
 
   // ---------- step gates ----------
 
-  function waitFor(run: Run, action: StepAction): Promise<void> {
+  function waitFor(run: Run, action: StepAction, timeoutMs?: number): Promise<void> {
     if (run.cancelled) return Promise.reject(run.cancelled)
     const expiresIn = run.expiresAt ? Date.parse(run.expiresAt) - Date.now() : 300_000
-    const timeout = Math.max(0, Math.min(options.stepTimeoutMs ?? expiresIn, expiresIn))
+    const timeout =
+      timeoutMs ?? Math.max(0, Math.min(options.stepTimeoutMs ?? expiresIn, expiresIn))
     return new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => cancelRun(run, new RunCancelled("expirada")), timeout)
-      run.gate = { action, resolve, reject, timer }
+      run.gate = { action, resolve, reject, timer, until: Date.now() + timeout }
       send(run.session, {
-        type: "aguardando",
+        type: run.mode === "credito" ? "credito.aguardando" : "aguardando",
         runId: run.id,
         acao: action,
         expiraEm: new Date(Date.now() + timeout).toISOString(),
@@ -580,6 +680,328 @@ export function createDemoAgent(options: DemoAgentOptions) {
     return { ok: true, runId: run.id }
   }
 
+  // ---------- prepaid credit (DEMO_CREDIT=on) ----------
+
+  /**
+   * One credit run: the real `wrapFetch` with credit on, a fresh Ed25519 key (so a fresh credit at
+   * the seller) per run, calls to the centavo-priced route until the chosen top-up mode stops it.
+   * Balances shown to the visitor come from the facilitator's receipts and statement only.
+   */
+  function startCredit(
+    sessionId: string,
+    ip: string,
+    topUp: TopUpMode,
+    limit: number,
+  ): StartResult {
+    const cfg = creditOptions
+    if (!cfg) return { ok: false, status: 400, error: "credito_desligado" }
+    const s = session(sessionId)
+    if (s && [...s.runs.values()].some((r) => r.mode === "credito")) {
+      return { ok: false, status: 409, error: "credito_em_andamento" }
+    }
+    // The fictitious bank pays at most maxLimit in credit per session until a reset (the per-call
+    // policy caps the rest), so its balance never goes below zero.
+    const left = s ? cfg.maxLimit - s.creditDeposited : cfg.maxLimit
+    if (s && left < cfg.deposit) return { ok: false, status: 409, error: "limite_credito_sessao" }
+    if (s && s.runs.size < maxRuns) {
+      // Checked before the shared cap so a refused credit start does not spend a shared run.
+      const take = creditIpLimiter.take(ip)
+      if (!take.ok) {
+        return {
+          ok: false,
+          status: 429,
+          error: "limite_por_hora",
+          retryAfterSeconds: take.retryAfterSeconds,
+        }
+      }
+    }
+    const refused = admit(s, sessionId, ip)
+    if (refused || !s) return refused ?? { ok: false, status: 400, error: "sessao_invalida" }
+    const run: Run = {
+      id: `c${s.nextRun++}`,
+      session: s,
+      ip,
+      mode: "credito",
+      startedAt: clock(),
+      slow: false,
+      retryGatePassed: true,
+      credit: {
+        topUp,
+        limit: Math.min(topUp === "aprovar" ? cfg.maxLimit : limit, left),
+        calls: 0,
+        debited: 0,
+        deposits: 0,
+        deposited: 0,
+        offers: 0,
+        showNext: true,
+        shown: 0,
+      },
+    }
+    s.runs.set(run.id, run)
+    send(s, {
+      type: "credito.inicio",
+      runId: run.id,
+      recarga: topUp,
+      limite: run.credit?.limit,
+      preco: cfg.price,
+      deposito: cfg.deposit,
+      at: run.startedAt,
+    })
+    void executeCredit(run, cfg)
+    return { ok: true, runId: run.id }
+  }
+
+  /** The visitor's "parar" (or "não aprovar"): ends the session's credit run. */
+  function stopCredit(sessionId: string, reason: "parada" | "recusada"): StartResult {
+    const s = SESSION_ID.test(sessionId) ? sessions.get(sessionId) : undefined
+    const run = s && [...s.runs.values()].find((r) => r.mode === "credito")
+    if (!run || run.cancelled) return { ok: false, status: 409, error: "nada_aguardando" }
+    if (reason === "recusada" && run.gate?.action !== "recarregar") {
+      return { ok: false, status: 409, error: "nada_aguardando" }
+    }
+    cancelRun(run, new RunCancelled(reason))
+    return { ok: true, runId: run.id }
+  }
+
+  function creditFetch(run: Run, c: CreditRunState, cfg: CreditDemoOptions): PaidFetch {
+    const s = run.session
+    const origin = new URL(cfg.resourceUrl).origin
+    // Each top-up is one PSP charge; the policy stops at the limit, this is a second fence.
+    const maxOffers = Math.floor(c.limit / cfg.deposit) + 2
+    const epoch = s.epoch
+
+    /** Deposit charges already offered: a pending deposit is offered again with the same id. */
+    const seen = new Set<string>()
+
+    const traced: FetchLike = async (request) => {
+      const signature = request.headers.get(HEADER_PAYMENT_SIGNATURE)
+      const decoded = signature ? safe(() => decodePaymentPayload(signature)) : undefined
+      const kind = record(decoded?.payload).type
+      // A paid deposit is always presented, even after a stop, so the money lands in the ledger.
+      if (run.cancelled && kind !== "deposit") throw run.cancelled
+      const show = signature !== null && (kind === "deposit" || c.showNext)
+      if (show) {
+        send(s, {
+          type: "credito.pedido",
+          runId: run.id,
+          n: c.calls + 1,
+          method: request.method,
+          path: new URL(request.url).pathname,
+          assinatura: signature,
+          assinaturaDecodificada: decoded,
+        })
+      }
+      const forwarded = new Request(request)
+      forwarded.headers.set(CLIENT_IP_HEADER, run.ip)
+      const response = await options.sellerFetch(forwarded)
+      const required = response.headers.get(HEADER_PAYMENT_REQUIRED)
+      const paymentResponse = response.headers.get(HEADER_PAYMENT_RESPONSE)
+      const decodedRequired = required ? safe(() => decodePaymentRequired(required)) : undefined
+      const settlement = paymentResponse
+        ? safe(() => decodeSettlementResponse(paymentResponse))
+        : undefined
+
+      const offer = decodedRequired?.accepts.find((a) => a.scheme === "credit")
+      const deposit = record(record(offer?.extra).deposit)
+      const depositExtra = record(deposit.extra)
+      const chargeId = typeof depositExtra.chargeId === "string" ? depositExtra.chargeId : undefined
+      const fresh =
+        response.status === 402 &&
+        chargeId !== undefined &&
+        !seen.has(chargeId) &&
+        decodedRequired?.error !== "settlement_pending"
+      if (fresh && chargeId !== undefined) {
+        seen.add(chargeId)
+        c.offers += 1
+        owners.set(chargeId, run)
+        if (owners.size > MAX_OWNED_CHARGES) {
+          const oldest = owners.keys().next().value
+          if (oldest !== undefined) owners.delete(oldest)
+        }
+        const pending = orphans.get(chargeId)
+        if (pending) {
+          orphans.delete(chargeId)
+          for (const event of pending.events) route(event)
+        }
+        const amount = Number(deposit.amount)
+        send(s, {
+          type: "credito.oferta",
+          runId: run.id,
+          n: c.calls + 1,
+          status: 402,
+          motivo: decodedRequired?.error ?? null,
+          chargeId,
+          amount: deposit.amount,
+          brCode: depositExtra.brCode,
+          expiresAt: depositExtra.expiresAt,
+          requisitos: required,
+          requisitosDecodificados: decodedRequired,
+          ...(settlement ? { liquidacaoDecodificada: settlement } : {}),
+          cabeNoLimite: c.deposited + amount <= c.limit,
+        })
+        if (c.offers > maxOffers) throw new CreditCap("cobrancas")
+        // Approval mode: a top-up waits for the visitor's click. The first deposit was the click
+        // that started the run; a top-up past the limit is refused by the policy without asking.
+        if (c.topUp === "aprovar" && c.deposits > 0 && c.deposited + amount <= c.limit) {
+          await waitFor(run, "recarregar", cfg.approvalTimeoutMs ?? 60_000)
+        }
+      } else if (show) {
+        send(s, {
+          type: "credito.resposta",
+          runId: run.id,
+          n: c.calls + 1,
+          status: response.status,
+          ...(paymentResponse
+            ? { liquidacao: paymentResponse, liquidacaoDecodificada: settlement }
+            : {}),
+          ...(response.headers.get("retry-after") !== null
+            ? { retryAfter: response.headers.get("retry-after") }
+            : {}),
+        })
+      }
+      // A cancelled run still hands this answer to wrapFetch: the seller may have debited it, and
+      // the receipt must be counted. The run loop stops before the next call.
+      return response
+    }
+
+    const payer: PixPayer = {
+      paysBrCode: false,
+      async pay(charge) {
+        if (run.cancelled) throw run.cancelled
+        send(s, {
+          type: "credito.pix_enviado",
+          runId: run.id,
+          chargeId: charge.chargeId,
+          amount: charge.amount,
+          simulado: true,
+        })
+        await simulate.pay(charge)
+      },
+    }
+
+    return wrapFetch(traced, {
+      payer,
+      retry,
+      policy: {
+        maxPerRequest: cfg.deposit,
+        maxTotal: c.limit,
+        maxDeposit: cfg.deposit,
+        maxCreditPerCall: cfg.price,
+        allowedOrigins: [origin],
+      },
+      credit: {
+        onReceipt(event) {
+          c.calls += 1
+          c.debited += Number(event.debited)
+          c.balance = Number(event.balance)
+          c.creditId = event.creditId
+          if (event.deposit) {
+            c.deposits += 1
+            c.deposited += Number(event.deposit.amount)
+            if (s.epoch === epoch) s.creditDeposited += Number(event.deposit.amount)
+          }
+          send(s, {
+            type: "credito.recibo",
+            runId: run.id,
+            n: c.calls,
+            debitado: event.debited,
+            saldo: event.balance,
+            depositos: c.deposits,
+            depositado: c.deposited,
+            ...(event.deposit ? { deposito: event.deposit.amount } : {}),
+          })
+          // Decoded exchanges: the first three calls and the call after each top-up.
+          c.showNext = c.calls < 3 || event.deposit !== undefined
+        },
+      },
+    })
+  }
+
+  async function executeCredit(run: Run, cfg: CreditDemoOptions) {
+    const s = run.session
+    const c = run.credit as CreditRunState
+    const interval = cfg.callIntervalMs ?? 110
+    // A full run at the largest limit is limit / price calls; this bounds a run whatever happens.
+    const maxCalls = Math.floor(c.limit / cfg.price) + 5
+    const paid = creditFetch(run, c, cfg)
+    let end = "erro"
+    let error: Record<string, unknown> | undefined
+    try {
+      for (;;) {
+        if (run.cancelled) throw run.cancelled
+        if (c.calls >= maxCalls) throw new CreditCap("chamadas")
+        const started = now()
+        const response = await paid(cfg.resourceUrl)
+        await response.body?.cancel().catch(() => undefined)
+        if (!response.ok) {
+          error = { code: `http_${response.status}` }
+          break
+        }
+        const wait = interval - (now() - started)
+        if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait))
+      }
+    } catch (caught) {
+      const cause =
+        isPx402Error(caught) && caught.cause instanceof Error ? caught.cause : (caught as unknown)
+      if (cause instanceof RunCancelled) {
+        end = cause.reason
+      } else if (cause instanceof CreditCap) {
+        end = "maximo"
+        error = { code: cause.cap }
+      } else if (
+        isPx402Error(caught) &&
+        caught.code === "policy_exceeded" &&
+        record(caught.details).reason === "max_total"
+      ) {
+        end = "limite"
+      } else if (isPx402Error(caught)) {
+        error = { code: caught.code, reason: record(caught.details).reason ?? null }
+      } else {
+        console.error("demo-web: credit run failed", caught)
+        error = { code: "unexpected_error" }
+      }
+    } finally {
+      if (run.gate) clearTimeout(run.gate.timer)
+      run.gate = undefined
+      let statement: Record<string, unknown> | undefined
+      if (c.creditId && cfg.statement) {
+        const view = await cfg.statement(c.creditId).catch(() => undefined)
+        if (view) {
+          const count = (kind: string) => view.entries.filter((e) => e.kind === kind).length
+          const sum = (kind: string) =>
+            view.entries
+              .filter((e) => e.kind === kind)
+              .reduce((total, e) => total + Number(e.amount), 0)
+          statement = {
+            depositos: count("deposit"),
+            depositado: sum("deposit"),
+            debitos: count("debit"),
+            debitado: -sum("debit") - sum("reversal"),
+            estornos: count("reversal"),
+            saldo: Number(view.balance),
+          }
+        }
+      }
+      s.runs.delete(run.id)
+      send(s, {
+        type: "credito.fim",
+        runId: run.id,
+        status: end,
+        recarga: c.topUp,
+        limite: c.limit,
+        chamadas: c.calls,
+        depositos: c.deposits,
+        depositado: c.deposited,
+        debitado: c.debited,
+        saldo: c.balance ?? 0,
+        cobrancas: c.offers,
+        totalMs: clock() - run.startedAt,
+        ...(statement ? { extrato: statement } : {}),
+        ...(error ? { erro: error } : {}),
+      })
+    }
+  }
+
   // ---------- routing hub events to their session ----------
 
   function route(event: HubEvent) {
@@ -598,6 +1020,17 @@ export function createDemoAgent(options: DemoAgentOptions) {
       return
     }
     const s = run.session
+    if (run.mode === "credito") {
+      // Credit runs only show the deposits being paid; the per-call log stays per-call.
+      if (event.type !== "pix.confirmado") return
+      s.balances = {
+        pagador: s.balances.pagador - event.amount,
+        recebedor: s.balances.recebedor + event.amount,
+      }
+      send(s, { type: "credito.pix_confirmado", runId: run.id, chargeId, amount: event.amount })
+      send(s, { type: "saldos", saldos: { ...s.balances } })
+      return
+    }
     if (event.type === "facilitator") {
       send(s, { ...event, runId: run.id })
       return
@@ -641,7 +1074,9 @@ export function createDemoAgent(options: DemoAgentOptions) {
           s.disconnectTimer = undefined
           if (s.listeners.size > 0) return
           for (const run of s.runs.values()) {
-            if (run.mode === "passos") cancelRun(run, new RunCancelled("desconectada"))
+            if (run.mode === "passos" || run.mode === "credito") {
+              cancelRun(run, new RunCancelled("desconectada"))
+            }
           }
         }, graceMs)
       },
@@ -649,7 +1084,14 @@ export function createDemoAgent(options: DemoAgentOptions) {
   }
 
   function resetSession(s: Session) {
-    for (const run of s.runs.values()) cancelRun(run, new RunCancelled("reiniciada"))
+    for (const run of s.runs.values()) {
+      cancelRun(run, new RunCancelled("reiniciada"))
+      // A credit run stops at its next check; it leaves the session now, so the reset state and a
+      // new credit run do not wait for it.
+      if (run.mode === "credito") s.runs.delete(run.id)
+    }
+    s.epoch += 1
+    s.creditDeposited = 0
     s.balances = { pagador: initialPayerBalance, recebedor: 0 }
     s.proofs.clear()
     s.paidFetch = createPaidFetch(s)
@@ -659,7 +1101,10 @@ export function createDemoAgent(options: DemoAgentOptions) {
   function resetOne(sessionId: string): { ok: true } | { ok: false; status: 400 | 409 } {
     const s = SESSION_ID.test(sessionId) ? sessions.get(sessionId) : undefined
     if (!s) return SESSION_ID.test(sessionId) ? { ok: true } : { ok: false, status: 400 }
-    if ([...s.runs.values()].some((run) => run.mode === "auto")) return { ok: false, status: 409 }
+    const running = [...s.runs.values()].some(
+      (run) => run.mode === "auto" || (run.mode === "credito" && run.gate === undefined),
+    )
+    if (running) return { ok: false, status: 409 }
     resetSession(s)
     send(s, { type: "estado", ...snapshot(s) })
     return { ok: true }
@@ -676,6 +1121,7 @@ export function createDemoAgent(options: DemoAgentOptions) {
     owners.clear()
     orphans = new Map()
     ipLimiter = createRateLimiter({ limit: runsPerHour, windowMs: 3600_000, now })
+    creditIpLimiter = createRateLimiter({ limit: creditRunsPerHour, windowMs: 3600_000, now })
     options.hub.reset()
   }
 
@@ -689,6 +1135,8 @@ export function createDemoAgent(options: DemoAgentOptions) {
     start,
     reuse,
     step,
+    startCredit,
+    stopCredit,
     connect,
     state,
     resetOne,

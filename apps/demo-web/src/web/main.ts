@@ -330,15 +330,18 @@ function newRun(ev: Ev): Run {
 }
 
 function onEvent(ev: Ev) {
+  if (ev.type.startsWith("credito.")) return onCreditEvent(ev)
   if (ev.type === "estado") return onSnapshot(ev)
   if (ev.type === "reiniciado") {
     clearLocal()
+    if (credit.enabled) clearCredit()
     announce("A demo foi reiniciada. Os saldos voltaram ao início.")
     notify("A demo foi reiniciada. Os saldos voltaram ao início.", "ok")
     return
   }
   if (ev.type === "saldos") {
     setBalances(ev.saldos as typeof state.balances, true)
+    renderCredit()
     return
   }
   if (ev.type === "compra.inicio") {
@@ -810,6 +813,7 @@ function onSnapshot(ev: Ev) {
     }
   }
   state.ready = true
+  onCreditSnapshot(ev)
   renderProvider()
   renderSpent()
   renderRuns()
@@ -848,6 +852,16 @@ const EVENT_TYPES = [
   "pix.enviado",
   "pix.confirmado",
   "liquidado",
+  // Prepaid credit (sent only when the server has DEMO_CREDIT=on).
+  "credito.inicio",
+  "credito.oferta",
+  "credito.aguardando",
+  "credito.pix_enviado",
+  "credito.pix_confirmado",
+  "credito.pedido",
+  "credito.resposta",
+  "credito.recibo",
+  "credito.fim",
 ]
 
 function connectEvents() {
@@ -1629,6 +1643,7 @@ $("notice-close").addEventListener("click", () => {
 $("reset").addEventListener("click", async () => {
   if (await command("/api/sessao/reiniciar", {})) {
     clearLocal()
+    if (credit.enabled) clearCredit()
     announce("Tudo zerado: saldos e limite do agente voltaram ao início.")
     notify("Tudo zerado: saldos e limite do agente voltaram ao início.", "ok")
     $("titulo").scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" })
@@ -1652,6 +1667,440 @@ function startAutoBuy() {
   autoBuys = 0
   void buy(n)
 }
+
+// ---------- prepaid credit tab (only when the server has DEMO_CREDIT=on) ----------
+
+interface CreditView {
+  enabled: boolean
+  price: number
+  deposit: number
+  maxLimit: number
+  approvalSeconds: number
+  runId?: string
+  running: boolean
+  topUp: "aprovar" | "auto"
+  limit: number
+  calls: number
+  balance: number
+  deposits: number
+  deposited: number
+  shownCalls: number
+  waitingUntil?: number
+}
+
+const credit: CreditView = {
+  enabled: false,
+  price: 5,
+  deposit: 500,
+  maxLimit: 5000,
+  approvalSeconds: 60,
+  running: false,
+  topUp: "aprovar",
+  limit: 5000,
+  calls: 0,
+  balance: 0,
+  deposits: 0,
+  deposited: 0,
+  shownCalls: 0,
+}
+
+const CREDIT_REFUSALS: Record<string, string> = {
+  credito_em_andamento: "O agente já está usando crédito. Espere terminar ou clique em Parar.",
+  limite_invalido: "Escolha um limite entre R$ 5,00 e R$ 50,00.",
+}
+
+const CREDIT_ENDS: Record<string, string> = {
+  limite: "O agente parou: a próxima recarga passaria do limite que você escolheu.",
+  recusada: "O agente parou: você não aprovou a recarga.",
+  expirada: "O agente parou: a recarga esperou aprovação e o tempo acabou.",
+  parada: "Você parou o agente.",
+  reiniciada: "A demo foi reiniciada e o agente parou.",
+  desconectada: "A página se desconectou e o agente parou.",
+  maximo: "O agente parou no máximo de chamadas desta demo.",
+  erro: "O agente parou por um erro.",
+}
+
+function selectTab(tab: "compra" | "credito", focus = false) {
+  const onCredit = tab === "credito"
+  for (const [id, selected] of [
+    ["tab-compra", !onCredit],
+    ["tab-credito", onCredit],
+  ] as const) {
+    const button = $(id)
+    button.setAttribute("aria-selected", String(selected))
+    button.tabIndex = selected ? 0 : -1
+  }
+  $("cta").hidden = onCredit
+  $("cta-hint").hidden = onCredit
+  $("lede").hidden = onCredit
+  $("palco").hidden = onCredit
+  $("credito").hidden = !onCredit
+  if (focus) $(onCredit ? "tab-credito" : "tab-compra").focus()
+}
+
+function onCreditSnapshot(ev: Ev) {
+  const info = ev.credito as Record<string, unknown> | undefined
+  if (!info) return
+  if (!credit.enabled) {
+    credit.enabled = true
+    $("tabs").hidden = false
+    const hash = location.hash === "#credito" ? "credito" : "compra"
+    selectTab(hash)
+  }
+  credit.price = Number(info.preco ?? credit.price)
+  credit.deposit = Number(info.deposito ?? credit.deposit)
+  credit.maxLimit = Number(info.limiteMaximo ?? credit.maxLimit)
+  credit.approvalSeconds = Number(info.aprovacaoSegundos ?? credit.approvalSeconds)
+  const live = info.execucao as Record<string, unknown> | null
+  if (live) {
+    if (credit.runId !== String(live.runId)) {
+      $("c-log").replaceChildren()
+      $("c-end").hidden = true
+      setCreditNow("O agente está usando o crédito.", "running")
+    }
+    credit.runId = String(live.runId)
+    credit.running = true
+    if (live.aguardando === "recarregar" && typeof live.expiraEm === "string") {
+      showApproval(Date.parse(live.expiraEm), false)
+    }
+    credit.topUp = live.recarga === "auto" ? "auto" : "aprovar"
+    credit.limit = Number(live.limite)
+    credit.calls = Number(live.chamadas)
+    credit.balance = Number(live.saldo)
+    credit.deposits = Number(live.depositos)
+    credit.deposited = Number(live.depositado)
+  } else if (credit.running) {
+    // The server no longer runs it (a restart or a reset): the end event was lost.
+    credit.running = false
+    credit.waitingUntil = undefined
+    $("c-ask").hidden = true
+    setCreditNow("O resultado desta execução não chegou à página.", "expired")
+  }
+  renderCredit()
+}
+
+function clearCredit() {
+  credit.running = false
+  credit.runId = undefined
+  credit.calls = 0
+  credit.balance = 0
+  credit.deposits = 0
+  credit.deposited = 0
+  credit.shownCalls = 0
+  credit.waitingUntil = undefined
+  $("c-log").replaceChildren()
+  $("c-end").hidden = true
+  $("c-ask").hidden = true
+  setCreditNow("Escolha como o agente recarrega e clique em <b>Começar</b>.", "idle")
+  renderCredit()
+}
+
+function setCreditNow(markup: string, tone: string) {
+  const node = $("c-now")
+  node.innerHTML = markup
+  node.dataset.tone = tone
+}
+
+function creditLog(line: string, details: HeaderDetail[] = []) {
+  const item = el("li")
+  const head = el("p", { class: "c-line" })
+  head.innerHTML = line
+  item.append(head, ...details.map((d) => detailNode(d)))
+  $("c-log").prepend(item)
+  // The newest few stay on screen; older exchanges are not needed to follow the run.
+  while ($("c-log").children.length > 14) $("c-log").lastElementChild?.remove()
+}
+
+function onCreditEvent(ev: Ev) {
+  if (ev.type === "credito.inicio") {
+    clearCredit()
+    credit.runId = String(ev.runId)
+    credit.running = true
+    credit.topUp = ev.recarga === "auto" ? "auto" : "aprovar"
+    credit.limit = Number(ev.limite)
+    setCreditNow("O agente chama <code>GET /consulta</code> sem crédito.", "running")
+    announce("Crédito pré-pago: o agente começou.")
+    renderCredit()
+    return
+  }
+  if (ev.runId !== credit.runId) return
+  switch (ev.type) {
+    case "credito.oferta": {
+      const topUp = ev.motivo === "credit_insufficient"
+      creditLog(
+        `<span class="c-st due">402</span> chamada ${Number(ev.n)}: ${
+          topUp ? "crédito acabou, a API pede recarga" : "sem crédito, a API pede um depósito"
+        } de ${brl(ev.amount)}`,
+        [
+          {
+            label: "PAYMENT-REQUIRED",
+            hint: "oferta de crédito",
+            raw: String(ev.requisitos ?? ""),
+            decoded: ev.requisitosDecodificados,
+          },
+        ],
+      )
+      if (topUp && ev.cabeNoLimite === false) {
+        setCreditNow(
+          `<b>402:</b> o crédito acabou e a próxima recarga passaria do limite de ${brl(credit.limit)}.`,
+          "running",
+        )
+      } else if (topUp && credit.topUp === "auto") {
+        setCreditNow(
+          `<b>402:</b> o crédito acabou. O agente recarrega ${brl(ev.amount)} sozinho.`,
+          "running",
+        )
+      } else if (!topUp) {
+        setCreditNow(`<b>402:</b> a API pede um depósito de ${brl(ev.amount)} via Pix.`, "running")
+      }
+      break
+    }
+    case "credito.aguardando":
+      showApproval(Date.parse(String(ev.expiraEm)), true)
+      break
+    case "credito.pix_enviado":
+      hideApproval()
+      creditLog(
+        `<span class="c-st sim">Pix simulado</span> o agente paga ${brl(ev.amount)} da conta fictícia`,
+      )
+      setCreditNow(`Pagando ${brl(ev.amount)} via Pix (<b>simulado</b>)…`, "running")
+      break
+    case "credito.pix_confirmado": {
+      const coin = $("c-coin")
+      coin.textContent = brl(ev.amount)
+      coin.classList.remove("fly")
+      void coin.offsetWidth
+      coin.classList.add("fly")
+      creditLog(`<span class="c-st paid">PSP</span> Pix de ${brl(ev.amount)} confirmado`)
+      break
+    }
+    case "credito.pedido": {
+      credit.shownCalls = Number(ev.n)
+      const decoded = record(ev.assinaturaDecodificada)
+      const kind = record(decoded.payload).type === "deposit" ? "depósito + prova" : "prova Ed25519"
+      creditLog(`chamada ${Number(ev.n)}: <code>GET /consulta</code> com ${kind}`, [
+        {
+          label: "PAYMENT-SIGNATURE",
+          hint: kind,
+          raw: String(ev.assinatura ?? ""),
+          decoded: ev.assinaturaDecodificada,
+        },
+      ])
+      break
+    }
+    case "credito.resposta": {
+      const status = Number(ev.status)
+      creditLog(
+        `<span class="c-st ${status === 200 ? "paid" : "due"}">${status}</span> chamada ${Number(ev.n)}${
+          status === 200 ? ": recibo com o débito e o saldo" : ""
+        }`,
+        ev.liquidacao
+          ? [
+              {
+                label: "PAYMENT-RESPONSE",
+                hint: "recibo",
+                raw: String(ev.liquidacao),
+                decoded: ev.liquidacaoDecodificada,
+              },
+            ]
+          : [],
+      )
+      break
+    }
+    case "credito.recibo":
+      credit.calls = Number(ev.n)
+      credit.balance = Number(ev.saldo)
+      credit.deposits = Number(ev.depositos)
+      credit.deposited = Number(ev.depositado)
+      if (ev.deposito !== undefined) {
+        setCreditNow(
+          `Depósito de ${brl(ev.deposito)} aplicado. Cada chamada desconta ${brl(credit.price)}, <b>sem Pix novo</b>.`,
+          "running",
+        )
+      }
+      break
+    case "credito.fim":
+      onCreditEnd(ev)
+      break
+  }
+  renderCredit()
+}
+
+function plural(n: number, one: string, many: string) {
+  return `${n} ${n === 1 ? one : many}`
+}
+
+function hideApproval() {
+  credit.waitingUntil = undefined
+  $("c-ask").hidden = true
+  $("c-ask-time").textContent = ""
+}
+
+/** The agent waits for the visitor to approve a top-up. */
+function showApproval(until: number, focus: boolean) {
+  credit.waitingUntil = until
+  $("c-ask-time").textContent = ""
+  $("c-ask").hidden = false
+  setCreditNow(`<b>Esperando você:</b> aprovar a recarga de ${brl(credit.deposit)}?`, "running")
+  if (!focus) return
+  selectTab("credito")
+  announce("O crédito acabou. Aprove ou recuse a recarga.")
+  requestAnimationFrame(() => {
+    $("c-approve").focus({ preventScroll: true })
+    $("c-ask").scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" })
+  })
+}
+
+function onCreditEnd(ev: Ev) {
+  credit.running = false
+  credit.waitingUntil = undefined
+  $("c-ask").hidden = true
+  const statement = record(ev.extrato)
+  const has = Object.keys(statement).length > 0
+  const deposits = Number(has ? statement.depositos : ev.depositos)
+  const deposited = Number(has ? statement.depositado : ev.depositado)
+  const calls = Number(has ? statement.debitos : ev.chamadas)
+  const debited = Number(has ? statement.debitado : ev.debitado)
+  const balance = Number(has ? statement.saldo : ev.saldo)
+  credit.calls = calls
+  credit.balance = balance
+  credit.deposits = deposits
+  credit.deposited = deposited
+  const why = CREDIT_ENDS[String(ev.status)] ?? CREDIT_ENDS.erro
+  const tone = ev.status === "limite" || ev.status === "recusada" ? "ok" : "expired"
+  setCreditNow(`<b>Fim.</b> ${why}`, tone)
+  const end = $("c-end")
+  end.replaceChildren(
+    el("h3", {}, "Extrato desta execução"),
+    kv([
+      ["Depósitos Pix", `${deposits} (${brl(deposited)})`],
+      ["Chamadas", String(calls)],
+      ["Debitado", brl(debited)],
+      ["Saldo na API", brl(balance)],
+    ]),
+  )
+  if (deposits > 0 && calls > 0) {
+    const point = el("p", { class: "c-point" })
+    point.innerHTML = `<b>${plural(deposits, "taxa", "taxas")} de Pix</b> para ${plural(calls, "chamada", "chamadas")}. Cobrando um Pix por chamada, ${calls === 1 ? "seria 1 taxa" : `seriam ${calls} taxas`}.`
+    end.append(point)
+  }
+  if (has) end.append(el("p", { class: "hint" }, "Números do extrato do facilitador."))
+  end.hidden = false
+  announce(
+    `Fim. ${why} ${plural(deposits, "depósito", "depósitos")}, ${plural(calls, "chamada", "chamadas")}.`,
+  )
+  // The Stop button the visitor may be on is hidden now.
+  if (
+    document.activeElement === document.body ||
+    $("credit-stop").contains(document.activeElement)
+  ) {
+    requestAnimationFrame(() => $("credit-start").focus({ preventScroll: true }))
+  }
+}
+
+function renderCredit() {
+  if (!credit.enabled) return
+  const start = $<HTMLButtonElement>("credit-start")
+  const stop = $<HTMLButtonElement>("credit-stop")
+  start.disabled = !state.ready || credit.running || creditStarting
+  start.hidden = credit.running
+  stop.hidden = !credit.running
+  $<HTMLFieldSetElement>("credit-choice").disabled = credit.running
+  const limit = credit.running ? credit.limit : creditLimitChoice()
+  $("credit-hint").textContent = !state.ready
+    ? "Conectando à demo…"
+    : credit.running
+      ? credit.topUp === "auto"
+        ? `Recarga automática até ${brl(credit.limit)}.`
+        : "Recarga só com a sua aprovação."
+      : `Depósito de ${brl(credit.deposit)} por vez, ${brl(credit.price)} por chamada. O Pix é simulado.`
+  $("c-calls").textContent = String(credit.calls)
+  $("c-balance").textContent = brl(credit.balance)
+  const bar = $("c-balance-bar")
+  bar.style.transform = `scaleX(${Math.min(1, credit.balance / credit.deposit)})`
+  bar.classList.toggle("low", credit.balance < credit.deposit * 0.2)
+  $("c-credit-line").textContent = `Crédito nesta API: ${brl(credit.balance)}`
+  $("c-deposit-label").textContent = `Depositado: ${brl(credit.deposited)} de ${brl(limit)}`
+  const deposit = $("c-deposit-bar")
+  deposit.style.transform = `scaleX(${Math.min(1, credit.deposited / limit)})`
+  $("c-sub").textContent =
+    credit.deposits === 0
+      ? "Nenhum depósito ainda."
+      : `${plural(credit.deposits, "depósito", "depósitos")} via Pix, ${plural(credit.calls, "chamada", "chamadas")} sem Pix novo.`
+  $("c-payer-balance").textContent = brl(state.balances.pagador)
+  $("c-merchant-balance").textContent = brl(state.balances.recebedor)
+}
+
+function creditLimitChoice(): number {
+  if (creditTopUpChoice() === "aprovar") return credit.maxLimit
+  return Number($<HTMLSelectElement>("credit-limit").value) || credit.maxLimit
+}
+
+function creditTopUpChoice(): "aprovar" | "auto" {
+  const checked = document.querySelector<HTMLInputElement>('input[name="recarga"]:checked')
+  return checked?.value === "auto" ? "auto" : "aprovar"
+}
+
+async function creditCommand(path: string, body: unknown) {
+  try {
+    const response = await api(path, body)
+    if (response.ok) return true
+    const { erro } = (await response.json().catch(() => ({}))) as { erro?: string }
+    notify(
+      CREDIT_REFUSALS[erro ?? ""] ??
+        REFUSALS[erro ?? ""] ??
+        `A demo recusou o pedido (${erro ?? response.status}).`,
+    )
+  } catch {
+    notify("Sem conexão com a demo. Verifique a internet e tente de novo.")
+  }
+  return false
+}
+
+$("tab-compra").addEventListener("click", () => selectTab("compra"))
+$("tab-credito").addEventListener("click", () => selectTab("credito"))
+$("tabs").addEventListener("keydown", (event) => {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
+  event.preventDefault()
+  selectTab($("tab-compra").getAttribute("aria-selected") === "true" ? "credito" : "compra", true)
+})
+let creditStarting = false
+$("credit-start").addEventListener("click", () => {
+  const recarga = creditTopUpChoice()
+  creditStarting = true
+  renderCredit()
+  void creditCommand("/api/credito", {
+    recarga,
+    ...(recarga === "auto" ? { limite: creditLimitChoice() } : {}),
+  }).then((ok) => {
+    creditStarting = false
+    renderCredit()
+    if (ok) requestAnimationFrame(() => $("credit-stop").focus({ preventScroll: true }))
+  })
+})
+$("credit-stop").addEventListener("click", () => void creditCommand("/api/credito/parar", {}))
+$("c-approve").addEventListener("click", () => {
+  hideApproval()
+  $("credit-stop").focus({ preventScroll: true })
+  void creditCommand("/api/credito/aprovar", {})
+})
+$("c-refuse").addEventListener("click", () => {
+  hideApproval()
+  void creditCommand("/api/credito/recusar", {})
+})
+document.querySelectorAll<HTMLInputElement>('input[name="recarga"]').forEach((input) => {
+  input.addEventListener("change", renderCredit)
+})
+$("credit-limit").addEventListener("change", () => {
+  // Picking a limit means the automatic mode.
+  const auto = document.querySelector<HTMLInputElement>('input[name="recarga"][value="auto"]')
+  if (auto) auto.checked = true
+  renderCredit()
+})
+setInterval(() => {
+  if (credit.waitingUntil === undefined) return
+  $("c-ask-time").textContent = `Sem resposta, o agente para em ${countdown(credit.waitingUntil)}.`
+}, 250)
 
 renderSpent()
 renderStory()

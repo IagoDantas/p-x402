@@ -18,6 +18,8 @@ export interface DemoSellerOptions {
   chargesPerMinute: number
   /** Retry-After sent with settlement_pending, in seconds. */
   pendingRetryAfterSeconds: number
+  /** Prepaid credit route GET /consulta (DEMO_CREDIT=on). Absent: the route does not exist. */
+  credit?: { price: number; deposit: number }
 }
 
 /**
@@ -53,6 +55,28 @@ export function createDemoSeller(options: DemoSellerOptions) {
         pagoCom: c.get("px402").chargeId,
       }),
   )
+
+  const credit = options.credit
+  if (credit) {
+    let calls = 0
+    app.get(
+      "/consulta",
+      pix({
+        amount: credit.price,
+        description: "Consulta de cotação",
+        mimeType: "application/json",
+        credit: { deposit: credit.deposit, description: "Crédito pré-pago na API de cotações" },
+      }),
+      (c) => {
+        calls += 1
+        return c.json({
+          ativo: "PETR4",
+          preco: (36 + (calls % 100) / 100).toFixed(2),
+          debito: c.get("px402").chargeId,
+        })
+      },
+    )
+  }
 
   return app
 }
