@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { isPx402Error } from "@p-x402/core"
-import { simulatePayer } from "../src"
+import { simulatePayer, terminalPayer } from "../src"
 import { brCode, EXPIRES_AT, RESOURCE } from "./helpers"
 
 const charge = {
@@ -62,5 +62,80 @@ describe("simulatePayer", () => {
     })
     await payer.pay(charge)
     expect(ids).toEqual(["pix_char/mock 1"])
+  })
+})
+
+describe("terminalPayer", () => {
+  function io(answer: string) {
+    const lines: string[] = []
+    const prompts: string[] = []
+    return {
+      lines,
+      prompts,
+      options: {
+        write: (line: string) => lines.push(line),
+        ask: async (prompt: string) => {
+          prompts.push(prompt)
+          return answer
+        },
+      },
+    }
+  }
+
+  test("prints the label, the amount and the full copy-and-paste code, then resolves on paguei", async () => {
+    const t = io("  Paguei \n")
+    const payer = terminalPayer({ ...t.options, label: "REAL MONEY" })
+    await payer.pay(charge)
+    expect(t.lines[0]).toBe("=== REAL MONEY ===")
+    expect(t.lines.join("\n")).toContain("R$ 5,00")
+    expect(t.lines).toContain(charge.brCode)
+    expect(t.prompts[0]).toContain("R$ 5,00")
+  })
+
+  test("any other answer cancels with payer_failed", async () => {
+    const payer = terminalPayer(io("").options)
+    let error: unknown
+    try {
+      await payer.pay(charge)
+    } catch (e) {
+      error = e
+    }
+    expect(isPx402Error(error) && error.code).toBe("payer_failed")
+  })
+
+  test("saves the QR image when given one and a saveQr", async () => {
+    const t = io("paguei")
+    const saved: string[] = []
+    const payer = terminalPayer({
+      ...t.options,
+      saveQr: async (dataUrl) => {
+        saved.push(dataUrl)
+        return "/tmp/qr.png"
+      },
+    })
+    await payer.pay({ ...charge, brCodeBase64: "data:image/png;base64,AAAA" })
+    expect(saved).toEqual(["data:image/png;base64,AAAA"])
+    expect(t.lines.join("\n")).toContain("/tmp/qr.png")
+  })
+
+  test("pays the BR Code itself and declares that the person checks dynamic amounts", () => {
+    const payer = terminalPayer(io("paguei").options)
+    expect(payer.paysBrCode).toBe(true)
+    expect(payer.checksDynamicAmount).toBe(true)
+  })
+
+  test("never makes a network call", async () => {
+    const original = globalThis.fetch
+    let calls = 0
+    globalThis.fetch = (async () => {
+      calls++
+      return new Response("{}")
+    }) as unknown as typeof fetch
+    try {
+      await terminalPayer(io("paguei").options).pay(charge)
+    } finally {
+      globalThis.fetch = original
+    }
+    expect(calls).toBe(0)
   })
 })

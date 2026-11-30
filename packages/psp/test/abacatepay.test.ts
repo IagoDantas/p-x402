@@ -181,6 +181,29 @@ describe("AbacatePay provider", () => {
     expect((await provider(s.fetch).getCharge("pix_char_1")).expiresAt).toBe(good)
   })
 
+  test("getCharge and createCharge drop payer data from paid responses", async () => {
+    const payer = {
+      customer: { name: "Fulano de Tal", taxId: "123.***.***-00" },
+      payerInformation: { name: "Fulano de Tal", taxId: "123.***.***-00", isSameAsCustomer: false },
+    }
+    const s = stub((request) =>
+      request.method === "GET"
+        ? json({ data: { id: "pix_char_1", status: "PAID", ...payer }, error: null })
+        : json({ data: { ...created, ...payer }, error: null }),
+    )
+    const p = provider(s.fetch)
+    const results = [
+      await p.getCharge("pix_char_1"),
+      await p.createCharge({ amount: 500, expiresIn: 300, externalId: "e1" }),
+    ]
+    for (const result of results) {
+      const text = JSON.stringify(result)
+      for (const leak of ["customer", "payerInformation", "taxId", "Fulano"]) {
+        expect(text).not.toContain(leak)
+      }
+    }
+  })
+
   test("getCharge refuses an answer about another charge", async () => {
     const s = stub(() => json({ data: { id: "pix_char_other", status: "PAID" } }))
     await expectCode(provider(s.fetch).getCharge("pix_char_1"), "psp_error")
