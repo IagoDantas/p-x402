@@ -11,6 +11,8 @@ type MomentState = "idle" | "active" | "wait" | "done" | "err"
 
 interface HeaderDetail {
   label: string
+  /** Text of the expander, when "Ver <label> decodificado" would mislead. */
+  summary?: string
   hint?: string
   raw?: string
   decoded?: unknown
@@ -1193,7 +1195,7 @@ function failureNode(failure: NonNullable<Story["failure"]>): HTMLElement {
   return el(
     "div",
     { class: "failure", role: "group", "aria-label": failure.title },
-    el("p", {}, el("b", {}, failure.title), ` ${failure.text}`),
+    el("p", {}, el("b", {}, `${failure.title}.`), ` ${failure.text}`),
     restart,
   )
 }
@@ -1323,7 +1325,12 @@ function renderReplay(run: Run | undefined) {
     if (last.raw)
       nodes.push(
         detailNode(
-          { label: "PAYMENT-RESPONSE", raw: last.raw, decoded: last.decoded },
+          {
+            label: "PAYMENT-RESPONSE",
+            summary: "Ver o PAYMENT-RESPONSE do 402 (success: false)",
+            raw: last.raw,
+            decoded: last.decoded,
+          },
           `reuse-${last.runId}`,
         ),
       )
@@ -1354,7 +1361,12 @@ function renderRuns() {
           : run.status === "running"
             ? ""
             : " err"
-      const kind = run.mode === "passos" ? " passo a passo" : run.mode === "reuso" ? " reenvio" : ""
+      const kind =
+        run.mode === "passos"
+          ? " passo a passo"
+          : run.mode === "reuso"
+            ? ` reenvio da #${(run.origin ?? "").replace(/^c/, "")}`
+            : ""
       const button = el(
         "button",
         {
@@ -1399,7 +1411,10 @@ function renderFlowSub() {
           : run.status === "expired"
             ? "expirada"
             : "falhou"
-  sub.textContent = `Compra #${run.id.replace(/^c/, "")}${run.chargeId ? ` · ${run.chargeId}` : ""} · ${status}`
+  sub.textContent =
+    run.mode === "reuso"
+      ? `Reenvio do comprovante da compra #${(run.origin ?? "").replace(/^c/, "")} · ${run.chargeId ?? ""} · ${status}`
+      : `Compra #${run.id.replace(/^c/, "")}${run.chargeId ? ` · ${run.chargeId}` : ""} · ${status}`
 }
 
 function renderTimeline() {
@@ -1461,7 +1476,7 @@ function detailNode(detail: HeaderDetail, key?: string): HTMLElement {
       el(
         "span",
         { class: "hdr-l" },
-        detail.raw ? `Ver ${detail.label} decodificado` : detail.label,
+        detail.summary ?? (detail.raw ? `Ver ${detail.label} decodificado` : detail.label),
       ),
       el("span", { class: "hdr-h" }, detail.hint ?? (detail.raw ? "base64 → JSON" : "")),
     ),
@@ -1496,6 +1511,7 @@ function chargeNode(charge: Charge): HTMLElement {
     el(
       "div",
       { class: "charge-info" },
+      el("p", { class: "hint warn" }, "Cobrança de teste: não tente pagar com o app do seu banco."),
       el(
         "dl",
         { class: "kv" },
@@ -1507,7 +1523,6 @@ function chargeNode(charge: Charge): HTMLElement {
         expires,
       ),
       el("div", { class: "brcode" }, el("code", {}, charge.brCode), copy, copied),
-      el("p", { class: "hint warn" }, "Cobrança de teste: não tente pagar com o app do seu banco."),
     ),
   )
 }
@@ -1521,6 +1536,10 @@ function updateExpiry(node: HTMLElement) {
     state.paidCharges.has(chargeId)
   ) {
     node.textContent = "paga"
+    return
+  }
+  if (run && run.status !== "running") {
+    node.textContent = "não paga, compra encerrada"
     return
   }
   const left = Date.parse(node.dataset.expires ?? "") - Date.now()

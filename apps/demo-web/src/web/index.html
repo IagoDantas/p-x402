@@ -24,7 +24,7 @@
   <section class="hero" aria-labelledby="titulo">
     <p class="eyebrow">Demo ao vivo · Pix + protocolo x402</p>
     <h1 id="titulo">Uma API cobra R$&nbsp;5,00 por Pix. Um agente paga sozinho e recebe o relatório na hora, sem cadastro e sem chave de API.</h1>
-    <p class="lede">O agente é um programa que compra sozinho, como um agente de IA faria. Clique no botão e acompanhe os quatro momentos da compra, do pedido à entrega, com o dinheiro passando de quem compra para quem vende.</p>
+    <p class="lede">O agente é um programa que compra sozinho, como um agente de IA faria. Clique e acompanhe os quatro momentos da compra, com o dinheiro passando de quem compra para quem vende.</p>
     <div class="cta" id="cta" tabindex="-1">
       <button class="btn btn-primary" id="buy" type="button" disabled>Ver a compra acontecer</button>
       <button class="btn btn-ghost" id="start-steps" type="button" disabled>Fazer passo a passo</button>
@@ -94,7 +94,7 @@
     <ul>
       <li><b>Sem cadastro e sem chave de API.</b> Quem compra não cria conta nem assina plano: paga o pedido e recebe.</li>
       <li><b>Feito para agentes de IA.</b> Um programa não consegue preencher cadastro, mas consegue pagar um Pix dentro de um limite que você define.</li>
-      <li><b>Em reais, sem cripto.</b> Com um PSP de verdade, o pagamento é um Pix comum e o dinheiro cai direto na conta do vendedor.</li>
+      <li><b>Em reais, sem cripto.</b> Com o AbacatePay ligado, o pagamento é um Pix comum e o dinheiro cai direto na conta do vendedor no PSP.</li>
       <li><b>Cobrança por uso.</b> A API cobra por pedido, sem mensalidade, usando o padrão aberto x402 (HTTP 402).</li>
     </ul>
   </section>
@@ -113,7 +113,7 @@ app.get("/relatorio", pix({ amount: "500" }), (c) =&gt;
         <h3>Pagar do lado do cliente</h3>
         <pre class="code snippet"><code>import { wrapFetch } from "@p-x402/client"
 
-// payer: quem paga o Pix, por exemplo terminalPayer() ou uma integração com o seu banco
+// payer: quem paga o Pix, ex.: terminalPayer()
 const pagar = wrapFetch(fetch, {
   payer, policy: { maxPerRequest: 1000, maxTotal: 5000 },
 })

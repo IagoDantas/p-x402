@@ -316,7 +316,8 @@ h1 {
 .now[data-tone="ok"] { border-color: var(--green-line); background: var(--green-bg); color: var(--text); }
 .now[data-tone="err"], .now[data-tone="expired"] { border-color: var(--amber-line); background: var(--amber-bg); }
 
-/* The four moments */
+/* The four moments. scroll-margin keeps them clear of the sticky parties bar. */
+.moment, .replay, .now { scroll-margin-top: 250px; }
 .moments { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
 .moment {
   padding: 18px 20px;
@@ -398,7 +399,7 @@ h1 {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.charge .hint { margin-top: 8px; }
+.charge .hint { margin-bottom: 8px; }
 .copy {
   flex: none;
   min-height: 40px;
@@ -502,7 +503,7 @@ pre.snippet code { background: none; padding: 0; font-size: 12.5px; }
 .runs .s.ok { background: var(--green); }
 .runs .s.err { background: var(--red); }
 
-.timeline { list-style: none; margin: 16px 0 0; padding: 0; max-height: 720px; overflow: auto; }
+.timeline { list-style: none; margin: 16px 0 0; padding: 0; }
 .timeline:focus { outline: none; }
 .step { position: relative; display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; padding: 0 0 16px; }
 .step.enter { animation: enter 500ms var(--ease-out); }
@@ -578,6 +579,7 @@ details.more summary { cursor: pointer; min-height: 40px; display: flex; align-i
 }
 @media (max-width: 640px) {
   html { scroll-padding-top: 130px; }
+  .moment, .replay, .now { scroll-margin-top: 130px; }
   .shell { padding: 12px 16px 28px; }
   .foot a { display: inline-block; padding: 10px 2px; }
   .hero { padding: 24px 0 18px; }
@@ -626,6 +628,7 @@ details.more summary { cursor: pointer; min-height: 40px; display: flex; align-i
 @media (max-width: 640px) and (max-height: 640px), (max-width: 360px) {
   /* Small screens: the bar keeps only the role and the balance. */
   html { scroll-padding-top: 96px; }
+  .moment, .replay, .now { scroll-margin-top: 96px; }
   .party h3, .party-l { display: none; }
   .money { font-size: 18px; }
 }
