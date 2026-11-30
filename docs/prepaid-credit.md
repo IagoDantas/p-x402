@@ -1,13 +1,114 @@
 # Prepaid credit: scheme `credit` on `pix:br`
 
-**Status:** implemented (WP0 to WP5). The code follows this file; the few places where it adds to or narrows the contract are marked **Implementation note**. Run it with `bun run demo:credit`.
+One Pix deposit to one seller, then many calls debited from a ledger at the facilitator, each with a signed voucher and no new Pix. It exists because a Pix costs the seller a fixed fee (AbacatePay: R$ 0,80, minimum charge R$ 1,00), so per-call Pix does not work for calls of a few centavos.
 
-**Off by default, in three places:**
-- The facilitator needs `createFacilitator({ credit })`.
-- The server SDK needs `route.credit`.
-- The client needs `wrapFetch({ credit })`.
+This file is in English because it is the build contract: code comments, tests and the test vectors cite its numbered sections (3.3, 3.4, 3.5, 5, 10, 13, 14). The first part is the guide; sections 1 to 17 are the contract. For the per-call protocol, see [`protocolo.md`](protocolo.md); for the facilitator, [`facilitator.md`](facilitator.md).
 
-If none of the three is set, no new code runs and the per-call `exact` flow behaves exactly as it does today.
+- [Status](#status)
+- [Turning it on](#turning-it-on)
+- [What goes over the wire](#what-goes-over-the-wire)
+- [Error codes](#error-codes)
+- [Limits of this version](#limits-of-this-version)
+- [The contract](#1-overview-and-principle)
+
+## Status
+
+| | |
+|---|---|
+| Built | TypeScript only: `packages/core` (schemas, Ed25519 proofs), `apps/facilitator` (ledger, `/credit/*`), `packages/server` (credit routes), `packages/client` (`wrapFetch` with `credit`). |
+| Verified | Unit, regression and end-to-end tests against the in-memory mock PSP (section 15), the credit test vectors, `bun run demo:credit`, and the "Crédito pré-pago" tab of the public demo (https://p-x402-demo.fly.dev/#credito), which runs against AbacatePay in test mode with simulated deposits (`DEMO_CREDIT=on`, see [`apps/demo-web/README.md`](../apps/demo-web/README.md)). |
+| Not verified | With real money. No credit deposit has been paid with real money. |
+| Not built | Credit in the Python SDK (its client skips `credit` entries and pays the per-call entry when one is offered; its server has no credit routes). |
+| Off by default | In all three places below. When none is set, no credit code runs and the per-call flow is unchanged. |
+
+The code follows this file. The few places where it adds to or narrows the contract are marked **Implementation note**.
+
+## Turning it on
+
+It has to be on in all three places.
+
+**Facilitator.** `PX402_CREDIT=1` for the standalone app, or `credit: {}` in `createFacilitator`. The store must implement `CreditLedger`; both `memoryStore()` and `bunSqliteStore()` do.
+
+```ts
+createFacilitator({ provider, store: bunSqliteStore("p-x402.sqlite"), merchants, credit: {} })
+```
+
+**Seller.** Add `credit` to the route. The price is per call; `deposit` is the amount of each deposit and top-up, and must be at least the price.
+
+```ts
+// R$ 0,05 per call, deposits of R$ 20,00
+app.get("/cotacao", pix({ amount: 5, description: "Cotação de ativos", credit: { deposit: 2000 } }), (c) => {
+  const payment = c.get("px402") // { chargeId: <debit id>, amount: "5", credit: { creditId, balance, expiresAt } }
+  return c.json({ ok: true, balance: payment.credit?.balance })
+})
+```
+
+With `credit: { deposit, perCall: true }` the 402 also offers the per-call `exact` Pix, so a client without credit can still pay. That only works when the price is at least the PSP minimum (R$ 1,00), and it creates two PSP charges per 402. `route.resource` is not allowed on a credit route.
+
+**Buyer.** Add `credit` to `wrapFetch`. `credit: {}` is enough.
+
+```ts
+const paidFetch = wrapFetch(fetch, {
+  payer,
+  credit: { onReceipt: (e) => console.log("balance", e.balance, "centavos") },
+  policy: { maxDeposit: 2000, maxCreditPerCall: 10, maxTotal: 5000, allowedOrigins: ["api.example.com"] },
+})
+```
+
+| Policy field | Default | Meaning |
+|---|---|---|
+| `maxDeposit` | 2000 | the largest deposit or top-up the client pays |
+| `maxCreditPerCall` | 100 | the most one call may debit; signed into every proof as `maxAmount` |
+| `maxTotal` | 5000 | deposits count toward it; debits do not |
+
+To see it run, in one process with the mock PSP:
+
+```bash
+bun run demo:credit
+```
+
+It deposits R$ 20,00, makes 400 calls at R$ 0,05 with the balance falling to zero, gets a `402 credit_insufficient` on call 401 and tops up the same credit, shows a replayed voucher refused, and prints the ledger. It exits 1 if any number is off.
+
+## What goes over the wire
+
+Summary; the exact rules are in sections 3 and 5.
+
+- **The 402** has an `accepts` entry with `scheme: "credit"`, `amount` = price per call, and `extra.deposit` = a complete per-call Pix requirement for the deposit charge (section 3.1).
+- **A deposit attempt** sends `PAYMENT-SIGNATURE` with `payload.type: "deposit"`, the client's Ed25519 public key, the deposit `chargeId`, `maxAmount`, `timestamp`, `nonce` and a signature (section 3.3).
+- **A voucher** (every later call) sends `payload.type: "voucher"` with the same fields minus `chargeId`, on the first attempt, with no 402 first.
+- **The signature** covers 8 lines: domain, method, URL, `payTo`, `maxAmount`, `chargeId` (empty for a voucher), timestamp, nonce (section 3.4).
+- **The receipt** on the 200 is the usual `PAYMENT-RESPONSE`, with `transaction` = the debit id and the credit state in `extensions.credit.info` (section 3.5).
+- **The facilitator** adds `POST /credit/settle`, `POST /credit/reverse` and `GET /credit/:creditId` (section 5). `/verify` and `/settle` do not change.
+- **Order:** debit first, then the handler. If the handler answers anything but 2xx or throws, the server reverses the debit (section 8). A deposit is never reversed.
+
+## Error codes
+
+Seven codes, in group `credit` of [`error-codes.json`](../spec/test-vectors/error-codes.json). The 402 for the first three carries a new deposit offer.
+
+| Code | Meaning | What the client does |
+|---|---|---|
+| `credit_not_found` | no credit for this key at this merchant | deposit (the 402 has the offer) |
+| `credit_insufficient` | balance below the price | top up with the same key |
+| `credit_expired` | no deposit in the last 30 days | deposit again with the same key; the old balance comes back |
+| `credit_frozen` | a deposit of this credit is disputed or refunded | the credit cannot be spent; the client starts over with a new key |
+| `credit_proof_invalid` | the signature does not verify | sign again over the exact request; do not retry as is |
+| `credit_proof_expired` | the timestamp is more than 60 s from the facilitator's clock | fix the clock and sign again |
+| `credit_proof_replayed` | this nonce was already used, or its debit was voided | sign again with a new nonce |
+
+The client handles all of these itself (section 13.4); a caller sees them only as a thrown `Px402Error` when it cannot recover.
+
+## Limits of this version
+
+- **The client key lives in memory only.** If the process ends, the remaining balance cannot be spent. The loss is bounded by `maxDeposit`.
+- **No refund of unused balance through the protocol.** The money is already in the seller's PSP account; any refund happens off-protocol.
+- **Credit expires 30 days after the last deposit.** A new deposit with the same key revives it.
+- **The client clock must be within 60 s of the facilitator's.**
+- **A failed reversal, or a server crash between the debit and the response, costs the client at most one call's price.** The seller never loses.
+- **One seller per credit.** A key at another seller is a different credit.
+- **Only the method and URL are signed**, not the request body. TLS is assumed.
+- **Never run with real money.** See [Status](#status).
+
+The full list is in section 17.
 
 ---
 
@@ -1174,6 +1275,8 @@ It contains:
 ---
 
 ## Build plan
+
+Historical: how the work was split when credit was built (all six work packages are merged). Kept as a record.
 
 **Rules for every WP:**
 - Each WP owns its listed files **exclusively**.

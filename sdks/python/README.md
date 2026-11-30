@@ -26,8 +26,10 @@ Not on PyPI yet. From a checkout of this repository:
 
 ```bash
 pip install ./sdks/python               # client and server core
-pip install "./sdks/python[fastapi]"    # plus the FastAPI / Starlette adapter
+pip install "./sdks/python[fastapi]"    # plus Starlette, for the FastAPI / Starlette adapter
 ```
+
+The `fastapi` extra installs Starlette only. To serve a FastAPI app, also run `pip install fastapi uvicorn`.
 
 ## Usage
 
@@ -68,7 +70,7 @@ try:
 except px402.Px402Error as error:
     error.code     # "policy_exceeded", "charge_expired", "charge_already_consumed", ...
     error.reason   # for policy_exceeded: "max_per_request", "max_total", "origin_not_allowed", "redirected", ...
-    error.details  # context; after "payer_failed" it holds "payment_signature" so you can resume
+    error.details  # context; after any payment (payer_failed, payment_timeout, a refusal) it holds "payment_signature" so you can resume
 ```
 
 To resume a paid request (for example after a crash, using the signature from `on_payment` or from

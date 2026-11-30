@@ -2,6 +2,8 @@
 
 Um único Pix de R$ 1,00, pago por uma pessoa do time com o app do próprio banco, passando por uma execução **local** do p-x402. Não é a demo pública: `https://p-x402-demo.fly.dev` continua em modo teste e não é tocada por nada aqui.
 
+**Status:** nunca executado. Nem a execução real nem o ensaio contra o modo de teste do AbacatePay foram feitos; o fluxo foi ensaiado só com o PSP mock e tem testes de unidade.
+
 O que sai do bolso: a AbacatePay cobra **R$ 0,80** por Pix recebido. Os R$ 1,00 entram na conta do próprio time, então o custo do teste é a taxa, R$ 0,80. Um reembolso devolve o R$ 1,00 inteiro a quem pagou, mas **a taxa não volta** e o reembolso sai do saldo da conta. Fontes: [preços](https://www.abacatepay.com/pricing), [taxas](https://docs.abacatepay.com/pages/comecar/taxas), [reembolsos](https://docs.abacatepay.com/pages/vender/reembolsos).
 
 ## 1. Pré-requisitos
@@ -47,7 +49,7 @@ O que aparece na aba C:
 
 1. A faixa amarela `ENSAIO — … pagamento SIMULADO`.
 2. `GET /relatorio` responde `402`, com `amount: "100"` e `provider: "abacatepay"`.
-3. A cobrança `pix_char_…`, o código copia e cola e o QR, que abre sozinho no macOS. Não pague nada.
+3. A cobrança `pix_char_…` e o código copia e cola. Não pague nada. (O QR não aparece: o facilitator não repassa a imagem do QR, então o pagador de terminal só tem o copia e cola.)
 4. Digite `paguei` e Enter. O cliente chama o simulate-payment do modo teste.
 5. O cliente repete a requisição com `PAYMENT-SIGNATURE`, recebe `200` com `PAYMENT-RESPONSE` (`success: true`, `amount: "100"`) e o relatório.
 
@@ -90,7 +92,7 @@ O que aparece na aba C:
 
 1. A faixa vermelha `REAL MONEY`.
 2. O `402` com `amount: "100"`.
-3. A cobrança, o copia e cola e o QR. Pague com o app do banco e **confira que ele mostra R$ 1,00**; se mostrar outro valor, não pague e digite qualquer coisa para cancelar.
+3. A cobrança e o copia e cola. Pague com o app do banco, pela opção copia e cola, e **confira que ele mostra R$ 1,00**; se mostrar outro valor, não pague e digite qualquer coisa para cancelar.
 4. Depois de pagar, digite `paguei` e Enter.
 5. O cliente repete a requisição. Enquanto o PSP não confirma, a resposta é `402 settlement_pending`. Quando `/transparents/check` diz `PAID`, vêm o settle e o `200` com o recibo.
 

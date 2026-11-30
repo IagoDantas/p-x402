@@ -2,7 +2,7 @@
 
 > Uma API responde `402 Payment Required` com uma cobrança Pix. O cliente, que pode ser um agente de IA, paga e recebe o recurso. Não precisa de cadastro nem de chave de API.
 
-**Status:** em desenvolvimento para o **Hack Brasil 2026**, trilha *Pagamentos & finanças*. Tudo roda em sandbox, com dados fictícios.
+**Status:** em desenvolvimento para o **Hack Brasil 2026**, trilha *Pagamentos & finanças*. Tudo roda em sandbox, com dados fictícios. Demo ao vivo: https://p-x402-demo.fly.dev. O que está pronto e como rodar: [README principal](../README.md).
 
 **Vídeo da entrega do rascunho (29/11):** https://youtu.be/HQqExYAyf_4
 
@@ -71,7 +71,7 @@ O [x402](https://www.x402.org/) é o protocolo aberto de pagamentos sobre HTTP 4
 - **PSP trocável.** O AbacatePay fica isolado atrás de uma interface (`PixProvider`). Existe um PSP em memória (mock) para desenvolver e testar sem chave nenhuma.
 - **O webhook sozinho não basta.** Antes de liberar o recurso, o facilitador reconfirma o pagamento direto no PSP.
 - **Nenhum dado pessoal por padrão.** O servidor não recebe o CPF do pagador.
-- **Uma spec, qualquer linguagem.** O facilitador é implementado uma vez só. Os SDKs são finos: tipos, headers e cliente do facilitador saem de uma especificação aberta (JSON Schema + OpenAPI), e test-vectors de conformidade garantem que todos falam o mesmo protocolo.
+- **Uma spec, qualquer linguagem.** O facilitador é implementado uma vez só. Os SDKs são finos, e [vetores de teste](../spec/test-vectors/README.md) gerados do código garantem que todos falam o mesmo protocolo: o SDK Python passa em todos. Exportar a spec como JSON Schema e OpenAPI é plano.
 
 ### Regras do `/settle`
 
@@ -97,31 +97,29 @@ Receber um Pix custa uma **tarifa fixa** nos PSPs com foco em desenvolvedor: R$ 
 Por isso o projeto tem duas etapas:
 
 - **Pix por chamada:** um Pix por chamada, ideal para recursos de valor mais alto (relatórios, documentos, consultas completas).
-- **Crédito pré-pago:** um Pix maior abre um saldo que paga muitas chamadas. O Pix continua caindo direto na conta do vendedor, e o crédito só vale naquele vendedor: assim ninguém guarda saldo de terceiros. Já está no SDK TypeScript, desligado por padrão, com demo no terminal (`bun run demo:credit`); ainda não aparece na demo pública nem no SDK Python, e o saldo não usado não é devolvido. Detalhes em [`prepaid-credit.md`](prepaid-credit.md).
+- **Crédito pré-pago:** um Pix maior abre um saldo que paga muitas chamadas. O Pix continua caindo direto na conta do vendedor, e o crédito só vale naquele vendedor: assim ninguém guarda saldo de terceiros. Já está no SDK TypeScript, desligado por padrão, com demo no terminal (`bun run demo:credit`) e na aba "Crédito pré-pago" da demo pública; ainda não está no SDK Python, e o saldo não usado não é devolvido. Detalhes em [`prepaid-credit.md`](prepaid-credit.md).
 
 ## Arquitetura e SDK
 
-Os detalhes técnicos ficam no [README principal](../README.md): o passo a passo de uma compra com os headers decodificados, os pacotes TypeScript, os SDKs em várias linguagens, o layout do repositório e o roadmap. Em resumo:
+Os detalhes técnicos ficam na [referência do protocolo](protocolo.md) (cada header decodificado) e na [arquitetura](arquitetura.md) (as peças e os fluxos). Em resumo:
 
 | Peça | Papel |
 | --- | --- |
 | **Facilitador** | Serviço HTTP implementado uma vez só, em TypeScript. Cria as cobranças, recebe os webhooks e aplica as regras do `/settle`. É o único que tem a chave do PSP. |
-| **SDK de quem vende** (`@p-x402/server`) | Protege rotas com 402 e Pix. Não conhece o PSP e não tem banco de dados. Adapters para Hono, Express, Elysia e Fastify. |
+| **SDK de quem vende** (`@p-x402/server`) | Protege rotas com 402 e Pix. Não conhece o PSP e não tem banco de dados. Núcleo sem framework e adapter para Hono. Em Python, adapter para FastAPI/Starlette. |
 | **SDK de quem compra** (`@p-x402/client`) | Um `fetch` que recebe o 402, aplica a política de gasto, paga e repete a chamada. |
-| **PSP** (`@p-x402/abacatepay`) | Implementa a interface `PixProvider`. O primeiro é o AbacatePay; outros entram pela mesma interface. |
+| **PSP** (`@p-x402/psp`) | Implementa a interface `PixProvider`. O primeiro é o AbacatePay; outros entram pela mesma interface. |
 
 Stack: Bun, Hono, Zod v4 e Biome.
 
 ## Exemplo de uso
-
-> Planejado. Os nomes seguem o [README principal](../README.md#uso-planejado).
 
 **Quem vende (Hono):**
 
 ```ts
 import { pixPaywall } from "@p-x402/server/hono"
 
-const pix = pixPaywall({ facilitatorUrl: "https://facilitator.exemplo.com", token: process.env.PX402_MERCHANT_TOKEN })
+const pix = pixPaywall({ facilitatorUrl: "http://localhost:4020", token: process.env.PX402_MERCHANT_TOKEN ?? "" })
 
 app.get("/relatorio", pix({ amount: "500", description: "Relatório PDF" }), (c) => c.json(gerar())) // R$ 5,00
 ```
@@ -129,18 +127,17 @@ app.get("/relatorio", pix({ amount: "500", description: "Relatório PDF" }), (c)
 **Quem compra (pessoa ou agente):**
 
 ```ts
-import { wrapFetch } from "@p-x402/client"
-import { terminalPayer } from "@p-x402/client/terminal"
+import { simulatePayer, wrapFetch } from "@p-x402/client"
 
 const fetchPago = wrapFetch(fetch, {
-  payer: terminalPayer(),                          // ou simulatePayer() em dev
-  policy: { maxPerRequest: 1000, maxTotal: 5000 }, // teto de R$ 10,00 por chamada
+  payer: simulatePayer({ facilitatorUrl: "http://localhost:4020" }), // em dev; terminalPayer({ ask }) mostra o Pix a uma pessoa
+  policy: { maxPerRequest: 1000, maxTotal: 5000 },                     // teto de R$ 10,00 por chamada
 })
 
-const res = await fetchPago("https://api.exemplo.com.br/relatorio")
+const res = await fetchPago("http://localhost:4021/relatorio")
 ```
 
-**Como executar:** os comandos vão ficar no [README principal](../README.md) quando o código entrar no repositório. Tudo vai rodar sem chave nenhuma, com um PSP mock, ou com o AbacatePay em Modo Teste, que simula o pagamento sem dinheiro real.
+O passo a passo completo, em TypeScript e em Python, está no [início rápido](inicio-rapido.md). Tudo roda sem chave nenhuma, com um PSP mock, ou com o AbacatePay em Modo Teste, que simula o pagamento sem dinheiro real.
 
 ## Escopo do hackathon
 
@@ -149,14 +146,14 @@ const res = await fetchPago("https://api.exemplo.com.br/relatorio")
 - Facilitador com AbacatePay em Modo Teste e com PSP mock.
 - Regras de segurança do `/settle`: anti-replay, valor e recurso amarrados ao pagamento, reconfirmação no PSP, disputa.
 - Demo de ponta a ponta e testes automatizados.
-- Especificação do protocolo e SDK de referência em TypeScript.
+- Especificação do protocolo, SDK de referência em TypeScript e SDK Python (cliente e servidor), com vetores de teste comuns.
 - Crédito pré-pago (scheme `credit`) no SDK TypeScript: um depósito Pix para um vendedor paga muitas chamadas, com demo no terminal.
 
 **Fora, por enquanto:**
-- SDKs em outras linguagens, gerados da mesma spec. Ordem prevista: Python (ecossistema de agentes de IA), Java (bancos e fintechs), PHP (e-commerce brasileiro), depois Go e C#.
+- SDKs em outras linguagens além de TypeScript e Python. Ordem prevista: Java (bancos e fintechs), PHP (e-commerce brasileiro), depois Go e C#.
 - Facilitador hospedado como serviço. No MVP, o vendedor roda o próprio facilitador.
 - Pagamento automático real a partir da conta do agente. Hoje nenhum PSP permite testar isso em sandbox, então na demo o pagamento é **simulado**, e isso fica dito explicitamente.
-- Pix Automático, devolução parcial e devolução do saldo de crédito não usado. Crédito pré-pago no SDK Python e na demo pública.
+- Pix Automático, devolução parcial e devolução do saldo de crédito não usado. Crédito pré-pago no SDK Python.
 - Múltiplos PSPs em produção e emissão de nota fiscal.
 
 ## Contexto
