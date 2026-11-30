@@ -95,12 +95,12 @@
 
   /* ---------- Hero ---------- */
   .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; align-items: start; }
-  .hero-copy { padding: 64px 0 56px; }
+  .hero-copy { padding: 44px 0 40px; }
   h1 { font: 800 var(--fs-display)/.88 var(--display); letter-spacing: -.01em; text-transform: uppercase; margin: 0 0 34px; }
   h1 .pix { display: inline-block; color: var(--field-2); background: var(--cyan); padding: .15em .12em 0; margin-top: .05em; }
   .sub { font-size: var(--fs-lede); line-height: 1.5; max-width: 33em; color: var(--on-field-2); margin: 0 0 32px; }
   .sub b { color: var(--on-field); font-weight: 500; }
-  .meta { margin: 28px 0 0; font: 12.5px/1.7 var(--mono); color: var(--on-field-2); max-width: 38em; }
+  .meta { margin: 28px 0 0; font: 12.5px/1.7 var(--mono); color: var(--on-field-2); max-width: 54em; }
 
   /* Os quatro tempos, logo abaixo da chamada */
   .ribbon { list-style: none; margin: 40px 0 0; padding: 0; display: flex; flex-wrap: wrap; border-top: 1px solid var(--line-field); font: 13px var(--mono); color: var(--on-field-2); }
@@ -112,10 +112,11 @@
 
   /* ---------- Recibo (a troca HTTP impressa) ---------- */
   .printer { position: relative; padding-bottom: 72px; }
-  .slot { height: 30px; background: var(--field-2); margin: 0 -14px; position: relative; box-shadow: inset 0 -8px 12px rgba(0,0,0,.45); display: flex; justify-content: space-between; align-items: center; padding: 0 14px; font: 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--on-field-2); }
+  .slot { height: 30px; background: var(--field-2); margin: 0 -14px; position: relative; z-index: 1; box-shadow: inset 0 -8px 12px rgba(0,0,0,.45); display: flex; justify-content: space-between; align-items: center; padding: 0 14px; font: 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--on-field-2); }
   .slot::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 3px; background: #03181a; }
   .replay { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--cyan); background: none; border: 0; padding: 6px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; display: none; }
   .js .replay { display: block; }
+  .replay:focus-visible { outline-offset: -2px; }
   .tape, .bill {
     position: relative; background-color: var(--paper); color: var(--print);
     background-image: linear-gradient(90deg, rgba(27,47,49,.035) 0 1px, transparent 1px 100%); background-size: 3px 100%;
@@ -154,13 +155,14 @@
   .stamp .small { display: block; font: 600 11.5px var(--mono); letter-spacing: .18em; text-transform: uppercase; margin-top: 8px; }
   .stamp.due { color: var(--due); --r: -7deg; }
   .stamp.paid { color: var(--paid); --r: 5deg; }
+  .stamp.due .small { color: var(--due-text); } .stamp.paid .small { color: var(--paid-text); }
 
   /* Impressão linha a linha: só com JS e sem preferência por menos movimento */
   @media (prefers-reduced-motion: no-preference) {
     .js .tape.printing [data-p] { opacity: 0; transform: translateY(-4px); }
     .js .tape [data-p] { transition: opacity 180ms linear, transform 180ms ease-out; }
     .js .tape.printing [data-p].on { opacity: 1; transform: none; }
-    .js .tape.printing .stamp[data-p] { transform: rotate(var(--r)) scale(1.6); }
+    .js .tape.printing .stamp[data-p] { transform: rotate(var(--r)) scale(1.25); }
     .js .tape .stamp[data-p] { transition: opacity 120ms linear, transform 220ms cubic-bezier(.2, 1.4, .4, 1); }
     .js .tape.printing .stamp[data-p].on { opacity: .9; transform: rotate(var(--r)) scale(1); }
   }
@@ -183,9 +185,10 @@
   .blocks { list-style: none; margin: 80px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--print); border-bottom: 2px solid var(--print); }
   .block { padding: 26px 26px 34px; }
   .block + .block { border-left: 2px dotted rgba(27,47,49,.45); }
-  .block .tag { font: 12px var(--mono); color: var(--print-soft); display: flex; justify-content: space-between; gap: 10px; }
+  .block .tag { font: 12px var(--mono); color: var(--print-soft); display: flex; justify-content: space-between; gap: 10px; white-space: nowrap; }
   .block .tag b { color: var(--due-text); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
-  .block .word { display: block; font: 900 clamp(48px, 5.4vw, 76px)/.85 var(--display); text-transform: uppercase; margin: 14px 0 22px; color: var(--print); text-decoration: line-through; text-decoration-color: var(--due); text-decoration-thickness: .09em; }
+  .block .word { display: block; font: 900 clamp(48px, 5.4vw, 76px)/.85 var(--display); text-transform: uppercase; margin: 14px 0 22px; color: var(--print); width: max-content; max-width: 100%; position: relative; }
+  .block .word::after { content: ""; position: absolute; left: -.06em; right: -.06em; top: 47%; height: .075em; background: var(--due); transform: rotate(-2deg); }
   .block h3, .step h3, .rule h3 { font: 700 21px/1.2 var(--sans); margin: 0 0 6px; letter-spacing: -.01em; }
   .block p, .step p { margin: 0; font-size: 15.5px; color: var(--print-2); line-height: 1.5; }
 
@@ -194,7 +197,7 @@
   .stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line-field); }
   .stat { padding: 26px 24px 0 0; }
   .stat + .stat { border-left: 1px solid var(--line-field); padding-left: 24px; }
-  .stat b { display: block; font: 800 clamp(48px, 6vw, 88px)/.85 var(--display); color: var(--cyan); margin-bottom: 14px; text-transform: uppercase; white-space: nowrap; }
+  .stat b { display: block; font: 800 clamp(44px, 5vw, 68px)/.85 var(--display); color: var(--cyan); margin-bottom: 14px; text-transform: uppercase; white-space: nowrap; }
   .stat span { color: var(--on-field-2); font-size: 15px; line-height: 1.4; display: block; max-width: 16em; }
   .src { margin: 40px 0 0; font: 12.5px/1.7 var(--mono); color: var(--on-field-2); max-width: 60em; }
 
@@ -229,7 +232,7 @@
   .meter i.hatch { background: repeating-linear-gradient(-45deg, var(--due) 0 6px, transparent 6px 12px); }
   .fee .val { font: 900 64px/.8 var(--display); text-align: right; color: var(--due); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .fee .val small { display: block; font: 600 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; margin-top: 8px; color: var(--due-text); white-space: normal; }
-  .fee.mid .meter i { background: #c98a1b; } .fee.mid .val { color: #8a5a00; } .fee.mid .val small { color: #7a5000; }
+  .fee.mid .meter i { background: var(--print-2); } .fee.mid .val { color: var(--print); } .fee.mid .val small { color: var(--print-2); }
   .fee.good { border-bottom: 0; border-top: 2px solid var(--print); margin-top: -2px; padding-top: 30px; }
   .fee.good .meter i { background: var(--paid); } .fee.good .val { color: var(--paid); font-size: 96px; } .fee.good .val small { color: var(--paid-text); }
   .bill-note { margin: 18px 0 0; padding-top: 16px; border-top: 1px dashed var(--print-soft); font: 12.5px/1.65 var(--mono); color: var(--print-2); }
@@ -259,18 +262,25 @@
   /* ---------- Vídeo ---------- */
   .video { position: relative; aspect-ratio: 16 / 9; background: var(--field-2); margin-top: 48px; }
   .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .poster { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(18px, 4vw, 48px); text-decoration: none; color: var(--on-field); border: 1px solid var(--line-field); }
+  .poster .big { font: 900 clamp(64px, 17vw, 240px)/.8 var(--display); text-transform: uppercase; letter-spacing: -.01em; }
+  .poster .big i { font-style: normal; color: var(--due-on-field); } .poster .big u { text-decoration: none; color: var(--cyan); }
+  .poster .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; font: 12.5px var(--mono); color: var(--on-field-2); }
+  .poster .play { display: inline-flex; align-items: center; gap: 12px; background: var(--paper); color: var(--field-2); font: 600 15px var(--mono); padding: 15px 22px; transition: background-color 150ms ease; }
+  .poster:hover .play { background: var(--cyan); }
+  .poster .play::before { content: ""; border: 7px solid transparent; border-left: 11px solid currentColor; border-right: 0; }
 
   /* ---------- Time ---------- */
   .team { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--print); border-bottom: 2px solid var(--print); }
   .member { padding: 28px 26px 30px; }
   .member + .member { border-left: 2px dotted rgba(27,47,49,.45); }
-  .avatar { width: 132px; height: 132px; display: block; object-fit: cover; background: var(--paper-2); margin-bottom: 24px; }
+  .avatar { width: 168px; height: 168px; display: block; object-fit: cover; background: var(--paper-2); margin-bottom: 24px; }
   .member h3 { margin: 0; font: 800 clamp(34px, 3.4vw, 46px)/.92 var(--display); text-transform: uppercase; }
 
   /* ---------- Final ---------- */
   .final { padding: 130px 0 120px; }
-  .final h2 { max-width: 12em; margin-bottom: 40px; }
-  footer { border-top: 1px solid var(--line-field); padding: 28px 0 44px; font: 12.5px/1.7 var(--mono); color: var(--on-field-2); }
+  .final h2 { margin-bottom: 40px; }
+  footer { background: var(--field-2); padding: 28px 0 44px; font: 12.5px/1.7 var(--mono); color: var(--on-field-2); }
   footer b { color: var(--on-field); font-weight: 600; }
   footer .wrap { display: flex; justify-content: space-between; gap: 16px 40px; flex-wrap: wrap; }
 
@@ -280,14 +290,23 @@
   /* ---------- Responsivo ---------- */
   @media (min-width: 1081px) {
     .tape { transform: rotate(.9deg); transform-origin: 50% 0; }
-    .hero-copy { position: sticky; top: var(--nav-h); }
+    .hero-copy { position: sticky; top: var(--nav-h); display: flex; flex-direction: column; min-height: min(calc(100vh - var(--nav-h)), 840px); }
+    .hero-copy .ribbon { margin-top: auto; }
+    .hero-copy .meta { margin-bottom: 32px; }
   }
   @media (max-width: 1080px) {
     .nav-links { display: none; }
     .nav-gh { margin-left: auto; }
     .hero .wrap { grid-template-columns: 1fr; gap: 0; }
     .hero-copy { padding: 56px 0 48px; }
-    .printer { max-width: 560px; }
+    .printer { max-width: 560px; margin-inline: auto; width: 100%; }
+    .blocks { grid-template-columns: 1fr; }
+    .block { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 32px; align-items: center; padding: 22px 0 26px; }
+    .block .tag { grid-column: 1 / -1; }
+    .block .word { grid-row: 2 / span 2; margin: 14px 0 0; }
+    .block h3 { align-self: end; margin-top: 14px; }
+    .block p { align-self: start; }
+    .block + .block { border-left: 0; border-top: 2px dotted rgba(27,47,49,.45); }
     .head { grid-template-columns: 1fr; gap: 28px; margin-bottom: 56px; }
     .steps, .stats { grid-template-columns: 1fr 1fr; }
     .step:nth-child(3) { border-left: 0; }
@@ -326,20 +345,24 @@
     .stamp { border-width: 4px; padding: 8px 10px 6px; }
     .stamp .small { font-size: 10px; }
     .total b { font-size: 44px; }
-    .blocks { grid-template-columns: 1fr; margin-top: 56px; }
-    .block { padding: 22px 0 26px; }
-    .block + .block { border-left: 0; border-top: 2px dotted rgba(27,47,49,.45); }
+    .blocks { margin-top: 56px; }
+    .block { display: block; }
+    .block .word { margin: 14px 0 20px; }
+    .block h3 { margin-top: 0; }
     .steps { grid-template-columns: 1fr; }
     .step { padding: 22px 0 26px; display: grid; grid-template-columns: 112px 1fr; column-gap: 16px; align-items: start; }
     .step + .step { border-left: 0; border-top: 2px dotted rgba(27,47,49,.45); }
     .step .n { grid-column: 1 / -1; margin-bottom: 8px; }
     .step .code { font-size: 62px; margin: 4px 0 0; }
-    .stat { padding-right: 12px; } .stat + .stat { padding-left: 14px; } .stat:nth-child(3) { padding-left: 0; }
-    .stat span { font-size: 14px; }
+    .stats { grid-template-columns: 1fr; }
+    .stat, .stat + .stat, .stat:nth-child(n+3) { display: grid; grid-template-columns: 166px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 16px 0; margin: 0; border-left: 0; border-top: 1px solid var(--line-field); }
+    .stat:first-child { border-top: 0; }
+    .stat b { font-size: 46px; margin: 0; }
+    .stat span { font-size: 14.5px; }
     .duo { margin-top: 56px; }
     .slip h3 { font-size: 32px; margin: 20px 18px 8px; }
     .slip p { margin: 0 18px 16px; }
-    .slip pre { margin: 0 18px; font-size: 11.5px; padding: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .slip pre { margin: 0 18px; font-size: 11.5px; padding: 14px; }
     .slip-top { padding: 12px 18px; }
     .bill { padding: 8px 18px 38px; }
     .fee { grid-template-columns: minmax(0, 1fr) 118px; }
@@ -365,7 +388,7 @@
 </style>
 </head>
 <body>
-<a class="skip" href="#problema">Pular para o conteúdo</a>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
 <!--
   ROTEIRO DO VÍDEO (docs/roteiro-video.md): cada bloco é uma cena.
@@ -398,7 +421,7 @@
         <a class="btn" href="#como">Como funciona <span class="arr" aria-hidden="true"></span></a>
         <a class="btn ghost" href="https://github.com/IagoDantas/p-x402">Ver o código</a>
       </div>
-      <p class="meta">Projeto do Hack Brasil 2026, trilha Pagamentos &amp; finanças. Segue o protocolo x402 v2.</p>
+      <p class="meta">Projeto do Hack Brasil 2026, trilha Pagamentos &amp; finanças. Segue o protocolo x402 v2. Na demo ao vivo, o pagamento é simulado.</p>
       <ol class="ribbon" aria-label="Os quatro tempos de uma chamada paga">
         <li><b>GET</b>pede</li>
         <li><b class="r">402</b>recebe um Pix</li>
@@ -433,7 +456,7 @@
 
         <p class="event" data-p>cliente paga o copia e cola</p>
 
-        <p class="dir" data-p>3 · cliente repete com a prova</p>
+        <p class="dir" data-p>3 · cliente repete com a credencial</p>
         <div class="req" data-p>GET /relatorio HTTP/1.1</div>
         <div class="hdr" data-p><b>PAYMENT-SIGNATURE:</b> eyJ4NDAyVmVyc2lvbiI6…</div>
 
@@ -448,14 +471,14 @@
         <div class="body-json" data-p>{ "titulo": "Relatório", "linhas": 3 }</div>
 
         <div class="total" data-p><span>Total pago</span><b>R$&nbsp;5,00</b></div>
-        <div class="ln" data-p><span class="k">destino</span><span class="d"></span><span class="v">conta do vendedor</span></div>
+        <div class="ln" data-p><span class="k">direto para</span><span class="d"></span><span class="v">loja-exemplo</span></div>
         <p class="foot" data-p>Ilustração com valores fictícios. Os nomes dos headers e dos campos são os do protocolo.</p>
       </div>
     </div>
   </div>
 </header>
 
-<main>
+<main id="conteudo">
 <!-- CENA 2 -->
 <section class="paper" id="problema">
   <div class="wrap">
@@ -518,7 +541,7 @@
         <div class="slip-top"><span>via do servidor</span><b>middleware</b></div>
         <h3>Para quem vende</h3>
         <p>Um middleware e um preço por rota. Sem cadastro, planos ou chaves.</p>
-<pre tabindex="0" aria-label="Exemplo de código para quem vende"><span class="f">const</span> pix = <span class="f">pixPaywall</span>({ facilitator, token })
+<pre tabindex="0" role="region" aria-label="Exemplo de código para quem vende"><span class="f">const</span> pix = <span class="f">pixPaywall</span>({ facilitator, token })
 
 app.get(<span class="s">"/relatorio"</span>,
   <span class="f">pix</span>({ amount: <span class="s">500</span> }), <span class="c">// R$ 5,00</span>
@@ -528,7 +551,7 @@ app.get(<span class="s">"/relatorio"</span>,
         <div class="slip-top"><span>via do cliente</span><b>fetch</b></div>
         <h3>Para quem compra</h3>
         <p>Um <code>fetch</code> que entende 402, respeita um teto de gasto e paga em reais.</p>
-<pre tabindex="0" aria-label="Exemplo de código para quem compra"><span class="f">const</span> fetchPago = <span class="f">wrapFetch</span>(fetch, {
+<pre tabindex="0" role="region" aria-label="Exemplo de código para quem compra"><span class="f">const</span> fetchPago = <span class="f">wrapFetch</span>(fetch, {
   payer: <span class="f">terminalPayer</span>(),
   policy: { maxPerRequest: <span class="s">1000</span> } <span class="c">// teto R$ 10</span>
 })
@@ -549,25 +572,27 @@ app.get(<span class="s">"/relatorio"</span>,
 
     <div class="bill" id="fees">
       <div class="bill-head"><span>Tarifa do Pix sobre o valor</span><span>ref. R$ 0,80 por Pix</span></div>
-      <div class="fee">
+      <div role="list">
+      <div class="fee" role="listitem">
         <div class="lbl">Chamada de R$&nbsp;0,05<small>1 Pix por chamada</small></div>
         <div class="meter" aria-hidden="true"><i class="hatch" style="--w:100"></i></div>
-        <div class="val">∅<small>abaixo do mínimo</small></div>
+        <div class="val"><span aria-hidden="true">∅</span><small>abaixo do mínimo</small></div>
       </div>
-      <div class="fee">
+      <div class="fee" role="listitem">
         <div class="lbl">Chamada de R$&nbsp;1,00<small>1 Pix por chamada</small></div>
         <div class="meter" aria-hidden="true"><i style="--w:80"></i></div>
         <div class="val">80%<small>vira tarifa</small></div>
       </div>
-      <div class="fee mid">
+      <div class="fee mid" role="listitem">
         <div class="lbl">Chamada de R$&nbsp;10,00<small>1 Pix por chamada</small></div>
         <div class="meter" aria-hidden="true"><i style="--w:8"></i></div>
         <div class="val">8%<small>vira tarifa</small></div>
       </div>
-      <div class="fee good">
+      <div class="fee good" role="listitem">
         <div class="lbl">Depósito de R$&nbsp;20<small>400 chamadas de R$&nbsp;0,05</small></div>
         <div class="meter" aria-hidden="true"><i style="--w:4"></i></div>
         <div class="val">4%<small>vira tarifa</small></div>
+      </div>
       </div>
       <p class="bill-note">Referência: R$ 0,80 por Pix recebido, com mínimo de R$ 1,00 (AbacatePay). ∅ = abaixo do mínimo. <b>O Pix por chamada roda na demo pública.</b> O crédito pré-pago (um depósito vale só para um vendedor) já está no SDK TypeScript, com demo no terminal.</p>
     </div>
@@ -592,13 +617,13 @@ app.get(<span class="s">"/relatorio"</span>,
 
     <div class="direct">
       <p class="quote">O dinheiro <em>nunca passa por&nbsp;nós.</em><small>Ele cai direto na conta do vendedor.</small></p>
-      <div class="route" role="img" aria-label="Diagrama: o Pix vai de quem compra direto para a conta de quem vende. O p-x402 só confere o pagamento, fora do caminho do dinheiro.">
+      <div class="route" role="img" aria-label="Diagrama: o Pix vai de quem compra direto para a conta de quem vende. O p-x402 cria a cobrança e confere o pagamento, fora do caminho do dinheiro.">
         <div class="route-row">
           <span class="pole">Quem compra<small>pessoa ou agente</small></span>
           <span class="wire"><b>R$&nbsp;5,00</b></span>
           <span class="pole to">Quem vende<small>conta no próprio PSP</small></span>
         </div>
-        <p class="aside"><b>p-x402</b> fica fora do caminho: só confere o pagamento.</p>
+        <p class="aside"><b>p-x402</b> fica fora do caminho do dinheiro: cria a cobrança e confere o pagamento.</p>
       </div>
     </div>
   </div>
@@ -608,7 +633,10 @@ app.get(<span class="s">"/relatorio"</span>,
   <div class="wrap">
     <h2>Veja em 3 minutos</h2>
     <div class="video">
-      <iframe src="https://www.youtube-nocookie.com/embed/HQqExYAyf_4" title="Vídeo de apresentação do p-x402" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <a class="poster" id="poster" href="https://www.youtube.com/watch?v=HQqExYAyf_4">
+        <span class="big" aria-hidden="true"><i>402</i> <u>200</u></span>
+        <span class="row"><span class="play">Assistir ao vídeo</span><span>Apresentação do p-x402 · YouTube</span></span>
+      </a>
     </div>
   </div>
 </section>
@@ -618,9 +646,9 @@ app.get(<span class="s">"/relatorio"</span>,
   <div class="wrap">
     <h2>Quem está construindo</h2>
     <ul class="team">
-      <li class="member"><img class="avatar" src="profile-pics/iago.jpeg" alt="" width="132" height="132" loading="lazy"><h3>Iago Dantas</h3></li>
-      <li class="member"><img class="avatar" src="profile-pics/rafa.jpeg" alt="" width="132" height="132" loading="lazy"><h3>Rafael Marcondes</h3></li>
-      <li class="member"><img class="avatar" src="profile-pics/henrique.jpg" alt="" width="132" height="132" loading="lazy"><h3>Henrique Sanches</h3></li>
+      <li class="member"><img class="avatar" src="profile-pics/iago.jpeg" alt="" width="168" height="168" loading="lazy"><h3>Iago Dantas</h3></li>
+      <li class="member"><img class="avatar" src="profile-pics/rafa.jpeg" alt="" width="168" height="168" loading="lazy"><h3>Rafael Marcondes</h3></li>
+      <li class="member"><img class="avatar" src="profile-pics/henrique.jpg" alt="" width="168" height="168" loading="lazy"><h3>Henrique Sanches</h3></li>
     </ul>
   </div>
 </section>
@@ -667,6 +695,24 @@ app.get(<span class="s">"/relatorio"</span>,
     }
     btn.addEventListener('click', print);
     print();
+  })();
+
+  // Vídeo: o player do YouTube só carrega no clique. Sem JS, o link abre o YouTube.
+  (function () {
+    var poster = document.getElementById('poster');
+    if (!poster) return;
+    poster.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/HQqExYAyf_4?autoplay=1';
+      f.title = 'Vídeo de apresentação do p-x402';
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.allowFullscreen = true;
+      poster.parentNode.replaceChild(f, poster);
+      f.focus();
+    });
   })();
 </script>
 </body>
