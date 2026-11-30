@@ -69,6 +69,7 @@ export interface DemoWeb {
  * - `GET  /health`
  * - `GET  /api/estado`, `GET /api/eventos?sessao=` (SSE, only the caller's session)
  * - `POST /api/compras` one-click run, `POST /api/passos` step mode (`pedir`, `pagar`, `tentar`)
+ *   and `reusar`, which sends the proof of an earlier paid run again (the seller refuses it)
  * - `POST /api/sessao/reiniciar` resets the caller's session
  * - `POST /api/admin/reset` clears every session (Bearer secret)
  * - `POST /facilitator/webhooks/pix` the PSP webhook, `GET /facilitator/supported`
@@ -186,11 +187,16 @@ export function createDemoWeb(options: DemoWebOptions): DemoWeb {
   })
 
   app.post("/api/passos", async (c) => {
-    const action = (await readBody(c)).acao
+    const body = await readBody(c)
+    const action = body.acao
     if (action === "pedir")
       return startAnswer(c, agent.start(sessionOf(c), clientIp(c), "passos", false))
     if (action === "pagar" || action === "tentar")
       return startAnswer(c, agent.step(sessionOf(c), action))
+    if (action === "reusar") {
+      const from = typeof body.compra === "string" ? body.compra : undefined
+      return startAnswer(c, agent.reuse(sessionOf(c), clientIp(c), from))
+    }
     return c.json({ erro: "acao_invalida" }, 400)
   })
 
