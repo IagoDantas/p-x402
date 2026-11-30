@@ -1,9 +1,10 @@
 /**
  * Builds the p-x402 test vectors from the TypeScript reference implementation.
- *   bun run vectors          writes spec/test-vectors/*.json
+ *   bun run vectors          writes spec/test-vectors/*.json and spec/test-vectors/credit/*.json
  * vectors.test.ts fails when the committed files differ from what this produces.
  */
 import { buildCodecVectors } from "./generator/codec"
+import { buildCreditVectors } from "./generator/credit"
 import { buildErrorCodeVectors } from "./generator/error-codes"
 import { buildMatchingVectors } from "./generator/matching"
 import { buildPaywallVectors } from "./generator/paywall"
@@ -19,6 +20,8 @@ export const VECTOR_FILES = [
   "client-transcripts.json",
   "error-codes.json",
   "paywall-transcripts.json",
+  // A subdirectory, so the Python suite's glob of top-level *.json does not see it yet.
+  "credit/credit-proof.json",
 ] as const
 
 export type VectorFile = (typeof VECTOR_FILES)[number]
@@ -32,6 +35,7 @@ export async function buildVectorFiles(): Promise<Record<VectorFile, string>> {
     "client-transcripts.json": await buildTranscriptVectors(),
     "error-codes.json": buildErrorCodeVectors(),
     "paywall-transcripts.json": await buildPaywallVectors(),
+    "credit/credit-proof.json": await buildCreditVectors(),
   }
   const out = {} as Record<VectorFile, string>
   for (const name of VECTOR_FILES) {

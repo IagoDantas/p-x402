@@ -22,8 +22,12 @@ The JSON files are generated: never edit them by hand.
 | `validation.json` | 43 | valid and invalid `PaymentRequired`, `PaymentRequirements`, `PaymentPayload`, `SettlementResponse`, with the error code for each invalid one |
 | `requirement-matching.json` | 17 | (accepted, required) pairs: match, or the mismatch code and field |
 | `client-transcripts.json` | 15 | request/response transcripts a client replays: payment, retries, refusals, spending policy |
-| `error-codes.json` | 31 codes | every stable error code, its group and a one-line meaning |
+| `error-codes.json` | 40 codes | every stable error code, its group and a one-line meaning |
 | `paywall-transcripts.json` | 25 | the server SDK core against a scripted facilitator: charge creation, per-IP cap, verify → handler → settle, settle retries, locks, refusals |
+| `credit/credit-proof.json` | 25 | scheme `credit`: the signed 8-line message, Ed25519 signatures from a fixed seed, `creditId`, tampered proofs, and `POST /credit/settle` bodies that fail the schema |
+
+`credit/` is a subdirectory on purpose: the Python SDK does not support credit yet and does not
+consume these files (its suite checks that it consumes every top-level `*.json`).
 
 Every file is one JSON object:
 
@@ -142,7 +146,7 @@ The rules the transcripts encode:
 ### error-codes.json
 
 `codes` lists every stable code with its `group` (`protocol`, `verify-settle`, `infrastructure`,
-`webhook`, `client`) and meaning. `client` codes are raised by the client and never sent on the
+`webhook`, `client`, `credit`) and meaning. `client` codes are raised by the client and never sent on the
 wire. Codes are never renamed; an SDK should treat an unknown `errorReason` as `payment_rejected`.
 
 ### paywall-transcripts.json
@@ -164,6 +168,26 @@ facilitator stub:
   "throws"` means the route raised (release without settling); `"hold"` means finalize runs later in
   a `finalize` step, which is how the in-process lock on a charge is tested.
 - Responses compare status, every header (lowercase names) and the exact body text.
+
+### credit/credit-proof.json
+
+For anything that signs or verifies credit proofs (docs/prepaid-credit.md sections 3.4 and 3.6).
+The message is 8 lines joined by `\n` with no trailing newline: `p-x402-credit-v1`, the uppercase
+method, `origin + pathname + search` of the request URL, `payTo`, `maxAmount`, the deposit
+`chargeId` (empty for a voucher), the timestamp in unix seconds and the nonce. Keys, signatures and
+nonces are base64url without padding. `format.seed` gives the key: the 32 bytes `0x00..0x1f`
+imported as PKCS#8. Ed25519 is deterministic, so signatures compare byte for byte.
+
+- `message/*`: `creditProofMessage(fields)` equals `expected.message`; `expected.messageBase64` is
+  the standard base64 of its UTF-8 bytes.
+- `sign/*`: the seed's public key is `expected.publicKey`, and signing `fields` gives
+  `expected.signature`.
+- `credit-id/*`: `"cr_" + base64url(SHA-256(merchantId + "\n" + publicKey))`.
+- `verify/*`: verifying `signature` over `fields` with `publicKey` gives `expected.valid`. Each
+  `verify/tampered-*` case changes one signed field and must be `false`.
+- `payload/*`: a `POST /credit/settle` body whose versions are 2. `expected` is `{ok: true}`, or
+  `{ok: false, errorCode: "invalid_payload"}` when it fails the schema (the facilitator answers
+  400).
 
 ## Not covered (on purpose)
 
