@@ -5,25 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>p-x402 · demo ao vivo</title>
 <meta name="description" content="Uma API cobra R$ 5,00 por Pix e um agente paga sozinho, sem cadastro e sem chave de API. Veja a troca acontecer, passo a passo.">
-<meta name="theme-color" content="#08090a">
+<meta name="theme-color" content="#072a2e">
 <meta name="px402-api" content="">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2332d583%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22monospace%22 font-size=%2211%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22%2303160c%22%3E402%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%23eef4f1%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22monospace%22 font-size=%2213%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22%23072a2e%22%3E402%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 <a class="skip" href="#cta">Pular para os botões da demo</a>
-<div class="shell">
-  <header class="top">
+<header class="top">
+  <div class="shell">
     <a class="brand" href="https://p-x402.com"><span class="mark" aria-hidden="true">402</span><span>p-x402</span></a>
+    <span class="live">Demo ao vivo</span>
     <nav class="links" aria-label="Links do projeto">
       <a href="https://github.com/IagoDantas/p-x402">Código no GitHub</a>
       <a href="https://p-x402.com">p-x402.com</a>
     </nav>
-  </header>
-
+  </div>
+</header>
+<div class="shell">
   <section class="hero" aria-labelledby="titulo">
-    <p class="eyebrow">Demo ao vivo · Pix + protocolo x402</p>
-    <h1 id="titulo">Uma API cobra R$&nbsp;5,00 por Pix. Um agente paga sozinho e recebe o relatório na hora, sem cadastro e sem chave de API.</h1>
+    <h1 id="titulo">Uma API cobra R$&nbsp;5,00 <span class="pix">por&nbsp;Pix.</span> Um agente paga sozinho e recebe o relatório na hora, sem cadastro e sem chave de API.</h1>
     <p class="lede">O agente é um programa que compra sozinho, como um agente de IA faria. Clique e acompanhe os quatro momentos da compra, com o dinheiro passando de quem compra para quem vende.</p>
     <div class="cta" id="cta" tabindex="-1">
       <button class="btn btn-primary" id="buy" type="button" disabled>Ver a compra acontecer</button>
@@ -74,6 +75,7 @@
     </div>
 
     <p class="sr-only" id="announcer" role="status" aria-live="polite"></p>
+    <div class="tape">
     <div class="now" id="now" aria-hidden="true">Clique em <b>Ver a compra acontecer</b> para começar.</div>
 
     <ol class="moments" id="moments"></ol>
@@ -87,6 +89,7 @@
         <button class="btn btn-ghost" id="again" type="button">Comprar de novo</button>
       </div>
     </section>
+    </div>
   </main>
 
   <section class="why" aria-labelledby="why-title">
@@ -98,8 +101,10 @@
       <li><b>Cobrança por uso.</b> A API cobra por pedido, sem mensalidade, usando o padrão aberto x402 (HTTP 402).</li>
     </ul>
   </section>
+</div>
 
-  <section class="dev" aria-labelledby="dev-title">
+<section class="dev" aria-labelledby="dev-title">
+  <div class="shell">
     <h2 id="dev-title">Para quem desenvolve</h2>
     <div class="dev-grid">
       <div>
@@ -142,14 +147,16 @@ const r = await pagar("https://api.exemplo.com/relatorio")</code></pre>
         </details>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <footer class="foot">
+<footer class="foot">
+  <div class="shell">
     <span><span class="conn" id="sse-badge" data-state="connecting"><i class="dot" aria-hidden="true"></i><span>conectando</span></span></span>
     <button class="btn btn-ghost btn-small" id="reset" type="button">Começar de novo</button>
     <span>Protocolo x402 v2 sobre Pix · <a href="https://github.com/IagoDantas/p-x402">GitHub</a> · <a href="https://p-x402.com">p-x402.com</a></span>
-  </footer>
-</div>
+  </div>
+</footer>
 <script type="module" src="./main.ts"></script>
 </body>
 </html>
