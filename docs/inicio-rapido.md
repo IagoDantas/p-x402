@@ -191,7 +191,7 @@ Um pagador seu é um objeto com `pay(cobranca)`, que recebe `{ chargeId, amount,
 
 ## 4. Vender em Python
 
-Instale o SDK num ambiente virtual. O extra `fastapi` do SDK traz só o Starlette; a FastAPI e o uvicorn você instala:
+Instale o SDK num ambiente virtual, junto com a FastAPI e o uvicorn. (O extra `fastapi` do SDK, `./sdks/python[fastapi]`, instala só o Starlette; com a FastAPI instalada ele não é necessário.)
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
@@ -229,7 +229,7 @@ Com o facilitator do passo 1 rodando:
 PX402_MERCHANT_TOKEN=tok-local uvicorn minha_api:app --port 4022
 ```
 
-`curl -si localhost:4022/relatorio` responde `402`. O comportamento é o do SDK TypeScript, com o mesmo facilitator. Diferenças estão na [referência](protocolo.md#respostas-da-api-paga). Atrás de um proxy, passe `public_origin="https://api.exemplo.com.br"` e `client_ip=` com uma função que lê o header do seu proxy.
+`curl -si localhost:4022/relatorio` responde `402`. O comportamento é o do SDK TypeScript, com o mesmo facilitator. Diferenças estão na [referência](protocolo.md#respostas-da-api-paga). Atrás de um proxy, passe `public_origin="https://api.exemplo.com.br"` e `client_ip=` com uma função que lê o header do seu proxy. Outras opções de `PixPaywall` (repassadas a `px402.server.Paywall`): `ip_rate_limit` como `(quantidade, segundos)`, padrão `(10, 60)`; `facilitator_timeout` em segundos, padrão 15; `http_client` para um `httpx.AsyncClient` seu.
 
 O SDK Python não tem crédito pré-pago.
 
@@ -272,7 +272,7 @@ gasto: 500 centavos
 Para comprar da API em Python, troque as duas ocorrências de `localhost:4021` por `localhost:4022`.
 
 - `Px402Client` é um `httpx.Client`. Existe também `AsyncPx402Client`, e os transports `Px402Transport` e `AsyncPx402Transport` para pôr num cliente `httpx` que você já tem.
-- Pagadores: `SimulatePayer` e `TerminalPayer`. Um pagador seu é um objeto com `pay(charge)` (e, no assíncrono, opcionalmente `async apay(charge)`).
+- Pagadores: `SimulatePayer` e `TerminalPayer` (que mostra o copia e cola e espera Enter; `n` cancela, diferente do `paguei` do TypeScript). Um pagador seu é um objeto com `pay(charge)` (e, no assíncrono, opcionalmente `async apay(charge)`).
 - Quando não paga, lança `px402.Px402Error` com `code`, `reason` e `details`, com os mesmos códigos do TypeScript.
 
 Mais exemplos: [`sdks/python/README.md`](../sdks/python/README.md) e `sdks/python/examples/`.

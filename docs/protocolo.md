@@ -404,6 +404,8 @@ Onde aparecem: `errorReason` no `PAYMENT-RESPONSE`; `invalidReason` e `errorReas
 
 ### Cliente (lançados pelo SDK, nunca pela rede)
 
+No Python as chaves de `details` usam snake_case: `payment_signature`, `error_reason`. Nos dois SDKs, o `PAYMENT-SIGNATURE` vem em `details` em qualquer erro depois do pagamento, não só em `payer_failed`.
+
 | Código | Significa | O que fazer |
 |---|---|---|
 | `policy_exceeded` | a política de gasto ou uma conferência de segurança recusou pagar; `details.reason` diz qual (`max_per_request`, `max_total`, `origin_not_allowed`, `resource_origin_mismatch`, `redirected`; no crédito, `max_deposit`, `max_credit_per_call`, `resource_url_mismatch`) | nada foi pago; ajustar a política se o valor for esperado |

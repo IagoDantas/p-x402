@@ -278,7 +278,7 @@ Codes appear as `errorReason` in `PAYMENT-RESPONSE`, as `error` in JSON error bo
 | `facilitator_error` (HTTP 502), `psp_error`, `unexpected_error` | maybe | try later; if you paid, resend the same `PAYMENT-SIGNATURE` |
 | `unauthorized` (HTTP 500 from the API) | no | the seller's configuration is broken |
 
-SDK-only codes (never on the wire): `policy_exceeded` (your budget or a safety check refused; `details.reason` says which), `no_supported_requirements`, `payment_timeout` (you paid; resume later with `details.paymentSignature`), `payer_failed` (maybe paid; resume with `details.paymentSignature`), `payment_rejected`.
+SDK-only codes (never on the wire): `policy_exceeded` (your budget or a safety check refused; `details.reason` says which), `no_supported_requirements`, `payment_timeout` (you paid; resume later with `details.paymentSignature`), `payer_failed` (maybe paid; resume with `details.paymentSignature`), `payment_rejected`. In Python the detail keys are snake_case (`payment_signature`, `error_reason`). After a payment, every SDK error carries the signature in `details`.
 
 To resume a paid request with an SDK, send the request with the `PAYMENT-SIGNATURE` header already set. The SDK does not pay again; it only retries.
 

@@ -138,4 +138,4 @@ Stack: Bun, Hono, Zod v4, Biome, TypeScript. Python 3.9+ com `httpx`.
 
 ## Licença
 
-[Apache-2.0](LICENSE).
+[Apache-2.0](LICENSE). O `sdks/python/pyproject.toml` declara MIT; a divergência ainda não foi resolvida pelo time.
