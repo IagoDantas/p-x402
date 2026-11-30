@@ -476,6 +476,9 @@ export function createDemoAgent(options: DemoAgentOptions) {
         ? { ok: false, status: 409, error: "nada_para_reusar" }
         : { ok: false, status: 400, error: "sessao_invalida" }
     }
+    if ([...s.runs.values()].some((r) => r.mode === "reuso" && r.chargeId === proof.chargeId)) {
+      return { ok: false, status: 409, error: "compra_em_andamento" }
+    }
     const refused = admit(s, sessionId, ip)
     if (refused) return refused
     const run: Run = {
@@ -489,7 +492,9 @@ export function createDemoAgent(options: DemoAgentOptions) {
       retryGatePassed: true,
     }
     s.runs.set(run.id, run)
-    // The facilitator's /verify event for this charge now belongs to the reuse run.
+    // The facilitator's /verify event for this charge belongs to the reuse run while it lasts;
+    // the paid run gets the charge back afterwards (late refund or dispute events).
+    const previousOwner = owners.get(proof.chargeId)
     owners.set(proof.chargeId, run)
     send(s, {
       type: "compra.inicio",
@@ -500,7 +505,11 @@ export function createDemoAgent(options: DemoAgentOptions) {
       lento: false,
       at: run.startedAt,
     })
-    void executeReuse(run, proof.signature)
+    void executeReuse(run, proof.signature).finally(() => {
+      if (owners.get(proof.chargeId) === run && previousOwner) {
+        owners.set(proof.chargeId, previousOwner)
+      }
+    })
     return { ok: true, runId: run.id }
   }
 

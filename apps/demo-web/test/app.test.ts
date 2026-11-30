@@ -506,6 +506,8 @@ describe("config", () => {
     expect(readConfig({ ABACATEPAY_API_KEY: "k", PX402_PROVIDER: "mock" }).provider).toBe("mock")
     expect(() => readConfig({ PX402_PROVIDER: "abacatepay" })).toThrow("ABACATEPAY_API_KEY")
     expect(() => readConfig({ PX402_PROVIDER: "stripe" })).toThrow("PX402_PROVIDER")
+    expect(() => readConfig({ ABACATEPAY_API_KEY: "abc_prod_x" })).toThrow("production key")
+    expect(readConfig({ ABACATEPAY_API_KEY: "abc_dev_x" }).provider).toBe("abacatepay")
   })
 
   test("reads origins, limits, secrets and the reset hour", () => {

@@ -47,6 +47,12 @@ export function readConfig(env: Env): DemoConfig {
   if (provider === "abacatepay" && !abacatepayApiKey) {
     throw new Error("ABACATEPAY_API_KEY is required with PX402_PROVIDER=abacatepay")
   }
+  // The page tells visitors the PSP is in test mode; a production key would make that false.
+  if (abacatepayApiKey?.startsWith("abc_prod_")) {
+    throw new Error(
+      "ABACATEPAY_API_KEY is a production key; the public demo only runs with a test (dev mode) key",
+    )
+  }
 
   const allowedOrigins = (text(env, "DEMO_ALLOWED_ORIGINS") ?? "")
     .split(",")

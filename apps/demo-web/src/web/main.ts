@@ -50,7 +50,14 @@ interface Story {
   pending: number
   delivered?: { status: number; raw?: string; decoded?: unknown; body?: unknown }
   /** Where the run stopped, when it did not deliver. */
-  failure?: { moment: 1 | 2 | 3 | 4; title: string; text: string; expired?: boolean }
+  failure?: {
+    moment: 1 | 2 | 3 | 4
+    title: string
+    text: string
+    expired?: boolean
+    /** The run was step-by-step: "try again" starts another one. */
+    steps?: boolean
+  }
 }
 
 interface Reuse {
@@ -272,9 +279,15 @@ let noticeTimer = 0
 /** Errors stay until closed; confirmations fade. */
 function notify(text: string, tone: "warn" | "ok" = "warn") {
   const node = $("notice")
-  $("notice-text").textContent = text
+  // Errors interrupt (alert); confirmations wait their turn (status). Clearing first makes a
+  // repeated message announced again.
+  node.setAttribute("role", tone === "ok" ? "status" : "alert")
+  $("notice-text").textContent = ""
   node.dataset.tone = tone
   node.hidden = false
+  requestAnimationFrame(() => {
+    $("notice-text").textContent = text
+  })
   clearTimeout(noticeTimer)
   if (tone === "ok") {
     noticeTimer = window.setTimeout(() => {
@@ -318,6 +331,7 @@ function onEvent(ev: Ev) {
   if (ev.type === "estado") return onSnapshot(ev)
   if (ev.type === "reiniciado") {
     clearLocal()
+    announce("A demo foi reiniciada. Os saldos voltaram ao início.")
     notify("A demo foi reiniciada. Os saldos voltaram ao início.", "ok")
     return
   }
@@ -401,7 +415,7 @@ function onEvent(ev: Ev) {
         side: "API → agente",
         tone: "pix",
         title: "Cobrança Pix dentro do 402",
-        note: `Cobrança <span class="mono">${escapeHtml(String(ev.chargeId))}</span> de ${brl(ev.amount)}, com BR Code copia e cola. Vale por 5 minutos.`,
+        note: `Cobrança <span class="mono">${escapeHtml(String(ev.chargeId))}</span> de ${brl(ev.amount)}, com BR Code copia e cola. Vale por ${validity(String(ev.expiresAt), toLocal(ev.at))}.`,
       })
       announce(`A API pediu ${brl(ev.amount)} e mandou uma cobrança Pix.`)
       renderRuns()
@@ -495,19 +509,29 @@ function onResponse(run: Run, ev: Ev, at: number) {
         reuse.decoded = settlement
       }
     }
+    const used = status === 402 && settlement?.errorReason === "charge_already_consumed"
+    const accepted = status >= 200 && status < 300
     addStep(run, {
       at,
       side: "API → agente",
       tone: status === 402 ? "ok" : "err",
       http: status === 402 ? "402 Payment Required" : String(status),
-      title: status === 402 ? "Recusado: este pagamento já foi usado" : "Resposta inesperada",
-      note: `Motivo: <span class="mono">${escapeHtml(settlement?.errorReason ?? "desconhecido")}</span>. O relatório não é entregue de novo e nenhum dinheiro se move.`,
+      title: used
+        ? "Recusado: este pagamento já foi usado"
+        : status === 402
+          ? "Recusado"
+          : accepted
+            ? "ACEITO: a proteção contra reuso falhou"
+            : "Resposta inesperada",
+      note: `Motivo: <span class="mono">${escapeHtml(settlement?.errorReason ?? "nenhum")}</span>.${status === 402 ? " O relatório não é entregue de novo e nenhum saldo muda." : ""}`,
       details,
     })
     announce(
-      status === 402
+      used
         ? "A API recusou o comprovante reusado: este pagamento já foi usado."
-        : "A API respondeu de forma inesperada ao comprovante reusado.",
+        : accepted
+          ? "Atenção: a API aceitou o comprovante reusado."
+          : "A API respondeu de forma inesperada ao comprovante reusado.",
     )
     return
   }
@@ -641,6 +665,14 @@ const END_TEXTS: Record<string, { title: string; text: string }> = {
   },
 }
 
+/** "Vale por 5 minutos", from the charge's own expiry. */
+function validity(expiresAt: string, from: number): string {
+  const minutes = Math.round((Date.parse(expiresAt) - from) / 60_000)
+  return Number.isFinite(minutes) && minutes > 0
+    ? `${minutes} ${minutes === 1 ? "minuto" : "minutos"}`
+    : "alguns minutos"
+}
+
 function failedMoment(story: Story): 1 | 2 | 3 | 4 {
   if (!story.asked) return 1
   if (!story.paySent) return 3
@@ -661,6 +693,9 @@ function onRunEnd(run: Run, ev: Ev) {
     }
   } else if (ev.status === "ok") {
     run.status = "ok"
+    announce(
+      `Compra concluída: ${brl(firstAmount(run.story))} saíram do agente para a API, e o agente recebeu o relatório. Saldos fictícios: agente ${brl(state.balances.pagador)}, API ${brl(state.balances.recebedor)}.`,
+    )
   } else if (ev.status === "expirada") {
     run.status = "expired"
     const text =
@@ -670,6 +705,7 @@ function onRunEnd(run: Run, ev: Ev) {
           ? "A demo foi reiniciada no meio da compra."
           : "A compra ficou esperando um clique até o prazo acabar."
     run.story.failure = {
+      steps: run.mode === "passos",
       moment: failedMoment(run.story),
       title: "Esta compra expirou",
       text,
@@ -692,6 +728,7 @@ function onRunEnd(run: Run, ev: Ev) {
         ? `O agente já gastou ${brl(state.policy.maxTotal)}, o limite total desta sessão. Nenhum Pix foi enviado. Use “Começar de novo” no fim da página.`
         : (known?.text ?? `A compra parou com o código ${code}.`)
     run.story.failure = {
+      steps: run.mode === "passos",
       moment: failedMoment(run.story),
       title: known?.title ?? "A compra não terminou",
       text,
@@ -710,7 +747,32 @@ function onRunEnd(run: Run, ev: Ev) {
   renderControls()
   renderFlowSub()
   const story = run.mode === "reuso" ? runById(run.origin) : run
-  if (story && story.id === state.story) renderStory()
+  if (story && story.id === state.story) {
+    renderStory()
+    if (run.mode !== "reuso") showOutcome(run)
+  }
+}
+
+/** After a run ends, bring its outcome into view and keep keyboard focus somewhere useful. */
+function showOutcome(run: Run) {
+  window.setTimeout(() => {
+    const target =
+      run.status === "ok"
+        ? $("moments").querySelector<HTMLElement>(".moment:nth-child(4)")
+        : $("moments").querySelector<HTMLElement>('.moment[data-state="err"]')
+    const box = target?.getBoundingClientRect()
+    if (target && box && (box.bottom > window.innerHeight || box.top < 0)) {
+      target.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" })
+    }
+    const lost = document.activeElement === document.body || !document.activeElement?.isConnected
+    if (lost || run.mode === "passos") {
+      const next =
+        run.status === "ok"
+          ? $<HTMLButtonElement>("reuse")
+          : $("moments").querySelector<HTMLElement>('[data-focus="failure-restart"]')
+      next?.focus({ preventScroll: true })
+    }
+  }, 400)
 }
 
 function onSnapshot(ev: Ev) {
@@ -727,12 +789,21 @@ function onSnapshot(ev: Ev) {
       run.status = "expired"
       run.waiting = undefined
       if (run.mode !== "reuso") {
-        run.story.failure = {
-          moment: failedMoment(run.story),
-          title: "Esta compra expirou",
-          text: "A conexão caiu e a compra parada foi cancelada.",
-          expired: true,
-        }
+        run.story.failure =
+          run.mode === "passos"
+            ? {
+                moment: failedMoment(run.story),
+                title: "Esta compra expirou",
+                text: "A conexão caiu e a compra parada foi cancelada.",
+                expired: true,
+                steps: true,
+              }
+            : {
+                moment: failedMoment(run.story),
+                title: "O resultado não chegou",
+                text: "A conexão caiu durante a compra, então a página não viu o fim. Os saldos acima mostram se o Pix foi pago.",
+                expired: true,
+              }
       }
     }
   }
@@ -814,8 +885,11 @@ function renderProvider() {
   const mock = state.provider === "mock"
   const name = state.provider === "abacatepay" ? "AbacatePay" : state.provider
   $("provider-badge").textContent = mock
-    ? "PSP agora: simulado em memória (modo de contingência)"
+    ? "PSP agora: simulado em memória (o AbacatePay está desligado nesta demo agora)"
     : `PSP agora: ${name}, modo de teste`
+  $("timing-note").textContent = mock
+    ? "Nesta demo o agente, a API, o facilitador e o PSP simulado rodam no mesmo processo, por isso os tempos são de milissegundos e nada sai do servidor."
+    : `Nesta demo o agente, a API e o facilitador rodam no mesmo servidor, por isso as etapas internas levam milissegundos. Criar a cobrança, pagar o teste e cada /verify consultam o ${name} pela rede; a confirmação chega pelo webhook quando ele está ligado.`
   $("truth-real").textContent = mock
     ? "As chamadas HTTP e o protocolo x402, com o mesmo código dos pacotes, e a regra de uso único de cada pagamento."
     : `As chamadas HTTP e o protocolo x402, a cobrança Pix criada no ${name} (modo de teste), o aviso de pagamento do PSP (webhook) e a liberação do relatório.`
@@ -947,7 +1021,7 @@ function moments(run: Run | undefined): MomentView[] {
     title: "A cobrança Pix aparece",
     state: s.charge ? "done" : s.asked || (running && run?.steps.length) ? "active" : "idle",
     plain: s.charge
-      ? `Junto com o 402 veio uma cobrança Pix de ${brl(s.charge.amount)}, criada no PSP e válida por 5 minutos.`
+      ? `Junto com o 402 veio uma cobrança Pix de ${brl(s.charge.amount)}, criada no PSP e válida por ${validity(s.charge.expiresAt, run?.startedAt ?? Date.now())}.`
       : "Junto com o 402 vem uma cobrança Pix com valor fixo, criada no PSP do vendedor.",
     tech: "a API pede a cobrança ao facilitador (<code>POST /pix/charges</code>), que a cria no PSP",
   })
@@ -968,11 +1042,11 @@ function moments(run: Run | undefined): MomentView[] {
     plain: waitingPay
       ? "O agente está parado antes de pagar. Clique para ele pagar o Pix (pagamento de teste)."
       : s.payLatencyMs !== undefined || s.delivered
-        ? `O agente pagou e o PSP confirmou${s.payLatencyMs === undefined ? "" : ` em ${ms(s.payLatencyMs)}`}: o dinheiro saiu do comprador e entrou na conta do vendedor.`
+        ? `O agente pagou e o PSP confirmou${s.payLatencyMs === undefined ? "" : ` em ${ms(s.payLatencyMs)}`}: os ${brl(firstAmount(s))} saíram do saldo do agente e entraram no da API (saldos fictícios).`
         : s.paySent
           ? "O agente pagou o Pix. Esperando o PSP confirmar…"
           : "O agente paga o Pix dentro do limite que o dono definiu, e o PSP avisa quando o dinheiro chega.",
-    tech: 'pagamento <span class="sim">simulado</span> no PSP; a confirmação chega ao facilitador pelo webhook do PSP',
+    tech: 'pagamento <span class="sim">simulado</span> no PSP; o facilitador fica sabendo pelo aviso do PSP (webhook) ou consultando o PSP',
   })
   if (waitingPay) m3.extra = [stepButton("pagar", "Pagar o Pix (simulado)", run)]
 
@@ -1006,12 +1080,10 @@ function firstAmount(story: Story): string {
 
 function requiredSummary(decoded: unknown): HTMLElement {
   const accepted = record((record(decoded).accepts as unknown[] | undefined)?.[0])
-  const extra = record(accepted.extra)
   const rows: [string, string][] = [
     ["valor", `${String(accepted.amount ?? "")} centavos (${brl(accepted.amount)})`],
     ["rede", String(accepted.network ?? "")],
-    ["pagar a", String(accepted.payTo ?? "")],
-    ["cobrança", String(extra.chargeId ?? "")],
+    ["recebedor", `${String(accepted.payTo ?? "")} (a API de relatórios)`],
   ]
   return kv(rows)
 }
@@ -1112,7 +1184,12 @@ function failureNode(failure: NonNullable<Story["failure"]>): HTMLElement {
     { class: "btn btn-ghost", type: "button", "data-focus": "failure-restart" },
     failure.expired ? "Começar outra compra" : "Tentar de novo",
   )
-  restart.addEventListener("click", () => void buy(1))
+  restart.addEventListener("click", () => {
+    if (failure.steps) {
+      showStage()
+      void command("/api/passos", { acao: "pedir" })
+    } else void buy(1)
+  })
   return el(
     "div",
     { class: "failure", role: "group", "aria-label": failure.title },
@@ -1219,14 +1296,28 @@ function renderReplay(run: Run | undefined) {
       return
     }
     const refused = last.status === "refused"
+    const used = refused && last.reason === "charge_already_consumed"
+    const kept = `O relatório não foi entregue de novo e os saldos não mudaram: agente ${brl(state.balances.pagador)}, API ${brl(state.balances.recebedor)}.`
     const nodes: Node[] = [
       el(
         "p",
-        { class: `verdict ${refused ? "ok" : "err"}` },
-        el("b", {}, refused ? "Recusado." : "Resposta inesperada."),
+        { class: `verdict ${refused ? "refused" : "err"}` },
+        el(
+          "b",
+          {},
+          refused
+            ? "Recusado, como esperado."
+            : last.status === "accepted"
+              ? "ACEITO: a proteção contra reuso falhou."
+              : "Resposta inesperada.",
+        ),
         refused
-          ? ` A API respondeu 402 com o motivo ${last.reason ?? ""}: este pagamento já foi usado. O relatório não foi entregue de novo e nenhum dinheiro se moveu.`
-          : ` Código: ${last.reason ?? "desconhecido"}.`,
+          ? used
+            ? ` A API respondeu 402: este pagamento já foi usado (charge_already_consumed). ${kept}`
+            : ` A API respondeu 402 (${last.reason ?? "sem motivo"}). ${kept}`
+          : last.status === "accepted"
+            ? " A API entregou o relatório de novo com o mesmo comprovante. Isso não deveria acontecer."
+            : ` Código: ${last.reason ?? "desconhecido"}.`,
       ),
     ]
     if (last.raw)
@@ -1366,7 +1457,7 @@ function detailNode(detail: HeaderDetail, key?: string): HTMLElement {
     { class: "hdr", ...(key ? { "data-key": `${key}-${detail.label}` } : {}) },
     el(
       "summary",
-      {},
+      key ? { "data-focus": `summary-${key}-${detail.label}` } : {},
       el(
         "span",
         { class: "hdr-l" },
@@ -1453,7 +1544,7 @@ function renderControls() {
     hint.textContent = `O agente chegou ao limite de ${brl(state.policy.maxTotal)}. Use “Começar de novo” no fim da página.`
   else
     hint.textContent =
-      "“Ver a compra” roda tudo sozinho em menos de um segundo. “Passo a passo” para antes de pagar e antes de entregar."
+      "“Ver a compra” roda tudo sozinho, em menos de um segundo. “Passo a passo” pausa antes do pagamento e antes da entrega, para você clicar."
   const run = storyRun()
   if (run) renderReplay(run)
 }
@@ -1491,7 +1582,11 @@ $("start-steps").addEventListener("click", () => {
   void command("/api/passos", { acao: "pedir" })
 })
 $("reuse").addEventListener("click", () => {
-  void command("/api/passos", { acao: "reusar", compra: state.story })
+  const button = $<HTMLButtonElement>("reuse")
+  button.disabled = true
+  void command("/api/passos", { acao: "reusar", compra: state.story }).then((ok) => {
+    if (!ok) button.disabled = busy()
+  })
 })
 $("again").addEventListener("click", () => void buy(1))
 $("notice-close").addEventListener("click", () => {
@@ -1500,6 +1595,7 @@ $("notice-close").addEventListener("click", () => {
 $("reset").addEventListener("click", async () => {
   if (await command("/api/sessao/reiniciar", {})) {
     clearLocal()
+    announce("Tudo zerado: saldos e limite do agente voltaram ao início.")
     notify("Tudo zerado: saldos e limite do agente voltaram ao início.", "ok")
     $("titulo").scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" })
     $("buy").focus({ preventScroll: true })

@@ -32,7 +32,8 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
+/* Keeps focused or scrolled-to content clear of the sticky parties bar. */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 250px; }
 body {
   margin: 0;
   background: var(--bg);
@@ -75,6 +76,7 @@ h1, h2, h3, p { margin: 0; }
   z-index: 10;
 }
 .skip:focus { top: 12px; }
+.cta:focus { outline: none; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 main:focus { outline: none; }
 
@@ -82,7 +84,7 @@ main:focus { outline: none; }
 
 /* Header */
 .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 600 18px var(--display); }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font: 600 18px var(--display); }
 .mark {
   width: 32px;
   height: 32px;
@@ -159,8 +161,15 @@ h1 {
 .truth-sim { color: var(--amber); }
 .psp { grid-column: 1 / -1; font: 500 13px var(--mono); color: var(--text); padding-top: 10px; border-top: 1px solid var(--line); }
 
+/* Fixed at the bottom so a refusal is seen wherever the visitor is on the page. */
 .notice {
-  margin-top: 16px;
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  width: min(680px, calc(100% - 32px));
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -168,7 +177,7 @@ h1 {
   padding: 10px 8px 10px 16px;
   border-radius: 12px;
   border: 1px solid var(--amber-line);
-  background: var(--amber-bg);
+  background: #1b1608;
   font-size: 15px;
 }
 .notice[data-tone="ok"] { border-color: var(--green-line); background: var(--green-bg); }
@@ -187,14 +196,22 @@ h1 {
 
 /* Stage: the two parties */
 .stage { margin-top: 28px; scroll-margin-top: 8px; }
+/* The two parties stay on screen while the moments play below them. */
 .parties {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 140px minmax(0, 1fr);
   align-items: stretch;
   gap: 0;
+  margin: 0 -8px;
+  padding: 8px;
+  background: var(--bg);
 }
 .party {
-  padding: 18px 20px;
+  position: relative;
+  padding: 14px 18px;
   border-radius: 16px;
   border: 1px solid var(--line);
   background: var(--panel);
@@ -205,18 +222,18 @@ h1 {
 .party h3 { font: 650 20px/1.2 var(--display); margin-top: 4px; }
 .money {
   position: relative;
-  margin-top: 12px;
-  font: 700 36px/1.05 var(--display);
+  margin-top: 8px;
+  font: 700 32px/1.05 var(--display);
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 .party-seller .money { color: var(--green); }
 .party-l { color: var(--muted); font-size: 14px; margin-top: 2px; }
-.party-meta { margin-top: 10px; font-size: 14px; color: var(--text-2); }
+.party-meta { margin-top: 8px; font-size: 14px; color: var(--text-2); }
 .delta {
   position: absolute;
-  left: 0;
-  top: -18px;
+  right: 0;
+  top: 10px;
   font: 600 14px var(--mono);
   opacity: 0;
   pointer-events: none;
@@ -276,13 +293,14 @@ h1 {
   font: 700 13px var(--mono);
   white-space: nowrap;
   opacity: 0;
+  z-index: 1;
 }
 .coin.fly { animation: coin 1400ms var(--ease-out) forwards; }
 @keyframes coin {
-  0% { opacity: 0; transform: translateX(-90px) scale(0.9); }
+  0% { opacity: 0; transform: translateX(-60px) scale(0.9); }
   15% { opacity: 1; }
-  75% { opacity: 1; transform: translateX(60px) scale(1); }
-  100% { opacity: 0; transform: translateX(80px) scale(0.9); }
+  75% { opacity: 1; transform: translateX(30px) scale(1); }
+  100% { opacity: 0; transform: translateX(40px) scale(0.9); }
 }
 
 .now {
@@ -411,7 +429,7 @@ h1 {
 }
 .replay-actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
 .verdict { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 15px; }
-.verdict.ok { border: 1px solid var(--green-line); background: var(--green-bg); }
+.verdict.refused { border: 1px solid var(--line-2); border-left: 4px solid var(--amber); background: var(--panel-2); }
 .verdict.err { border: 1px solid var(--red-line); background: var(--red-bg); }
 
 /* Header details (decoded JSON) */
@@ -467,7 +485,7 @@ pre.snippet code { background: none; padding: 0; font-size: 12.5px; }
 .runs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
 .runs:empty { display: none; }
 .runs button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
@@ -559,7 +577,9 @@ details.more summary { cursor: pointer; min-height: 40px; display: flex; align-i
   .delivered { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
+  html { scroll-padding-top: 130px; }
   .shell { padding: 12px 16px 28px; }
+  .foot a { display: inline-block; padding: 10px 2px; }
   .hero { padding: 24px 0 18px; }
   .lede { font-size: 16px; }
   .cta .btn { flex: 1 1 100%; }
@@ -572,24 +592,24 @@ details.more summary { cursor: pointer; min-height: 40px; display: flex; align-i
     grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
     margin: 0 -16px;
     padding: 8px 16px;
-    background: var(--bg);
     border-bottom: 1px solid var(--line);
   }
   .party { padding: 8px 12px; border-radius: 12px; }
   .party h3 { font-size: 14px; margin-top: 0; }
-  .party-k, .party-meta, .meter { display: none; }
+  .party-meta, .meter, .wide { display: none; }
+  .party-k { font-size: 12px; letter-spacing: 0.04em; }
   .money { font-size: 21px; margin-top: 2px; }
   .party-l { font-size: 12px; }
   /* No room for the +/− labels: the coin between the cards shows the money moving. */
   .delta { display: none; }
   .wire-l { margin-top: 30px; font-size: 11px; }
   .wire-line { left: 2px; right: 2px; }
-  .coin { font-size: 11px; padding: 2px 6px; }
+  .coin { font-size: 10px; padding: 2px 4px; }
   @keyframes coin {
-    0% { opacity: 0; transform: translateX(-40px) scale(0.9); }
+    0% { opacity: 0; transform: translateY(-14px) scale(0.9); }
     15% { opacity: 1; }
-    75% { opacity: 1; transform: translateX(30px) scale(1); }
-    100% { opacity: 0; transform: translateX(40px) scale(0.9); }
+    75% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(4px) scale(0.9); }
   }
   .moment, .replay { padding: 16px; }
   .moment h3, .replay h3 { font-size: 17px; }
@@ -602,6 +622,12 @@ details.more summary { cursor: pointer; min-height: 40px; display: flex; align-i
   .step-side { margin-top: 0; }
   .step-body::before { display: none; }
   details.hdr summary .hdr-h { display: none; }
+}
+@media (max-width: 640px) and (max-height: 640px), (max-width: 360px) {
+  /* Small screens: the bar keeps only the role and the balance. */
+  html { scroll-padding-top: 96px; }
+  .party h3, .party-l { display: none; }
+  .money { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; }

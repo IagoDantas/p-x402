@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>p-x402 · demo ao vivo</title>
-<meta name="description" content="Uma API cobra R$ 5,00 por Pix e um agente de IA paga sozinho, sem cadastro e sem chave de API. Veja a troca acontecer, passo a passo.">
+<meta name="description" content="Uma API cobra R$ 5,00 por Pix e um agente paga sozinho, sem cadastro e sem chave de API. Veja a troca acontecer, passo a passo.">
 <meta name="theme-color" content="#08090a">
 <meta name="px402-api" content="">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2332d583%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22monospace%22 font-size=%2211%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22%2303160c%22%3E402%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<a class="skip" href="#palco">Pular para a demo</a>
+<a class="skip" href="#cta">Pular para os botões da demo</a>
 <div class="shell">
   <header class="top">
     <a class="brand" href="https://p-x402.com"><span class="mark" aria-hidden="true">402</span><span>p-x402</span></a>
@@ -22,9 +23,9 @@
 
   <section class="hero" aria-labelledby="titulo">
     <p class="eyebrow">Demo ao vivo · Pix + protocolo x402</p>
-    <h1 id="titulo">Uma API cobra R$&nbsp;5,00 por Pix. Um agente de IA paga sozinho e recebe na hora, sem cadastro e sem chave de API.</h1>
-    <p class="lede">Clique no botão e acompanhe os quatro momentos da compra, do pedido à entrega, com o dinheiro passando de quem compra para quem vende.</p>
-    <div class="cta">
+    <h1 id="titulo">Uma API cobra R$&nbsp;5,00 por Pix. Um agente paga sozinho e recebe o relatório na hora, sem cadastro e sem chave de API.</h1>
+    <p class="lede">O agente é um programa que compra sozinho, como um agente de IA faria. Clique no botão e acompanhe os quatro momentos da compra, do pedido à entrega, com o dinheiro passando de quem compra para quem vende.</p>
+    <div class="cta" id="cta" tabindex="-1">
       <button class="btn btn-primary" id="buy" type="button" disabled>Ver a compra acontecer</button>
       <button class="btn btn-ghost" id="start-steps" type="button" disabled>Fazer passo a passo</button>
     </div>
@@ -51,7 +52,7 @@
     <div class="parties">
       <article class="party" aria-labelledby="buyer-title">
         <p class="party-k">Quem compra</p>
-        <h3 id="buyer-title">Agente de IA</h3>
+        <h3 id="buyer-title">Agente<span class="wide"> (um programa)</span></h3>
         <p class="money"><span id="payer-balance">R$ 100,00</span><span class="delta" id="payer-delta" aria-hidden="true"></span></p>
         <p class="party-l">saldo fictício no banco</p>
         <p class="party-meta" id="policy-line">Limite: R$ 10,00 por compra, R$ 50,00 no total</p>
@@ -78,7 +79,7 @@
     <ol class="moments" id="moments"></ol>
 
     <section class="replay" id="replay" aria-labelledby="replay-title" hidden>
-      <h3 id="replay-title"><span class="m-n">+</span>E se alguém reusar o mesmo pagamento?</h3>
+      <h3 id="replay-title"><span class="m-n" aria-hidden="true">5</span>E se alguém reusar o mesmo pagamento?</h3>
       <p class="m-plain">Cada Pix libera um pedido só. Mande de novo o mesmo comprovante e veja a API recusar.</p>
       <div class="replay-body" id="replay-body"></div>
       <div class="replay-actions">
@@ -93,7 +94,7 @@
     <ul>
       <li><b>Sem cadastro e sem chave de API.</b> Quem compra não cria conta nem assina plano: paga o pedido e recebe.</li>
       <li><b>Feito para agentes de IA.</b> Um programa não consegue preencher cadastro, mas consegue pagar um Pix dentro de um limite que você define.</li>
-      <li><b>Em reais, sem cripto.</b> O pagamento é um Pix comum, e o dinheiro cai direto na conta do vendedor no PSP.</li>
+      <li><b>Em reais, sem cripto.</b> Com um PSP de verdade, o pagamento é um Pix comum e o dinheiro cai direto na conta do vendedor.</li>
       <li><b>Cobrança por uso.</b> A API cobra por pedido, sem mensalidade, usando o padrão aberto x402 (HTTP 402).</li>
     </ul>
   </section>
@@ -112,12 +113,13 @@ app.get("/relatorio", pix({ amount: "500" }), (c) =&gt;
         <h3>Pagar do lado do cliente</h3>
         <pre class="code snippet"><code>import { wrapFetch } from "@p-x402/client"
 
+// payer: quem paga o Pix, por exemplo terminalPayer() ou uma integração com o seu banco
 const pagar = wrapFetch(fetch, {
   payer, policy: { maxPerRequest: 1000, maxTotal: 5000 },
 })
 const r = await pagar("https://api.exemplo.com/relatorio")</code></pre>
         <p class="hint">Quem fala com quem: a API devolve <code>402</code> com o header <code>PAYMENT-REQUIRED</code>; o cliente paga e repete o pedido com <code>PAYMENT-SIGNATURE</code>; a API confere com o facilitador (<code>/verify</code>), entrega e consome a cobrança (<code>/settle</code>), e responde <code>200</code> com <code>PAYMENT-RESPONSE</code>. O facilitador é um serviço do projeto que fala com o PSP; o vendedor pode hospedar o seu.</p>
-        <p class="hint">Nesta demo o agente, a API e o facilitador rodam no mesmo servidor, por isso os tempos são de milissegundos. Só a criação da cobrança e a confirmação passam pela rede, até o PSP. Capacidades públicas do facilitador: <a id="supported-link" href="./facilitator/supported">/facilitator/supported</a>.</p>
+        <p class="hint"><span id="timing-note">Nesta demo o agente, a API e o facilitador rodam no mesmo servidor, por isso os tempos são de milissegundos.</span> Capacidades públicas do facilitador: <a id="supported-link" href="./facilitator/supported">/facilitator/supported</a>.</p>
       </div>
       <div class="log">
         <div class="log-head">
@@ -127,7 +129,7 @@ const r = await pagar("https://api.exemplo.com/relatorio")</code></pre>
         <div class="runs" id="runs" role="group" aria-label="Compras desta sessão"></div>
         <ol class="timeline" id="timeline"></ol>
         <details class="more">
-          <summary>Mais opções</summary>
+          <summary>Mais opções da demo: banco lento e compras em paralelo</summary>
           <div class="more-body">
             <label class="toggle">
               <input type="checkbox" id="slow-bank">
