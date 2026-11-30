@@ -167,7 +167,7 @@ O smoke completo, com o reset de admin (zera as sessões de todos os visitantes)
 DEMO_ADMIN_SECRET="$(cat ~/.config/p-x402-demo/admin-secret)" bun run demo:web:smoke https://demo.p-x402.com abacatepay
 ```
 
-Esperado: `ok     reset admin com segredo` e `SMOKE OK`. Para confirmar que o webhook chega: no modo passo a passo, depois de "Pagar o Pix", o evento de Pix confirmado aparece antes de clicar em "Tentar de novo"; sem webhook, só aparece depois. Em https://demo.p-x402.com, faça uma compra em "Um clique" e outra em "Passo a passo", confirme o selo "AbacatePay · modo de teste" e que "Pix enviado → loja avisada" fica abaixo de 1 s, sinal de que o webhook chega.
+Esperado: `ok     reset admin com segredo` e `SMOKE OK`. Para confirmar que o webhook chega: no modo passo a passo, depois de "Pagar o Pix (simulado)", o momento 3 mostra "o PSP confirmou" antes de clicar em "Mandar o comprovante"; sem webhook, só aparece depois. Em https://demo.p-x402.com, faça uma compra em "Ver a compra acontecer" e outra em "Fazer passo a passo", confirme "PSP agora: AbacatePay, modo de teste" e que o momento 3 diz "o PSP confirmou em" menos de 1 s, sinal de que o webhook chega. O smoke também confere que o reenvio do mesmo comprovante é recusado.
 
 ## 13. Link na landing (colega que cuida do site)
 
