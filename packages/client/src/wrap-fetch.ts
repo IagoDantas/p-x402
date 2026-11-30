@@ -17,12 +17,15 @@ import {
   parseBrCode,
   X402_VERSION,
 } from "@p-x402/core"
+import { createCreditClient } from "./credit"
 import type { PaidFetch, WrapFetchOptions } from "./types"
 
 const DEFAULT_MAX_PER_REQUEST = 1000
 const DEFAULT_MAX_TOTAL = 5000
 /** Longest a paid request keeps polling settlement_pending, whatever expiresAt says. */
 const DEFAULT_MAX_WAIT_MS = 10 * 60_000
+const DEFAULT_MAX_DEPOSIT = 2000
+const DEFAULT_MAX_CREDIT_PER_CALL = 100
 
 const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
@@ -142,9 +145,15 @@ export function wrapFetch(fetchImpl: FetchLike, options: WrapFetchOptions): Paid
     const request = new Request(input, init)
     const existing = request.headers.get(HEADER_PAYMENT_SIGNATURE)
     if (existing !== null) return resume(request, existing)
+    if (credit) return credit.fetch(request)
 
     const response = await fetchImpl(request.clone())
     if (response.status !== 402) return response
+    return handle402(request, response)
+  }
+
+  /** The per-call exact answer to a 402: pay its Pix entry within policy and resend. */
+  async function handle402(request: Request, response: Response): Promise<Response> {
     const header = response.headers.get(HEADER_PAYMENT_REQUIRED)
     if (header === null) return response
     discardBody(response)
@@ -224,11 +233,38 @@ export function wrapFetch(fetchImpl: FetchLike, options: WrapFetchOptions): Paid
     return retryLoop(request, paymentSignature, extra.chargeId, true)
   }
 
+  const credit =
+    options.credit === undefined
+      ? undefined
+      : createCreditClient({
+          fetchImpl,
+          payer,
+          onPayment,
+          onReceipt: options.credit.onReceipt,
+          maxTotal,
+          maxDeposit: options.policy?.maxDeposit ?? DEFAULT_MAX_DEPOSIT,
+          maxCreditPerCall: options.policy?.maxCreditPerCall ?? DEFAULT_MAX_CREDIT_PER_CALL,
+          initialDelayMs,
+          maxDelayMs,
+          factor,
+          maxWaitMs,
+          sleep,
+          now,
+          spent: {
+            get: () => spent,
+            add: (value) => {
+              spent += value
+            },
+          },
+          checkAllowedOrigin,
+          handle402,
+        })
+
   Object.defineProperty(paidFetch, "spent", { get: () => spent, enumerable: true })
   return paidFetch as PaidFetch
 }
 
-function pickPix(
+export function pickPix(
   accepts: PaymentRequirements[],
 ): { raw: PaymentRequirements; requirements: PixPaymentRequirements } | undefined {
   for (const raw of accepts) {
@@ -258,7 +294,7 @@ function checkResource(
  * A 402 that arrived after a redirect was issued by a server the caller did not address: refuse
  * to pay it, since its resource checks would run against the wrong origin.
  */
-function checkNotRedirected(response: Response, requestUrl: URL): void {
+export function checkNotRedirected(response: Response, requestUrl: URL): void {
   if (isRedirect(response, requestUrl)) {
     throw new Px402Error("policy_exceeded", "402 came from a redirected response", {
       reason: "redirected",
@@ -269,7 +305,7 @@ function checkNotRedirected(response: Response, requestUrl: URL): void {
 }
 
 /** A redirect (followed, or held back by redirect: "manual") or an answer from another origin. */
-function isRedirect(response: Response, requestUrl: URL): boolean {
+export function isRedirect(response: Response, requestUrl: URL): boolean {
   if (response.redirected || response.type === "opaqueredirect") return true
   if (response.status >= 300 && response.status < 400) return true
   if (response.url === "") return false
@@ -283,7 +319,7 @@ function originAllowed(url: URL, allowed: string[]): boolean {
   })
 }
 
-function checkBrCode(brCode: string, amount: string, payerChecksDynamic: boolean): void {
+export function checkBrCode(brCode: string, amount: string, payerChecksDynamic: boolean): void {
   const info = parseBrCode(brCode)
   const fail = (reason: string, message: string) =>
     new Px402Error("invalid_payment_requirements", message, { reason, amount })
@@ -311,7 +347,7 @@ function readErrorReason(header: string): string | undefined {
 }
 
 /** Retry-After in ms: delta-seconds or an HTTP date. 0 when absent or unreadable. */
-function retryAfterMs(response: Response, nowMs: number): number {
+export function retryAfterMs(response: Response, nowMs: number): number {
   const value = response.headers.get("Retry-After")?.trim()
   if (!value) return 0
   if (/^\d+$/.test(value)) return Number(value) * 1000
@@ -319,6 +355,6 @@ function retryAfterMs(response: Response, nowMs: number): number {
   return Number.isNaN(at) ? 0 : Math.max(0, at - nowMs)
 }
 
-function discardBody(response: Response): void {
+export function discardBody(response: Response): void {
   response.body?.cancel().catch(() => undefined)
 }

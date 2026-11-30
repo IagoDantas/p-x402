@@ -43,6 +43,10 @@ export interface PaymentPolicy {
   maxTotal?: number
   /** Full origins ("https://api.x.com") or hosts ("api.x.com", "localhost:3000"). Unset = any origin. */
   allowedOrigins?: string[]
+  /** Centavos per credit deposit or top-up. Default 2000 (R$ 20,00). Used only when `credit` is set. */
+  maxDeposit?: number
+  /** Centavos: the most one credit call may debit; signed as maxAmount. Default 100 (R$ 1,00). Used only when `credit` is set. */
+  maxCreditPerCall?: number
 }
 
 export interface RetryOptions {
@@ -57,6 +61,25 @@ export interface RetryOptions {
   maxWaitMs?: number
 }
 
+/** One debited credit call, read from its receipt. */
+export interface CreditReceiptEvent {
+  origin: string
+  /** The debit entry id. */
+  transaction: string
+  /** Centavos debited. */
+  debited: string
+  creditId: string
+  /** Centavos left after this debit. */
+  balance: string
+  expiresAt: string
+  /** Present when this call carried a deposit. */
+  deposit?: { chargeId: string; amount: string }
+}
+
+export interface CreditOptions {
+  onReceipt?: (event: CreditReceiptEvent) => void
+}
+
 export interface WrapFetchOptions {
   payer: PixPayer
   policy?: PaymentPolicy
@@ -64,6 +87,8 @@ export interface WrapFetchOptions {
   retry?: RetryOptions
   sleep?: (ms: number) => Promise<void>
   now?: () => number
+  /** Prepaid credit (scheme `credit`). Off when absent; `{}` turns it on. */
+  credit?: CreditOptions
 }
 
 /** A fetch that pays Pix 402s. `spent` is the total reserved or paid so far, in centavos. */

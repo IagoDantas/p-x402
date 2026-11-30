@@ -6,6 +6,8 @@ export {
   terminalPayer,
 } from "./payers"
 export type {
+  CreditOptions,
+  CreditReceiptEvent,
   FetchLike,
   PaidFetch,
   PaymentEvent,
