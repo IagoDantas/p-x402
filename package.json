@@ -15,6 +15,7 @@
     "demo:local": "bun apps/demo-client/src/all-in-one.ts",
     "demo:web": "bun apps/demo-web/src/index.ts",
     "demo:web:build": "bun apps/demo-web/src/build.ts",
+    "demo:web:smoke": "bun apps/demo-web/src/smoke.ts",
     "vectors": "bun spec/test-vectors/generate.ts",
     "test": "bun test",
     "test:python": "sh sdks/python/scripts/test.sh",

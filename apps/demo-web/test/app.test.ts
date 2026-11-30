@@ -348,6 +348,37 @@ describe("abuse limits and resets", () => {
     await events.close()
   })
 
+  test("the paywall's charge cap counts each visitor's IP, not one shared bucket", async () => {
+    const { fetch, post } = setup({ chargesPerIpPerMinute: 1, clientIpHeader: "fly-client-ip" })
+    const a = sessionId()
+    const b = sessionId()
+    const eventsA = await openEvents(fetch, a)
+    const eventsB = await openEvents(fetch, b)
+    await eventsA.until(has("estado"))
+    await eventsB.until(has("estado"))
+    expect((await post("/api/compras", a, {}, { "fly-client-ip": "203.0.113.20" })).status).toBe(
+      202,
+    )
+    await eventsA.until(count("compra.fim", 1))
+    expect((await post("/api/compras", b, {}, { "fly-client-ip": "203.0.113.21" })).status).toBe(
+      202,
+    )
+    const [endB] = (await eventsB.until(count("compra.fim", 1))).filter(
+      (m) => m.event === "compra.fim",
+    )
+    expect(endB?.data.status).toBe("ok")
+    // The same IP again meets the paywall's cap.
+    expect((await post("/api/compras", a, {}, { "fly-client-ip": "203.0.113.20" })).status).toBe(
+      202,
+    )
+    const ends = (await eventsA.until(count("compra.fim", 2))).filter(
+      (m) => m.event === "compra.fim",
+    )
+    expect(ends[1]?.data.status).toBe("erro")
+    await eventsA.close()
+    await eventsB.close()
+  })
+
   test("admin reset needs the secret and clears every session", async () => {
     const { fetch, post } = setup({ adminSecret: ADMIN, runsPerIpPerHour: 1 })
     const sid = sessionId()
