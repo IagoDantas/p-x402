@@ -11,7 +11,7 @@ A página é feita para quem nunca ouviu falar de x402 e tem dois minutos:
 - depois de uma compra, "Reenviar o mesmo comprovante" mostra a API recusando o mesmo pagamento (`402 charge_already_consumed`);
 - "Por que isso importa" e "Para quem desenvolve" (trechos de código, quem envia cada header e o registro completo de cada chamada) ficam abaixo.
 
-A página mostra só o fluxo `exact`: um Pix por compra. O crédito pré-pago (um depósito, muitas chamadas) não aparece aqui; ele roda no terminal com `bun run demo:credit`, veja [Crédito pré-pago](../../docs/prepaid-credit.md).
+A aba principal mostra o fluxo `exact`: um Pix por compra. Com `DEMO_CREDIT=on` (ligado na demo pública), a aba "Crédito pré-pago" mostra o scheme `credit`: um depósito de R$ 5,00 numa API de cotações (`GET /consulta`, R$ 0,05 por chamada), muitas chamadas sem Pix novo e a recarga, aprovada por você ou automática até um limite. Limites e rotas estão abaixo; o protocolo, em [Crédito pré-pago](../../docs/prepaid-credit.md). No terminal, `bun run demo:credit` mostra o mesmo com o PSP mock.
 
 ![Compra concluída e reenvio recusado](screenshots/fluxo.png)
 

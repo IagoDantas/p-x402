@@ -14,7 +14,7 @@ p-x402 implements x402 v2 with Pix as the payment rail: an API answers `402 Paym
 | `packages/client` | `wrapFetch` with spending policy; `simulatePayer`, `terminalPayer` | web standards only |
 | `apps/facilitator` | Hono app: `/pix/charges`, `/verify`, `/settle`, `/supported`, `/webhooks/pix`, `/credit/*`; stores in memory and `bun:sqlite` | may use Bun |
 | `apps/demo-server`, `apps/demo-client` | example seller and buyers; the terminal demos | may use Bun |
-| `apps/demo-web` | the public demo (Fly.io) | may use Bun |
+| `apps/demo-web` | the public demo (Fly.io): per-call Pix, and a prepaid credit tab behind `DEMO_CREDIT=on` | may use Bun |
 | `sdks/python` | Python SDK, package `p-x402`, import `px402`; client and server, no prepaid credit | Python 3.9+, `httpx` |
 | `examples/interop` | Python × TypeScript round trips | |
 | `spec/test-vectors` | language-neutral vectors generated from the TypeScript code | |

@@ -122,7 +122,7 @@ Os motivos de falha mais comuns são estes:
 bun test
 ```
 
-Hoje são mais de 800 testes TypeScript em 26 arquivos, e rodam em poucos segundos. A tabela abaixo cobre os arquivos do MVP; os de crédito pré-pago estão na seção 15 de [`prepaid-credit.md`](prepaid-credit.md#15-tests-mapped-to-invariants). Para rodar um arquivo só, ou só os testes cujo nome contém um texto:
+Hoje são mais de 800 testes TypeScript em 27 arquivos, e rodam em poucos segundos. A tabela abaixo cobre os arquivos do MVP; os de crédito pré-pago estão na seção 15 de [`prepaid-credit.md`](prepaid-credit.md#15-tests-mapped-to-invariants). Para rodar um arquivo só, ou só os testes cujo nome contém um texto:
 
 ```bash
 bun test apps/facilitator

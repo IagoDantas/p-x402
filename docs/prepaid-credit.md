@@ -16,9 +16,9 @@ This file is in English because it is the build contract: code comments, tests a
 | | |
 |---|---|
 | Built | TypeScript only: `packages/core` (schemas, Ed25519 proofs), `apps/facilitator` (ledger, `/credit/*`), `packages/server` (credit routes), `packages/client` (`wrapFetch` with `credit`). |
-| Verified | Unit, regression and end-to-end tests against the in-memory mock PSP (section 15), the credit test vectors, and `bun run demo:credit`. |
-| Not verified | Against AbacatePay, in test mode or with real money. Nobody has run a credit deposit through a real PSP. |
-| Not built | Credit in the Python SDK (its client skips `credit` entries and pays the per-call entry when one is offered; its server has no credit routes). Credit on the public demo page. |
+| Verified | Unit, regression and end-to-end tests against the in-memory mock PSP (section 15), the credit test vectors, `bun run demo:credit`, and the "Crédito pré-pago" tab of the public demo (https://p-x402-demo.fly.dev/#credito), which runs against AbacatePay in test mode with simulated deposits (`DEMO_CREDIT=on`, see [`apps/demo-web/README.md`](../apps/demo-web/README.md)). |
+| Not verified | With real money. No credit deposit has been paid with real money. |
+| Not built | Credit in the Python SDK (its client skips `credit` entries and pays the per-call entry when one is offered; its server has no credit routes). |
 | Off by default | In all three places below. When none is set, no credit code runs and the per-call flow is unchanged. |
 
 The code follows this file. The few places where it adds to or narrows the contract are marked **Implementation note**.
@@ -106,7 +106,7 @@ The client handles all of these itself (section 13.4); a caller sees them only a
 - **A failed reversal, or a server crash between the debit and the response, costs the client at most one call's price.** The seller never loses.
 - **One seller per credit.** A key at another seller is a different credit.
 - **Only the method and URL are signed**, not the request body. TLS is assumed.
-- **Not tested against AbacatePay.** See [Status](#status).
+- **Never run with real money.** See [Status](#status).
 
 The full list is in section 17.
 

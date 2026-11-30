@@ -14,13 +14,13 @@ Um agente (um programa no servidor) compra `GET /relatorio` de uma API de relat�
 
 ![A demo ao vivo: compra concluída e reenvio do mesmo comprovante recusado](apps/demo-web/screenshots/fluxo.png)
 
-A página mostra só o Pix por chamada. O crédito pré-pago roda no terminal (veja abaixo). Detalhes da demo: [`apps/demo-web/README.md`](apps/demo-web/README.md).
+A aba **Crédito pré-pago** (https://p-x402-demo.fly.dev/#credito) mostra o outro modo: o agente deposita R$ 5,00 com um Pix numa API de cotações e cada chamada de `GET /consulta` desconta R$ 0,05 do saldo, sem Pix novo. Quando o crédito acaba, a API responde `402` pedindo recarga, e o agente espera você aprovar ou recarrega sozinho até o limite escolhido na página (R$ 10,00, R$ 20,00 ou R$ 50,00). Detalhes da demo: [`apps/demo-web/README.md`](apps/demo-web/README.md).
 
 ## O que é real e o que é simulado
 
 | | Na demo ao vivo |
 |---|---|
-| **Real** | As chamadas HTTP e o protocolo x402 v2 (os três headers, verify, settle). A cobrança Pix criada no AbacatePay, em **modo de teste**. A confirmação do pagamento vinda do PSP. A recusa de um pagamento reusado. |
+| **Real** | As chamadas HTTP e o protocolo x402 v2 (os três headers, verify, settle; no crédito, os vouchers assinados e o razão do facilitator). A cobrança Pix, de compra ou de depósito, criada no AbacatePay, em **modo de teste**. A confirmação do pagamento vinda do PSP. A recusa de um pagamento reusado. |
 | **Simulado** | O ato de pagar: em vez de abrir o app do banco, a demo chama o `simulate-payment` do modo de teste do AbacatePay. Nenhum dinheiro se move. Os saldos na tela são fictícios. |
 
 A página diz qual PSP está ativo. Se o AbacatePay sair do ar, a demo pode ser trocada para o PSP mock em memória, e a página passa a dizer isso.
@@ -44,7 +44,7 @@ Outros comandos que rodam sozinhos:
 | `bun run demo:credit` | crédito pré-pago: um depósito de R$ 20,00 paga 400 chamadas de R$ 0,05, a 401ª recarrega, um replay é recusado |
 | `bun run interop` | cliente e API em Python e TypeScript contra o mesmo facilitator, nas três combinações (precisa de `python3`) |
 | `bun run demo:web` | a página da demo ao vivo, em http://localhost:4030; sem `ABACATEPAY_API_KEY` no ambiente, usa o PSP mock |
-| `bun test` | 861 testes TypeScript, inclusive os vetores do protocolo |
+| `bun test` | 882 testes TypeScript, inclusive os vetores do protocolo |
 | `bun run test:python` | 205 testes do SDK Python, que rodam os mesmos vetores |
 
 ## O que está pronto
@@ -55,17 +55,17 @@ Outros comandos que rodam sozinhos:
 | Facilitator com AbacatePay e PSP mock, webhook, stores em memória e SQLite | pronto | [operar](docs/facilitator.md) |
 | SDK do vendedor em TypeScript (núcleo sem framework + Hono) | pronto | `packages/server` |
 | SDK do comprador em TypeScript (`wrapFetch` com política de gasto) | pronto | `packages/client` |
-| Crédito pré-pago (scheme `credit`): um depósito Pix, muitas chamadas com voucher Ed25519 | pronto em TypeScript, desligado por padrão; testado só com o PSP mock | [crédito](docs/prepaid-credit.md) |
+| Crédito pré-pago (scheme `credit`): um depósito Pix, muitas chamadas com voucher Ed25519 | pronto em TypeScript, desligado por padrão; testes com o PSP mock e a aba da demo ao vivo, com o AbacatePay em modo de teste | [crédito](docs/prepaid-credit.md) |
 | Vetores de teste do protocolo, neutros de linguagem | pronto; gerados do código, o `bun test` falha se ficarem velhos | [`spec/test-vectors`](spec/test-vectors/README.md) |
 | SDK Python, cliente (`httpx`) e servidor (FastAPI/Starlette) | pronto, sem crédito pré-pago | [`sdks/python`](sdks/python/README.md) |
 | Interoperabilidade Python × TypeScript | pronto | `examples/interop` |
 | Modo de dinheiro real com travas | pronto, **nunca executado** | [`docs/real-pix-test.md`](docs/real-pix-test.md) |
 
-**Planejado, não existe ainda:** um pagamento com dinheiro real; um pagador que paga por API bancária (hoje há o simulado e o de terminal, em que uma pessoa paga); facilitator hospedado como serviço; outros PSPs; SDKs em Java, PHP, Go e C#; pacotes publicados no npm e no PyPI; crédito pré-pago no SDK Python e na demo pública; JSON Schema e OpenAPI exportados; um servidor MCP para agentes. As bibliotecas usam só padrões web, mas só foram rodadas no Bun.
+**Planejado, não existe ainda:** um pagamento com dinheiro real; um pagador que paga por API bancária (hoje há o simulado e o de terminal, em que uma pessoa paga); facilitator hospedado como serviço; outros PSPs; SDKs em Java, PHP, Go e C#; pacotes publicados no npm e no PyPI; crédito pré-pago no SDK Python; JSON Schema e OpenAPI exportados; um servidor MCP para agentes. As bibliotecas usam só padrões web, mas só foram rodadas no Bun.
 
 ### Limites conhecidos
 
-- Nenhum pagamento com dinheiro real foi feito; o crédito pré-pago nunca rodou contra o AbacatePay.
+- Nenhum pagamento com dinheiro real foi feito, nem por chamada nem de crédito.
 - A trava por cobrança e os limites de taxa ficam em memória, por processo; o facilitator roda numa instância só (SQLite).
 - Uma resposta em streaming que falha depois de começar já foi liquidada.
 - As bibliotecas só foram rodadas no Bun.
