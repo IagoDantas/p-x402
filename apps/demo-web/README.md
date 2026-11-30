@@ -1,8 +1,17 @@
 # demo-web: o p-x402 ao vivo, num link público
 
-Demo do protocolo para quem abre o link: um **agente** compra `GET /relatorio` por R$ 5,00 e paga com Pix, e a **loja** vê o pagamento chegar na hora. Sem login e sem instalar nada. Cada compra roda o fluxo x402 v2 de verdade: 402 → cobrança Pix → pagamento → nova tentativa com `PAYMENT-SIGNATURE` → verify → handler → settle → 200 com `PAYMENT-RESPONSE`.
+Demo do protocolo para quem abre o link: um **agente de IA** compra `GET /relatorio` de uma **API de relatórios** por R$ 5,00 e paga com Pix, sem cadastro e sem chave de API. Sem login e sem instalar nada. Cada compra roda o fluxo x402 v2 de verdade: 402 → cobrança Pix → pagamento → nova tentativa com `PAYMENT-SIGNATURE` → verify → handler → settle → 200 com `PAYMENT-RESPONSE`.
 
-![Fluxo completo](screenshots/fluxo.png)
+A página é feita para quem nunca ouviu falar de x402 e tem dois minutos:
+
+- uma frase no topo diz o que é e o que a pessoa vai ver, com um botão principal ("Ver a compra acontecer") e um secundário ("Fazer passo a passo");
+- um quadro diz o que é real e o que é simulado, e qual PSP está ativo;
+- as duas partes (quem compra e quem vende) ficam lado a lado, com os saldos, e o valor atravessa de uma para a outra quando o PSP confirma o Pix. No celular essa faixa fica fixa no topo;
+- a compra aparece em quatro momentos (a API pede pagamento, a cobrança Pix aparece, o Pix é pago, a API entrega), cada um com uma frase simples e, embaixo, o detalhe técnico: status, header e JSON decodificado. No fim aparecem o relatório recebido e o recibo;
+- depois de uma compra, "Reenviar o mesmo comprovante" mostra a API recusando o mesmo pagamento (`402 charge_already_consumed`);
+- "Por que isso importa" e "Para quem desenvolve" (trechos de código, quem envia cada header e o registro completo de cada chamada) ficam abaixo.
+
+![Compra concluída e reenvio recusado](screenshots/fluxo.png)
 
 ## Rodar localmente
 
@@ -20,18 +29,18 @@ Um processo Bun só (`src/index.ts`) com o agente, a loja, o facilitator e a pá
 - **A página só desenha.** Ela inicia compras e recebe os eventos da própria sessão por Server-Sent Events, sem polling. Os eventos trazem os headers decodificados de cada passo, o id da cobrança, o BR Code, que vira QR, e o resultado do settle.
 - **Sessões sem login.** O navegador gera um id aleatório e o guarda no `localStorage`. Cobranças, eventos, saldos e o gasto do agente pertencem a essa sessão, e cada visitante só vê a própria.
 - **Dois modos.**
-  - "Um clique" roda a compra inteira, com a opção de "banco lento" para mostrar o `settlement_pending`.
-  - "Passo a passo" para o agente antes de pagar e antes de tentar de novo, esperando o clique do visitante.
+  - "Ver a compra acontecer" roda a compra inteira. Em "Mais opções" (no registro do protocolo) ficam "banco lento", para mostrar o `settlement_pending`, e "3 compras em paralelo".
+  - "Fazer passo a passo" para o agente antes de pagar e antes de tentar de novo. O botão do próximo passo aparece dentro do momento que espera o clique e recebe o foco do teclado.
 
-  Uma compra parada termina quando a cobrança vence (300 s) ou quando a página fica 15 s sem conexão. A vaga dela é liberada e a página mostra "Sessão expirada, comece de novo".
-- **Latência.** "Pix enviado → loja avisada" soma duas medidas:
-  - o tempo no servidor, do envio do Pix até o facilitator gravar `PAID`;
-  - a entrega do evento SSE ao navegador. O relógio do navegador é alinhado com o do servidor pelo `/health`.
+  Uma compra parada termina quando a cobrança vence (300 s) ou quando a página fica 15 s sem conexão. A vaga dela é liberada e a página mostra "Esta compra expirou" no momento em que parou, com um botão para começar outra.
+- **Reenvio do mesmo comprovante.** `POST /api/passos` com `{ "acao": "reusar" }` manda de novo à loja o `PAYMENT-SIGNATURE` que já recebeu um 200 nesta sessão (o da compra `compra`, ou o da última). A loja e o facilitator decidem como decidiriam para qualquer cliente: a resposta esperada é `402` com `charge_already_consumed`, e nenhum saldo muda. O reenvio conta nos mesmos limites de uma compra, e uma sessão só reenvia os próprios comprovantes; o reinício da sessão os esquece.
+- **Latência.** O momento 3 e o registro mostram "Pix pago → confirmado": o tempo no servidor, do envio do Pix até o facilitator gravar `PAID` (pelo webhook ou consultando o PSP). A entrega do SSE ao navegador não entra na conta. O relógio do navegador é alinhado com o do servidor pelo `/health`, para os tempos do registro.
 - **O pagamento é simulado nos dois modos.**
   - No mock, o PSP em memória marca a cobrança como paga.
   - No AbacatePay, a demo usa o `simulate-payment` do modo de teste.
 
   Os saldos são fictícios e só mudam quando o PSP confirma a cobrança. A página mostra qual modo está ativo.
+- **Sem dependências externas na página.** Ela usa as fontes do sistema e não carrega nada de terceiros; o QR é gerado no navegador.
 - **Dados do pagador.** O webhook do PSP traz nome e CPF do pagador. O parser descarta esses campos e nada disso é guardado ou exibido; um teste garante isso.
 
 ### Rotas públicas
@@ -43,7 +52,7 @@ Um processo Bun só (`src/index.ts`) com o agente, a loja, o facilitator e a pá
 | `GET /api/estado` | estado da sessão (header `x-px402-sessao` ou `?sessao=`) |
 | `GET /api/eventos?sessao=` | SSE com os eventos da sessão |
 | `POST /api/compras` | compra de um clique; corpo `{ "lento": true }` é opcional |
-| `POST /api/passos` | modo passo a passo; corpo `{ "acao": "pedir" \| "pagar" \| "tentar" }` |
+| `POST /api/passos` | modo passo a passo; corpo `{ "acao": "pedir" \| "pagar" \| "tentar" }`, ou `{ "acao": "reusar", "compra"?: runId }` para reenviar o comprovante de uma compra paga |
 | `POST /api/sessao/reiniciar` | zera a sessão do visitante |
 | `POST /api/admin/reset` | zera todas as sessões; exige `Authorization: Bearer $DEMO_ADMIN_SECRET` (sem o segredo, responde 404) |
 | `POST /facilitator/webhooks/pix` | webhook do PSP |
@@ -55,7 +64,7 @@ O resto do facilitator (inclusive `/dev/charges/:id/simulate-payment`) e a loja 
 
 Não há login. No lugar dele:
 
-- **Compras por IP:** `DEMO_RUNS_PER_IP_PER_HOUR`, padrão 30 por hora.
+- **Compras por IP:** `DEMO_RUNS_PER_IP_PER_HOUR`, padrão 30 por hora. Cada reenvio de comprovante conta como uma compra.
 - **Compras simultâneas por sessão:** no máximo 3.
 - **Cobranças por IP:** o limite do `pixPaywall`, `DEMO_CHARGES_PER_IP_PER_MINUTE`, padrão 20 por minuto.
 - **Cobranças da loja:** o limite do facilitator, compartilhado por todos, `DEMO_MERCHANT_CHARGES_PER_MINUTE`, padrão 60 por minuto.
@@ -136,9 +145,9 @@ Esta seção não foi executada: ninguém fez deploy, criou conta, registrou dom
 
    Apague os webhooks antigos que apontam para túneis do `trycloudflare.com` com `POST /v2/webhooks/delete`. Teste o endereço: `curl -s -o /dev/null -w "%{http_code}" -X POST https://demo.p-x402.com/facilitator/webhooks/pix` deve responder `401`, porque a entrega veio sem o segredo. Responder `404` quer dizer que o segredo não chegou ao serviço.
 7. **Teste de ponta a ponta.** Em https://demo.p-x402.com:
-   - faça uma compra em "Um clique" e outra em "Passo a passo";
-   - confirme o selo "AbacatePay · modo de teste";
-   - confirme que "Pix enviado → loja avisada" fica abaixo de 1 s, sinal de que o webhook chega.
+   - faça uma compra em "Ver a compra acontecer" e outra em "Fazer passo a passo";
+   - confirme "PSP agora: AbacatePay, modo de teste" no quadro "Real / Simulado";
+   - confirme que o momento 3 diz "o PSP confirmou em" menos de 1 s, sinal de que o webhook chega.
 
    Depois rode o reset manual:
 
@@ -151,7 +160,7 @@ Esta seção não foi executada: ninguém fez deploy, criou conta, registrou dom
 ### Durante o congelamento
 
 - O serviço não desliga sozinho (`auto_stop_machines = "off"`, `min_machines_running = 1`). A Fly reinicia a máquina se o `/health` falhar.
-- Se o AbacatePay sair do ar ou recusar a chave, `fly secrets set --app p-x402-demo PX402_PROVIDER=mock` põe a demo no mock sem mudar código. A página passa a mostrar "PSP simulado · em memória".
+- Se o AbacatePay sair do ar ou recusar a chave, `fly secrets set --app p-x402-demo PX402_PROVIDER=mock` põe a demo no mock sem mudar código. A página passa a mostrar "PSP agora: simulado em memória (modo de contingência)" e explica no quadro "Real / Simulado" que o PSP também é simulado.
 - Logs: `fly logs --app p-x402-demo`.
 
 ### Página em outro host (opcional)

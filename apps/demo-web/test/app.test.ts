@@ -326,6 +326,73 @@ describe("step-by-step mode", () => {
   })
 })
 
+describe("reusing a payment", () => {
+  test("the proof of a paid run is refused the second time and nothing moves", async () => {
+    const { fetch, post } = setup()
+    const sid = sessionId()
+    const events = await openEvents(fetch, sid)
+    await events.until(has("estado"))
+
+    const nothing = await post("/api/passos", sid, { acao: "reusar" })
+    expect(nothing.status).toBe(409)
+    expect(await nothing.json()).toEqual({ erro: "nada_para_reusar" })
+
+    const first = (await (await post("/api/compras", sid)).json()) as { runId: string }
+    await events.until(has("compra.fim", (m) => m.data.runId === first.runId))
+    const paid = events.messages.filter((m) => m.event === "http.pedido").at(-1)?.data
+
+    const reused = await post("/api/passos", sid, { acao: "reusar" })
+    expect(reused.status).toBe(202)
+    const { runId } = (await reused.json()) as { runId: string }
+    const all = await events.until(has("compra.fim", (m) => m.data.runId === runId))
+    const mine = all.filter((m) => m.data.runId === runId)
+    expect(
+      mine.map((m) => (m.event === "facilitator" ? `facilitator ${m.data.path}` : m.event)),
+    ).toEqual([
+      "compra.inicio",
+      "http.pedido",
+      "facilitator /verify",
+      "http.resposta",
+      "compra.fim",
+    ])
+    expect(mine[0]?.data).toMatchObject({ modo: "reuso", origem: first.runId })
+    // The very same header the paid retry carried.
+    expect(mine[1]?.data.assinatura).toBe(paid?.assinatura)
+    expect(mine[2]?.data).toMatchObject({ ok: false, reason: "charge_already_consumed" })
+    expect(mine[3]?.data).toMatchObject({
+      status: 402,
+      liquidacaoDecodificada: { success: false, errorReason: "charge_already_consumed" },
+    })
+    expect(mine[4]?.data).toMatchObject({
+      status: "recusada",
+      erro: { code: "charge_already_consumed" },
+      gasto: 500,
+    })
+    expect(all.filter((m) => m.event === "saldos")).toHaveLength(1)
+    const state = (await (
+      await fetch(new Request(`${ORIGIN}/api/estado?sessao=${sid}`))
+    ).json()) as { saldos: unknown }
+    expect(state.saldos).toEqual({ pagador: 9500, recebedor: 500 })
+
+    // Another session cannot reuse this session's proof, and a reset forgets it.
+    const other = await post("/api/passos", sessionId(), { acao: "reusar", compra: first.runId })
+    expect(other.status).toBe(409)
+    expect((await post("/api/sessao/reiniciar", sid)).status).toBe(200)
+    expect((await post("/api/passos", sid, { acao: "reusar" })).status).toBe(409)
+    await events.close()
+  })
+
+  test("reusing counts against the per-IP run cap", async () => {
+    const { post } = setup({ runsPerIpPerHour: 1 })
+    const sid = sessionId()
+    expect((await post("/api/compras", sid)).status).toBe(202)
+    await Bun.sleep(100)
+    const refused = await post("/api/passos", sid, { acao: "reusar" })
+    expect(refused.status).toBe(429)
+    expect(await refused.json()).toEqual({ erro: "limite_por_hora" })
+  })
+})
+
 describe("abuse limits and resets", () => {
   test("caps runs per IP per hour, per IP from the configured proxy header", async () => {
     const { fetch, post } = setup({ runsPerIpPerHour: 2, clientIpHeader: "fly-client-ip" })
@@ -439,6 +506,8 @@ describe("config", () => {
     expect(readConfig({ ABACATEPAY_API_KEY: "k", PX402_PROVIDER: "mock" }).provider).toBe("mock")
     expect(() => readConfig({ PX402_PROVIDER: "abacatepay" })).toThrow("ABACATEPAY_API_KEY")
     expect(() => readConfig({ PX402_PROVIDER: "stripe" })).toThrow("PX402_PROVIDER")
+    expect(() => readConfig({ ABACATEPAY_API_KEY: "abc_prod_x" })).toThrow("production key")
+    expect(readConfig({ ABACATEPAY_API_KEY: "abc_dev_x" }).provider).toBe("abacatepay")
   })
 
   test("reads origins, limits, secrets and the reset hour", () => {
