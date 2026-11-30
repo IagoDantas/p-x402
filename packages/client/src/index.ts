@@ -1,4 +1,10 @@
-export { type SimulatePayerOptions, simulatePayer } from "./payers"
+export {
+  type SimulatePayerOptions,
+  simulatePayer,
+  TERMINAL_PAYER_CONFIRM_WORD,
+  type TerminalPayerOptions,
+  terminalPayer,
+} from "./payers"
 export type {
   FetchLike,
   PaidFetch,

@@ -361,3 +361,37 @@ describe("402 → Pix → 200 round trip (mock PSP)", () => {
     expect(response.status).toBe(200)
   })
 })
+
+describe("demo-server price", () => {
+  function demoWith(price?: string) {
+    const facilitator = createFacilitator({
+      provider: createMockPixProvider(),
+      store: memoryStore(),
+      merchants: [{ id: "loja1", token: TOKEN, payTo: "loja1" }],
+    })
+    return createDemoServer({
+      facilitatorUrl: "http://facilitator.test",
+      token: TOKEN,
+      fetch: async (r) => facilitator.fetch(r),
+      ...(price !== undefined ? { price } : {}),
+    })
+  }
+
+  test("a configured price of 100 centavos is what the 402 asks for and the index shows", async () => {
+    const demo = demoWith("100")
+    const response = await demo.fetch(new Request(`${SELLER}/relatorio`))
+    expect(response.status).toBe(402)
+    const required = decodePaymentRequired(response.headers.get(HEADER_PAYMENT_REQUIRED) ?? "")
+    expect(required.accepts[0]?.amount).toBe("100")
+    const index = (await (await demo.fetch(new Request(`${SELLER}/`))).json()) as {
+      rotas: Record<string, string>
+    }
+    expect(index.rotas["GET /relatorio"]).toBe("R$ 1,00 via Pix (x402)")
+  })
+
+  test("refuses a price that is not a positive integer of centavos", () => {
+    for (const price of ["0", "1.00", "-100", "abc", ""]) {
+      expect(() => demoWith(price)).toThrow()
+    }
+  })
+})

@@ -1,65 +1,39 @@
-import type { FetchLike } from "@p-x402/core"
-import { createAbacatePayProvider, createMockPixProvider, type PixProvider } from "@p-x402/psp"
 import { createFacilitator } from "./app"
+import { ConfigError, type FacilitatorConfig, loadConfig } from "./config"
 import type { ChargeStore } from "./store"
 import { bunSqliteStore } from "./stores/bun-sqlite"
 import { memoryStore } from "./stores/memory"
 
-function required(name: string): string {
-  const value = Bun.env[name]?.trim()
-  if (!value) {
-    console.error(`facilitator: ${name} is required`)
-    process.exit(1)
-  }
-  return value
-}
+const red = (s: string) => `\x1b[1;41;97m${s}\x1b[0m`
 
 function main() {
-  const port = Number(Bun.env.PORT ?? "4020")
-  const providerName = Bun.env.PX402_PROVIDER ?? "mock"
-  const devSimulate = Bun.env.PX402_DEV_SIMULATE === "1"
-  const merchantId = Bun.env.PX402_MERCHANT_ID?.trim() || "loja1"
-  const merchant = {
-    id: merchantId,
-    token: required("PX402_MERCHANT_TOKEN"),
-    payTo: Bun.env.PX402_PAY_TO?.trim() || merchantId,
-  }
-
-  let provider: PixProvider
-  let onReady: ((fetch: FetchLike) => void) | undefined
-  if (providerName === "abacatepay") {
-    const webhookSecret = Bun.env.ABACATEPAY_WEBHOOK_SECRET?.trim()
-    if (!webhookSecret) {
-      console.warn("facilitator: ABACATEPAY_WEBHOOK_SECRET not set; /webhooks/pix is disabled")
+  let config: FacilitatorConfig
+  try {
+    config = loadConfig(Bun.env)
+  } catch (error) {
+    if (error instanceof ConfigError) {
+      console.error(`facilitator: ${error.message}`)
+      process.exit(1)
     }
-    provider = createAbacatePayProvider({
-      apiKey: required("ABACATEPAY_API_KEY"),
-      ...(webhookSecret ? { webhookSecret } : {}),
-    })
-  } else if (providerName === "mock") {
-    // A per-process prefix keeps charge ids unique across restarts when PX402_DB_PATH persists them.
-    const mock = createMockPixProvider({
-      idPrefix: `pix_char_mock_${crypto.randomUUID().slice(0, 8)}_`,
-    })
-    // Simulated payments deliver their webhook straight to this app.
-    onReady = (fetch) => mock.setWebhookSink(fetch)
-    provider = mock
-  } else {
-    console.error(`facilitator: unknown PX402_PROVIDER ${providerName}`)
-    process.exit(1)
+    throw error
   }
+  for (const warning of config.warnings) console.warn(`facilitator: ${warning}`)
 
-  const dbPath = Bun.env.PX402_DB_PATH?.trim()
-  const store: ChargeStore = dbPath ? bunSqliteStore(dbPath) : memoryStore()
-  if (!dbPath) console.warn("facilitator: PX402_DB_PATH not set; charges are kept in memory only")
-  if (devSimulate) {
-    console.warn("facilitator: PX402_DEV_SIMULATE=1, anyone can mark charges as paid")
+  const store: ChargeStore = config.dbPath ? bunSqliteStore(config.dbPath) : memoryStore()
+  const app = createFacilitator({
+    provider: config.provider,
+    store,
+    merchants: [config.merchant],
+    devSimulate: config.devSimulate,
+    ...(config.chargeTtlSeconds !== undefined ? { chargeTtlSeconds: config.chargeTtlSeconds } : {}),
+  })
+  // Simulated payments deliver their webhook straight to this app.
+  config.mock?.setWebhookSink((request) => Promise.resolve(app.fetch(request)))
+  const server = Bun.serve({ port: config.port, fetch: app.fetch })
+  if (config.realMoney) {
+    console.log(red(" REAL MONEY — AbacatePay production key, simulated payments disabled "))
   }
-
-  const app = createFacilitator({ provider, store, merchants: [merchant], devSimulate })
-  onReady?.((request) => Promise.resolve(app.fetch(request)))
-  const server = Bun.serve({ port, fetch: app.fetch })
-  console.log(`p-x402 facilitator (${provider.name}) on http://localhost:${server.port}`)
+  console.log(`p-x402 facilitator (${config.provider.name}) on http://localhost:${server.port}`)
 }
 
 if (import.meta.main) main()
