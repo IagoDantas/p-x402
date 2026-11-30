@@ -23,7 +23,7 @@ Instala o `flyctl` pela fórmula oficial do Homebrew (`homebrew/core`, código e
 fly auth login
 ```
 
-Abre o navegador. Crie a conta se ainda não tiver; a Fly pede um cartão antes de criar máquinas. Esperado: `successfully logged in as <seu e-mail>`. Confira com `fly auth whoami`. Desfazer: `fly auth logout`.
+Abre o navegador. Crie a conta se ainda não tiver e **adicione um cartão** (plano Free, em https://fly.io/trial): sem cartão, a conta fica em teste e a Fly para a máquina a cada 5 minutos (`Trial machine stopping` em `fly logs`). O plano Free inclui US$ 5 de uso por mês e passa para Pay As You Go sem desligar nada se passar disso. Esperado: `successfully logged in as <seu e-mail>`. Confira com `fly auth whoami`. Desfazer: `fly auth logout`.
 
 ## 2. App (sessão, com o sim do Rafael)
 
@@ -91,13 +91,19 @@ O script sai com código 1 se algo falhar. Abra também https://p-x402-demo.fly.
 
 ## 7. AbacatePay em modo de teste (Rafael)
 
-Com a conta do AbacatePay em **modo de teste** (dev mode), copie a chave de API de teste do painel. Nunca use a chave de produção. No terminal, cole a chave quando o `read` pedir; ela não aparece na tela nem fica no histórico:
+Com a conta do AbacatePay em **modo de teste** (dev mode), copie a chave de API de teste do painel. Nunca use a chave de produção. Num terminal de verdade, cole a chave quando o `read` pedir; ela não aparece na tela nem fica no histórico:
 
 ```bash
 printf 'Chave de TESTE do AbacatePay: ' && read -rs K && echo && fly secrets set --app p-x402-demo ABACATEPAY_API_KEY="$K" ABACATEPAY_WEBHOOK_SECRET="$(cat ~/.config/p-x402-demo/webhook-secret)"; unset K
 ```
 
-Esperado: a Fly reinicia a máquina (`Updating existing machines ... ✔ Machine ... is now in a good state`). Desfazer: `fly secrets unset --app p-x402-demo ABACATEPAY_API_KEY ABACATEPAY_WEBHOOK_SECRET` (volta ao mock).
+Onde não dá para digitar numa pergunta (por exemplo um comando com `!` no Claude Code), copie a chave e use a área de transferência:
+
+```bash
+fly secrets set --app p-x402-demo ABACATEPAY_API_KEY="$(pbpaste)" ABACATEPAY_WEBHOOK_SECRET="$(cat ~/.config/p-x402-demo/webhook-secret)"
+```
+
+Esperado: a Fly reinicia a máquina (`Updating existing machines ... ✔ Machine ... update succeeded`). Desfazer: `fly secrets unset --app p-x402-demo ABACATEPAY_API_KEY ABACATEPAY_WEBHOOK_SECRET` (volta ao mock).
 
 ## 8. Smoke test no AbacatePay (sessão)
 
@@ -127,7 +133,7 @@ fly certs show demo.p-x402.com --app p-x402-demo
 
 Esperado, em alguns minutos: `Status = Ready` / certificado emitido. Desfazer: apagar o registro `demo` no Cloudflare e `fly certs remove demo.p-x402.com --app p-x402-demo`.
 
-Sem acesso ao DNS hoje, a equipe testa em https://p-x402-demo.fly.dev e os passos 9 a 11 esperam o endereço final.
+Sem acesso ao DNS, o endereço final é https://p-x402-demo.fly.dev: pule os passos 9 e 10 e use esse endereço no webhook (passo 11), no teste final e no link da landing. Foi o que fizemos em 30 de novembro de 2026.
 
 ## 10. Smoke test no endereço final (sessão)
 
@@ -161,7 +167,7 @@ O smoke completo, com o reset de admin (zera as sessões de todos os visitantes)
 DEMO_ADMIN_SECRET="$(cat ~/.config/p-x402-demo/admin-secret)" bun run demo:web:smoke https://demo.p-x402.com abacatepay
 ```
 
-Esperado: `ok     reset admin com segredo` e `SMOKE OK`. Em https://demo.p-x402.com, faça uma compra em "Um clique" e outra em "Passo a passo", confirme o selo "AbacatePay · modo de teste" e que "Pix enviado → loja avisada" fica abaixo de 1 s, sinal de que o webhook chega.
+Esperado: `ok     reset admin com segredo` e `SMOKE OK`. Para confirmar que o webhook chega: no modo passo a passo, depois de "Pagar o Pix", o evento de Pix confirmado aparece antes de clicar em "Tentar de novo"; sem webhook, só aparece depois. Em https://demo.p-x402.com, faça uma compra em "Um clique" e outra em "Passo a passo", confirme o selo "AbacatePay · modo de teste" e que "Pix enviado → loja avisada" fica abaixo de 1 s, sinal de que o webhook chega.
 
 ## 13. Link na landing (colega que cuida do site)
 
