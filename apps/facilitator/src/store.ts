@@ -130,6 +130,13 @@ export interface CreditReverseOp {
   nonce: string
   /** ms */
   proofTs: number
+  /**
+   * The Idempotency-Key of the /credit/settle attempt being undone. A debit is reversed only for
+   * the attempt that made it: its nonce row must carry this key (or `debitId` must name it).
+   */
+  idemKey: string
+  /** The debit entry id, when the caller got it back from its own successful settle. */
+  debitId?: string
   at: number
   entryId: string
 }

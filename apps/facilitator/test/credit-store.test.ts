@@ -418,7 +418,14 @@ for (const [name, make] of backends) {
       const { store } = await funded()
       const debit = expectOk(await store.settleCredit(op({ nonce: "n1", price: 100 })))
       expect(debit.balance).toBe(1895)
-      const rev = { merchantId: "loja1", creditId: CREDIT_A, nonce: "n1", proofTs: T0, at: T0 }
+      const rev = {
+        merchantId: "loja1",
+        creditId: CREDIT_A,
+        nonce: "n1",
+        proofTs: T0,
+        idemKey: "idem-n1",
+        at: T0,
+      }
       const first = await store.reverseCredit({ ...rev, entryId: `rev_${hex()}` })
       if (!first.reversed) throw new Error("expected a reversal")
       expect(first).toMatchObject({ replay: false, balance: 1995 })
@@ -435,7 +442,14 @@ for (const [name, make] of backends) {
 
     test("reverse without a debit writes a tombstone; a late settle is credit_proof_replayed", async () => {
       const { store } = await funded()
-      const rev = { merchantId: "loja1", creditId: CREDIT_A, nonce: "late", proofTs: T0, at: T0 }
+      const rev = {
+        merchantId: "loja1",
+        creditId: CREDIT_A,
+        nonce: "late",
+        proofTs: T0,
+        idemKey: "idem-late",
+        at: T0,
+      }
       expect(await store.reverseCredit({ ...rev, entryId: `rev_${hex()}` })).toEqual({
         reversed: false,
       })
@@ -459,7 +473,14 @@ for (const [name, make] of backends) {
     test("reverse after a refusal leaves the stored refusal in place", async () => {
       const store = make()
       expect((await store.settleCredit(op({ nonce: "n1", idemKey: "k1" }))).ok).toBe(false)
-      const rev = { merchantId: "loja1", creditId: CREDIT_A, nonce: "n1", proofTs: T0, at: T0 }
+      const rev = {
+        merchantId: "loja1",
+        creditId: CREDIT_A,
+        nonce: "n1",
+        proofTs: T0,
+        idemKey: "k1",
+        at: T0,
+      }
       expect(await store.reverseCredit({ ...rev, entryId: `rev_${hex()}` })).toEqual({
         reversed: false,
       })
@@ -520,6 +541,7 @@ for (const [name, make] of backends) {
             creditId: CREDIT_A,
             nonce,
             proofTs: at,
+            idemKey: `idem-${nonce}`,
             at,
             entryId: `rev_${hex()}`,
           })

@@ -299,10 +299,8 @@ export function bunSqliteStore(path: string): ChargeStore & CreditLedger {
       })
     }
 
-    if (op.proofTs < op.at - op.windowMs || op.proofTs > op.at + op.windowMs) {
-      return refuse("credit_proof_expired")
-    }
-
+    // The nonce row answers first: a same-key retry of a committed debit gets its stored answer
+    // even when it reaches the store after the proof left the window.
     const seen = selectNonce.get({ c, n: op.nonce })
     if (seen) {
       if (seen.idem_key !== op.idemKey) return refuse("credit_proof_replayed")
@@ -323,6 +321,10 @@ export function bunSqliteStore(path: string): ChargeStore & CreditLedger {
       }
       if (!isStoredRefusal(seen.outcome)) throw new Error("unknown credit nonce outcome")
       return refuse(seen.outcome)
+    }
+
+    if (op.proofTs < op.at - op.windowMs || op.proofTs > op.at + op.windowMs) {
+      return refuse("credit_proof_expired")
     }
 
     // Reachable only when the clock went back past the nonce retention: credit_entries_ref_once
@@ -430,9 +432,17 @@ export function bunSqliteStore(path: string): ChargeStore & CreditLedger {
 
   const reverseTx = db.transaction((op: CreditReverseOp): CreditReverseResult => {
     const c = op.creditId
-    const done = selectEntryByRef.get({ c, kind: "reversal", ref: op.nonce })
-    if (done) return { reversed: true, replay: true, entry: toEntry(done), balance: balanceOf(c) }
-    if (selectEntryByRef.get({ c, kind: "debit", ref: op.nonce })) {
+    const row = selectNonce.get({ c, n: op.nonce })
+    const debit = selectEntryByRef.get({ c, kind: "debit", ref: op.nonce })
+    if (debit) {
+      // Only the attempt that made the debit may undo it: a replayed proof whose own settle
+      // failed must not give back a debit an earlier, delivered request made.
+      const own =
+        (op.debitId !== undefined && op.debitId === debit.id) ||
+        (op.idemKey !== "" && row?.idem_key === op.idemKey && row.debit_id === debit.id)
+      if (!own) return { reversed: false }
+      const done = selectEntryByRef.get({ c, kind: "reversal", ref: op.nonce })
+      if (done) return { reversed: true, replay: true, entry: toEntry(done), balance: balanceOf(c) }
       insertReversal.run({ entryId: op.entryId, c, nonce: op.nonce, at: op.at })
       const entry = entryById(op.entryId)
       if (!entry) throw new Error("reversal entry vanished")

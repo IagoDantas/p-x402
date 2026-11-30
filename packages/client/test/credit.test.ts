@@ -849,17 +849,51 @@ describe("wrapFetch credit: answers to an attempt", () => {
   })
 
   test("a call that already paid a deposit never pays a second one", async () => {
-    // Its deposit is refused as frozen: the state is dropped, the plain resend gets a fresh offer.
+    // Its deposit is refused as frozen, which does not consume the charge: the paid deposit moves
+    // to a new key and is deposited there, never paid again.
+    let frozenKey: string | undefined
     const server = creditServer({
-      intercept: (sent) => (sent.credit ? refusal("credit_frozen") : undefined),
+      intercept: (sent) => {
+        if (!sent.credit) return undefined
+        frozenKey ??= sent.credit.publicKey
+        return sent.credit.publicKey === frozenKey ? refusal("credit_frozen") : undefined
+      },
     })
-    const { paid, charges } = buyer(server)
-    const error = await caught(paid(COTACAO))
-    expect(error.code).toBe("payment_rejected")
-    expect(error.details?.errorReason).toBe("payment_required")
-    expect(server.sent.map((s) => s.credit?.type ?? "plain")).toEqual(["plain", "deposit", "plain"])
+    const { paid, charges, receipts } = buyer(server)
+    expect((await paid(COTACAO)).status).toBe(200)
+    expect(server.sent.map((s) => s.credit?.type ?? "plain")).toEqual([
+      "plain",
+      "deposit",
+      "deposit",
+    ])
+    const [, first, second] = server.sent
+    expect(first?.credit).toMatchObject({ chargeId: "pix_char_mock_0001" })
+    expect(second?.credit).toMatchObject({ chargeId: "pix_char_mock_0001" })
+    expect(second?.credit?.publicKey).not.toBe(first?.credit?.publicKey)
+    expect(receipts[0]?.deposit).toEqual({ chargeId: "pix_char_mock_0001", amount: "2000" })
     expect(charges).toHaveLength(1)
     expect(paid.spent).toBe(2000)
+
+    // Frozen again under every key: the call throws, but the paid deposit stays pending and the
+    // next call resends it instead of paying a new one.
+    const always = creditServer({
+      intercept: (sent) => (sent.credit ? refusal("credit_frozen") : undefined),
+    })
+    const blocked = buyer(always)
+    const error = await caught(blocked.paid(COTACAO))
+    expect(error.code).toBe("credit_frozen")
+    expect(always.sent.map((s) => s.credit?.type ?? "plain")).toEqual([
+      "plain",
+      "deposit",
+      "deposit",
+    ])
+    await caught(blocked.paid(COTACAO))
+    expect(always.sent.at(-1)?.credit).toMatchObject({
+      type: "deposit",
+      chargeId: "pix_char_mock_0001",
+    })
+    expect(blocked.charges).toHaveLength(1)
+    expect(blocked.paid.spent).toBe(2000)
   })
 
   test("the caller's own PAYMENT-SIGNATURE is resumed as before", async () => {
@@ -901,5 +935,107 @@ describe("wrapFetch without credit (off by default)", () => {
     expect(error.code).toBe("no_supported_requirements")
     expect(error.details?.accepts).toEqual([{ scheme: "credit", network: "pix:br" }])
     expect(charges).toHaveLength(0)
+  })
+})
+
+describe("wrapFetch credit: regressions", () => {
+  test("a credit_insufficient decided before a concurrent top-up landed sends a voucher, not a second deposit", async () => {
+    const server = creditServer({ price: 5, deposit: 8 })
+    let hold = false
+    let arrived = () => {}
+    const bArrived = new Promise<void>((resolve) => {
+      arrived = resolve
+    })
+    let release = () => {}
+    const bReleased = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    // B's refusal is decided first but delivered only after A's top-up is done.
+    const fetch = async (request: Request) => {
+      const response = await server.fetch(request)
+      if (hold && response.status === 402 && new URL(request.url).search === "?q=b") {
+        hold = false
+        arrived()
+        await bReleased
+      }
+      return response
+    }
+    const { payer, charges } = payingPayer(server)
+    const clock = fakeClock()
+    const paid = wrapFetch(fetch, { payer, credit: {}, now: clock.now, sleep: clock.sleep })
+    expect((await paid(`${ORIGIN}/cotacao?q=1`)).status).toBe(200) // deposit 8, balance 3
+
+    hold = true
+    const b = paid(`${ORIGIN}/cotacao?q=b`)
+    await bArrived
+    expect((await paid(`${ORIGIN}/cotacao?q=a`)).status).toBe(200) // top-up, balance 6
+    release()
+    expect((await b).status).toBe(200) // a voucher covers it, balance 1
+
+    expect(charges.map((c) => c.chargeId)).toEqual(["pix_char_mock_0001", "pix_char_mock_0003"])
+    expect(paid.spent).toBe(16)
+    const bSent = server.sent.filter((s) => s.url.endsWith("?q=b"))
+    expect(bSent.map((s) => s.credit?.type ?? "plain")).toEqual(["voucher", "voucher"])
+  })
+
+  test("a paid top-up refused as credit_frozen is deposited under a new key, never paid again", async () => {
+    let firstKey: string | undefined
+    const server = creditServer({
+      price: 5,
+      deposit: 10,
+      intercept: (sent) => {
+        if (!sent.credit) return undefined
+        firstKey ??= sent.credit.publicKey
+        const frozenTopUp =
+          sent.credit.type === "deposit" &&
+          sent.credit.chargeId === "pix_char_mock_0002" &&
+          sent.credit.publicKey === firstKey
+        return frozenTopUp ? refusal("credit_frozen") : undefined
+      },
+    })
+    const { paid, charges, receipts } = buyer(server)
+    expect((await paid(COTACAO)).status).toBe(200) // deposit 0001, balance 5
+    expect((await paid(COTACAO)).status).toBe(200) // voucher, balance 0
+    // The voucher is refused as insufficient, the top-up 0002 is paid, and its deposit attempt
+    // meets a credit frozen meanwhile.
+    expect((await paid(COTACAO)).status).toBe(200)
+    expect(charges.map((c) => c.chargeId)).toEqual(["pix_char_mock_0001", "pix_char_mock_0002"])
+    expect(receipts[2]?.deposit).toEqual({ chargeId: "pix_char_mock_0002", amount: "10" })
+    expect(receipts[2]?.creditId).not.toBe(receipts[0]?.creditId)
+    expect(receipts[2]?.balance).toBe("5")
+    expect(paid.spent).toBe(20)
+    const types = server.sent.slice(3).map((s) => s.credit?.type ?? "plain")
+    expect(types).toEqual(["voucher", "deposit", "deposit"])
+    // The new credit is spent with a voucher; no third deposit.
+    expect((await paid(COTACAO)).status).toBe(200)
+    expect(server.sent.at(-1)?.credit?.type).toBe("voucher")
+    expect(charges).toHaveLength(2)
+  })
+
+  test("an offer for a URL other than the one the client signs is never paid", async () => {
+    const elsewhere = `${ORIGIN}/api/cotacao?ativo=PETR4`
+    const server: Server = creditServer({
+      intercept: (sent) =>
+        sent.signature === null ? server.offer(elsewhere, "payment_required") : undefined,
+    })
+    const { paid, charges } = buyer(server)
+    const error = await caught(paid(COTACAO))
+    expect(error.code).toBe("policy_exceeded")
+    expect(error.details?.reason).toBe("resource_url_mismatch")
+    expect(charges).toHaveLength(0)
+    expect(paid.spent).toBe(0)
+    expect(server.sent).toHaveLength(1)
+
+    // With per-call exact offered next to it, that is paid instead.
+    const mixed: Server = creditServer({
+      perCall: true,
+      intercept: (sent) =>
+        sent.signature === null ? mixed.offer(elsewhere, "payment_required") : undefined,
+    })
+    const other = buyer(mixed)
+    const response = await other.paid(COTACAO)
+    expect(await response.text()).toBe("per-call ok")
+    expect(other.charges.map((c) => c.amount)).toEqual(["500"])
+    expect(mixed.sent.map((s) => s.payment?.accepted.scheme ?? "plain")).toEqual(["plain", "exact"])
   })
 })

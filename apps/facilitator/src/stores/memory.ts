@@ -122,10 +122,8 @@ export function memoryStore(): ChargeStore & CreditLedger {
       return entry && entry.creditId === c ? copy(entry) : undefined
     }
 
-    if (op.proofTs < op.at - op.windowMs || op.proofTs > op.at + op.windowMs) {
-      return refuse("credit_proof_expired")
-    }
-
+    // The nonce row answers first: a same-key retry of a committed debit gets its stored answer
+    // even when it reaches the store after the proof left the window.
     const seen = nonces.get(nonceKey(c, op.nonce))
     if (seen) {
       if (seen.idemKey !== op.idemKey) return refuse("credit_proof_replayed")
@@ -144,6 +142,10 @@ export function memoryStore(): ChargeStore & CreditLedger {
       }
       if (!isStoredRefusal(seen.outcome)) throw new Error(`unknown credit nonce outcome`)
       return refuse(seen.outcome)
+    }
+
+    if (op.proofTs < op.at - op.windowMs || op.proofTs > op.at + op.windowMs) {
+      return refuse("credit_proof_expired")
     }
 
     const record = (outcome: string, debitId: string | null) => {
@@ -304,16 +306,23 @@ export function memoryStore(): ChargeStore & CreditLedger {
     },
     async reverseCredit(op) {
       const c = op.creditId
-      const reversal = findEntry(c, "reversal", op.nonce)
-      if (reversal)
-        return { reversed: true, replay: true, entry: copy(reversal), balance: balanceOf(c) }
+      const key = nonceKey(c, op.nonce)
+      const row = nonces.get(key)
       const debit = findEntry(c, "debit", op.nonce)
       if (debit) {
+        // Only the attempt that made the debit may undo it: a replayed proof whose own settle
+        // failed must not give back a debit an earlier, delivered request made.
+        const own =
+          (op.debitId !== undefined && op.debitId === debit.id) ||
+          (op.idemKey !== "" && row?.idemKey === op.idemKey && row.debitId === debit.id)
+        if (!own) return { reversed: false }
+        const reversal = findEntry(c, "reversal", op.nonce)
+        if (reversal)
+          return { reversed: true, replay: true, entry: copy(reversal), balance: balanceOf(c) }
         const entry = append(c, "reversal", op.entryId, -debit.amount, op.nonce, op.at)
         return { reversed: true, replay: false, entry: copy(entry), balance: entry.balanceAfter }
       }
-      const key = nonceKey(c, op.nonce)
-      if (!nonces.has(key)) {
+      if (!row) {
         nonces.set(key, { proofTs: op.proofTs, idemKey: "", outcome: "voided", debitId: null })
       }
       return { reversed: false }

@@ -3,6 +3,7 @@ import {
   CREDIT_SCHEME,
   CreateChargeResponseSchema,
   type CreditReceiptInfo,
+  canonicalRequestUrl,
   createRateLimiter,
   decodePaymentPayload,
   defaultFetch,
@@ -555,7 +556,12 @@ export function createPaywall(config: PaywallConfig): Paywall {
     if (UNPAYABLE_METHODS.has(request.method.toUpperCase())) {
       return { type: "response", response: jsonResponse(402, errorBody("method_not_payable")) }
     }
-    const resourceUrl = resourceUrlFor(request, route)
+    // On a credit route the URL is the signed one, so it takes the client's canonical form
+    // (origin + pathname + search): `href` would keep a bare "?" that the proof drops.
+    const resourceUrl =
+      route.credit !== undefined
+        ? canonicalRequestUrl(resourceUrlFor(request, route))
+        : resourceUrlFor(request, route)
     // The facilitator refuses resource URLs it cannot store: answer that here, before the IP cap
     // or any facilitator call, instead of a 500 that blames the merchant's config.
     if (!HttpUrlSchema.safeParse(resourceUrl).success) {

@@ -130,7 +130,7 @@ Rules:
 - `payTo` and `maxTimeoutSeconds` on the credit entry are copied from the deposit requirement.
 - **`extra.deposit.extra.resourceUrl` is the origin root**, `new URL("/", resourceUrl).href`.
   - A deposit buys credit at the seller, not one resource.
-  - So a deposit that was paid but whose request failed can be presented again on any credit route of that origin.
+  - So a deposit that was paid but whose request failed can be presented again on any credit route of that origin, **whatever that route's own `credit.deposit`**: the server takes the presented deposit's `amount` (section 7.2), and the facilitator checks it against its charge record.
 - The deposit charge is created through `POST /pix/charges` with body `{resource:{url:<origin root>}, amount:<deposit>, description:<credit.description ?? "Crédito pré-pago">}`.
 - **The per-IP limiter is taken once per 402**, even when two charges are created.
 
@@ -240,8 +240,10 @@ The voucher above signs the same layout, with URL `…?ativo=VALE3`, an empty 6t
 | timestamp, nonce | the client's own values | `payload.timestamp`, `payload.nonce` |
 
 **The URLs on both sides agree.**
+- On a credit route the server puts `canonicalRequestUrl(resourceUrlFor(request))` in the offer and in `paymentRequirements.extra.resourceUrl`: the same origin + pathname + search form the client signs. So a URL ending in a bare `?` agrees too.
 - They agree whenever `publicOrigin` is set, or when the server sees the URL the client used.
-- A mismatch, for example a proxy without `publicOrigin` or a URL ending in a bare `?`, makes the signature fail. This fails closed with `credit_proof_invalid`.
+- **The client checks this before it pays.** If the offer's `extra.resourceUrl` is not `canonicalRequestUrl(request.url)` (for example a proxy that rewrites the path), no proof could ever verify. The client then takes the per-call `exact` entry if there is one, and otherwise throws `policy_exceeded` with reason `resource_url_mismatch`. No deposit is paid (section 13.3).
+- A mismatch that still reaches the facilitator makes the signature fail. This fails closed with `credit_proof_invalid`.
 - `route.resource` is **forbidden** on credit routes (section 7), because it would make the signed URL differ from the request.
 
 **No field can contain `"\n"`.** Each one is limited by its schema (section 3.6), and WHATWG URL serialization never emits a raw newline. So the string splits into its fields in only one way.
@@ -346,7 +348,7 @@ CreditReceiptInfoSchema = z.object({
 
 **Facilitator wire schemas** (section 5):
 - `CreditSettleRequestSchema = z.object({ x402Version: z.literal(2), method: CreditMethodSchema, paymentPayload: CreditPaymentPayloadSchema, paymentRequirements: CreditPaymentRequirementsSchema })`
-- `CreditReverseRequestSchema = z.strictObject({ x402Version: z.literal(2), publicKey, nonce, timestamp })`
+- `CreditReverseRequestSchema = z.strictObject({ x402Version: z.literal(2), publicKey, nonce, timestamp, transaction: /^dbt_[0-9a-f]{32}$/.optional() })`
 - `CreditReverseResponseSchema = z.object({ reversed: z.boolean(), transaction: z.string().optional(), balance: CreditBalanceSchema.optional() })`
 - `CreditStatementSchema`: the body of `GET /credit/:creditId` (section 5.3).
 
@@ -473,7 +475,7 @@ This applies an optional deposit and then debits one call, as **one** store tran
    - `payload.chargeId === paymentRequirements.extra.deposit.extra.chargeId`.
    - Otherwise `requirements_mismatch`.
 4. **Price cap.** `Number(paymentRequirements.amount) <= Number(payload.maxAmount)`. Otherwise `amount_mismatch`.
-5. **Early window check.** `at = now()`, then `|at − timestamp·1000| <= window·1000`. Otherwise `credit_proof_expired`. This only saves crypto work; the store checks the window again in step 9.
+5. **No early window check.** The window is checked only in the store (step 9, section 6.3), **after** the `Idempotency-Key` lookup. A same-key retry of a debit that already committed must get its stored answer even when it arrives after the proof left the window (a lost response, a slow facilitator, a client clock near the edge of the tolerance); refusing it with `credit_proof_expired` would leave a debit for a resource that is never delivered and make the client pay again.
 6. **Signature.** `verifyCreditProof(payload.publicKey, fields, payload.signature)` with `fields` built as in the section 3.4 table. Otherwise `credit_proof_invalid`.
 7. **Credit id.** `creditId = await creditIdFor(merchant.id, payload.publicKey)`.
 8. **Deposit only.**
@@ -485,21 +487,24 @@ This applies an optional deposit and then debits one call, as **one** store tran
 
 ### 5.2 `POST /credit/reverse`
 
-This gives back the amount of one debit, or burns that nonce if no debit happened.
+This gives back the amount of one debit, or burns that nonce if no debit happened. **It only undoes the debit of the settle attempt that made it.**
 
-**Request:** `CreditReverseRequest`.
+**Headers:** `Authorization: Bearer <merchant token>` and **`Idempotency-Key`, which is required**: the key of the `/credit/settle` attempt being undone, same format as on settle.
+
+**Request:** `CreditReverseRequest`. `transaction` is optional: the debit id that the caller's own settle returned, sent when it has one (`finalize` after a failed handler).
 
 ```json
-{ "x402Version": 2, "publicKey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg", "nonce": "Hc4m9TQe2LwX7aZpB0kR1g", "timestamp": 1796040007 }
+{ "x402Version": 2, "publicKey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg", "nonce": "Hc4m9TQe2LwX7aZpB0kR1g", "timestamp": 1796040007, "transaction": "dbt_5d1f0c7a9b3e4f2a8c6d0e1f2a3b4c5d" }
 ```
 
 **Responses:**
 - 200 `{"reversed":true,"transaction":"rev_…","balance":"2000"}`. A repeated call returns the same `transaction`.
-- 200 `{"reversed":false}`. No debit exists for this nonce, so a tombstone was written (section 6.4).
+- 200 `{"reversed":false}`. Either no debit exists for this nonce, so a tombstone was written, or the debit belongs to another attempt and nothing was written (section 6.4).
+- 400 `{"error":"invalid_request"}` when `Idempotency-Key` is missing or malformed.
 - 400 `{"error":"invalid_payload"}`.
 - 401, 404, 413 as described above.
 
-The call is idempotent. A merchant can reverse only debits of its own credits, and a reversal only ever returns value to the client.
+The call is idempotent. A merchant can reverse only debits of its own credits, and a reversal only ever returns value to the client. Binding it to the attempt matters because the proof is public to whoever sent it: a client that replays a voucher that was already delivered gets `credit_proof_replayed`, and if that answer is lost the server's reverse carries the replay's key, which does not match, so the delivered debit stands.
 
 ### 5.3 `GET /credit/:creditId`
 
@@ -561,7 +566,12 @@ export type CreditSettleResult =
   | { ok: true; replay: boolean; debit: CreditEntry; balance: number; expiresAt: number; deposit?: CreditEntry }
   | { ok: false; reason: CreditRefusal | Px402ErrorCode; credit?: { balance: number; expiresAt: number } }
 export interface CreditReverseOp {
-  merchantId: string; creditId: string; nonce: string; proofTs: number; at: number; entryId: string
+  merchantId: string; creditId: string; nonce: string; proofTs: number
+  /** Idempotency-Key of the settle attempt being undone */
+  idemKey: string
+  /** the debit id that attempt's settle returned, when known */
+  debitId?: string
+  at: number; entryId: string
 }
 export type CreditReverseResult =
   | { reversed: true; replay: boolean; entry: CreditEntry; balance: number }
@@ -640,11 +650,11 @@ Derived values (in SQL, with `$c` = `credit_id`):
 Business refusals are **returned, never thrown**, so the nonce row commits along with the refusal. Only unexpected errors throw, which rolls back everything.
 
 1. **Prune.** `DELETE FROM credit_nonces WHERE proof_ts < $at − $nonceRetentionMs`.
-2. **Window, authoritative.** If `proofTs < at − windowMs` or `proofTs > at + windowMs`, return `credit_proof_expired`. No nonce row is written.
-3. **Nonce lookup.** `SELECT idem_key, outcome, debit_id FROM credit_nonces WHERE credit_id = $c AND nonce = $n`.
+2. **Nonce lookup.** `SELECT idem_key, outcome, debit_id FROM credit_nonces WHERE credit_id = $c AND nonce = $n`. It runs **before** the window check, so a retry is answered from its row whatever the time.
    - **Row found, same `idem_key`, `outcome = 'ok'`:** this is a retry of a debit that succeeded. Load the entry `debit_id` and return `{ok:true, replay:true, debit, balance: debit.balanceAfter, expiresAt, deposit?}`. `deposit` is the deposit entry for `op.deposit.chargeId` when it belongs to this credit.
    - **Row found, same `idem_key`, any other outcome:** return `{ok:false, reason: outcome}`.
    - **Row found, any other `idem_key`, tombstones included:** return `credit_proof_replayed`.
+3. **Window, authoritative.** Only for a nonce with no row: if `proofTs < at − windowMs` or `proofTs > at + windowMs`, return `credit_proof_expired`. No nonce row is written.
 3b. **Pre-refusal.** If `op.preRefusal` is set, the refusal is `op.preRefusal`; go to step 6 (write nothing but the nonce row).
 4. **Deposit (when `op.deposit` is set):**
    1. `SELECT credit_id FROM credit_entries WHERE kind = 'deposit' AND ref = $chargeId`.
@@ -679,7 +689,7 @@ Business refusals are **returned, never thrown**, so the nonce row commits along
    ```
    - `changes === 1` means the call is debited.
    - `changes === 0` means a refusal. Classify it in the same transaction, in this order: no credit row gives `credit_not_found`, then frozen gives `credit_frozen`, then expired gives `credit_expired`, and otherwise `credit_insufficient`.
-6. **Record the nonce.** This always runs once step 3 found no row.
+6. **Record the nonce.** This always runs once step 2 found no row and step 3 passed.
    `INSERT INTO credit_nonces (credit_id, nonce, proof_ts, idem_key, outcome, debit_id) VALUES ($c, $n, $proofTs, $idemKey, $outcome, $debitIdOrNull)`.
    Then return the result. On a refusal, `credit` is `{balance, expiresAt}` whenever the credit row exists.
 
@@ -696,8 +706,9 @@ If step 5 does fail anyway (a bug), the deposit stays committed, because it is r
 
 ### 6.4 `reverseCredit`: one immediate transaction
 
+0. **Ownership.** If a `debit` entry with `ref = $nonce` exists for `$c`, it may be reversed only by the attempt that made it: `op.debitId` equals that entry's id, **or** the nonce row exists with `idem_key = op.idemKey` and `debit_id` = that entry's id. Otherwise return `{reversed:false}` and write nothing. The `debitId` form keeps working after the nonce row was pruned (a handler that ran longer than the retention).
 1. If a `reversal` entry with `ref = $nonce` exists for `$c`, return `{reversed:true, replay:true, entry, balance}`.
-2. Otherwise, if a `debit` entry with `ref = $nonce` exists for `$c`, insert the reversal:
+2. Otherwise insert the reversal of that debit:
    ```sql
    INSERT INTO credit_entries (id, credit_id, kind, amount, ref, balance_after, at)
    SELECT $entryId, $c, 'reversal', -d.amount, $nonce, b.balance - d.amount, $at
@@ -705,10 +716,10 @@ If step 5 does fail anyway (a bug), the deposit stays committed, because it is r
    WHERE d.credit_id = $c AND d.kind = 'debit' AND d.ref = $nonce
    ```
    Then return `{reversed:true, replay:false, entry, balance}`. The `ref_once` unique index makes a second reversal impossible.
-3. **Otherwise write a tombstone:**
+3. **No debit: write a tombstone** (when the nonce has no row yet):
    `INSERT OR IGNORE INTO credit_nonces (credit_id, nonce, proof_ts, idem_key, outcome, debit_id) VALUES ($c, $nonce, $proofTs, '', 'voided', NULL)`
    Then return `{reversed:false}`.
-   - A `/credit/settle` for this nonce that arrives late (still in flight when the server gave up) then gets `credit_proof_replayed` at step 3. That happens before any deposit or debit.
+   - A `/credit/settle` for this nonce that arrives late (still in flight when the server gave up) then gets `credit_proof_replayed` at step 2. That happens before any deposit or debit.
    - The tombstone is written whether or not the credit exists.
 
 ### 6.5 Memory store
@@ -787,8 +798,9 @@ otherwise -> the existing exact path, byte for byte (a credit payload on a non-c
 ```
 
 - **`createCharge` refactor.** `createCharge` may be split into a pure `postCharge(resource, amount, description)` and its wrapper. Paywall vectors and tests must stay byte-identical.
-- **Deposit rebuild.** It is a **new** function, `rebuildDepositRequirements(accepted.extra.deposit, depositAmount, originRoot)`. The exact path's rebuild is **not** refactored.
-  - The new function copies the per-call rule: `amount` and `resourceUrl` come from config; `payTo`, `provider`, `maxTimeoutSeconds`, `chargeId`, `brCode`, `brCodeBase64?` and `expiresAt` come from the client.
+- **Deposit rebuild.** It is a **new** function, `rebuildDepositRequirements(accepted.extra.deposit, originRoot)`. The exact path's rebuild is **not** refactored.
+  - `resourceUrl` is the origin root, from the server. `amount`, `payTo`, `provider`, `maxTimeoutSeconds`, `chargeId`, `brCode`, `brCodeBase64?` and `expiresAt` come from the client.
+  - `amount` is **not** the current route's `credit.deposit`: a paid deposit may be presented on any credit route of the origin (3.1), and routes may ask for different deposits. This is safe because the facilitator's `runChecks` compares it with its own charge record (merchant, amount, `resourceUrl` = origin root, payee, BR Code, expiry), it credits the record's amount, and a consumed charge is refused.
   - It builds the same key order.
 
 ### 7.3 `creditPay`
@@ -800,6 +812,7 @@ otherwise -> the existing exact path, byte for byte (a credit payload on a non-c
    - `deposit` is rebuilt as in 7.2, with `originRoot = new URL("/", resourceUrl).href`.
 3. **Settle.** `POST /credit/settle` with body `{x402Version:2, method: request.method.toUpperCase(), paymentPayload: payload, paymentRequirements}` and header `Idempotency-Key: crypto.randomUUID()`.
    - Transport errors, timeouts and 5xx are retried **2 more times with the same key**.
+   - `reverse()` sends that same key, so it can only undo this request's own debit.
 4. **Answer mapping.**
 
 | Facilitator answer | Paywall result |
@@ -841,7 +854,7 @@ export type PaywallResult =
 **Implementation note.** A `finalize` that comes after `release` (the debit is already being reversed) turns a 2xx or 3xx into 500 `unexpected_error` instead of delivering it, so the resource is never handed out unpaid; a 4xx or 5xx passes through. A `/credit/settle` refusal without an `errorReason` is treated as an unparseable answer (reverse, then 502). A 401 after a failed attempt reverses first, because the earlier attempt may have committed.
 
 **`reverse()`:**
-- `POST /credit/reverse` with `{x402Version:2, publicKey, nonce, timestamp}` taken from the payload, retried 2 more times on transport errors and 5xx.
+- `POST /credit/reverse` with `{x402Version:2, publicKey, nonce, timestamp}` taken from the payload, plus `transaction` (the debit id) when the settle succeeded, and the settle's `Idempotency-Key` header. It is retried 2 more times on transport errors and 5xx.
 - It runs at most once per request.
 - A failure is logged with `console.error`. It never throws into the response.
 
@@ -885,7 +898,7 @@ Adding the variant would break `tsc` in `spec/test-vectors/generator/paywall.ts`
 | `/credit/settle` retried by the server | The `Idempotency-Key` (one UUID per incoming request), stored in `credit_nonces.idem_key` | The same nonce and the same key give the **same** answer: a success returns the stored entry and its `balance_after`; a refusal returns the stored reason. One entry at most. |
 | The same proof with another key (the client or an attacker resends) | The nonce | `credit_proof_replayed`. Nothing is written apart from what already existed. |
 | A deposit resent (lost response, a pending deposit retried on another route, a webhook or settle retry) | `chargeId` | Applied at most once: `credit_entries_deposit_once` plus the conditional consume. A resend **into the same credit** is a replay (the debit still happens, and `deposit` appears in the receipt). Into another credit, or as per-call `/settle`, it gets `charge_already_consumed`. |
-| `/credit/reverse` | `(creditId, nonce)` | At most one reversal per debit, through `credit_entries_ref_once`. A repeat returns the same `transaction`. With no debit it writes a tombstone. |
+| `/credit/reverse` | `(creditId, nonce)`, bound to the settle's `Idempotency-Key` (or its debit id) | At most one reversal per debit, through `credit_entries_ref_once`, and only by the attempt that made the debit. A repeat returns the same `transaction`. With no debit it writes a tombstone. |
 | Webhooks | the existing envelope id | They only change charge flags (`paid`, `disputed`, `refunded`) and never write the ledger. |
 
 ---
@@ -894,7 +907,7 @@ Adding the variant would break `tsc` in `spec/test-vectors/generator/paywall.ts`
 
 - **Window.**
   - The proof `timestamp` must be within ±`proofWindowSeconds` (default 60 s) of facilitator time.
-  - It is checked early, before any crypto work, and then again **inside** the store transaction, using the same `at` that drives pruning.
+  - It is checked **inside** the store transaction, using the same `at` that drives pruning, and only for a nonce that has no row yet: a same-key retry is answered from its row first (section 6.3).
 - **Burned nonces.**
   - A row is written to `credit_nonces` for every proof that reaches the store, meaning its signature verified.
   - This holds even when the debit is refused, so the server never accepts the same unique id twice.
@@ -983,6 +996,7 @@ This state is per origin and **in memory only**:
 | `routes: Map<"METHOD origin+pathname", CreditPaymentRequirements>` | Routes that offered credit, with that offer minus `extra.deposit`. Vouchers are sent pre-emptively only to these routes. |
 | `pendingDeposit?: {accepted, chargeId}` | A paid deposit not yet confirmed by a receipt |
 | `depositing?: Promise<void>` | A deposit in flight. This is the single-flight guard. |
+| `depositEpoch` | A counter bumped by every receipt that carries `info.deposit`. Each attempt records it when signed. |
 | `creditId?`, `balance?`, `expiresAt?` | Taken from the last receipt. Informational only. |
 
 When the process ends, the key is lost, and so is access to the unused balance. That loss is bounded by `maxDeposit`. Persistence is out of scope.
@@ -998,6 +1012,7 @@ For `paidFetch(input, init)` with credit on:
    1. **Safety checks.** These run synchronously; a failure **throws**, exactly as per-call does.
       - The 402 was not reached through a redirect.
       - `offer.extra.resourceUrl === required.resource.url` and has the request's origin.
+      - `offer.extra.resourceUrl === canonicalRequestUrl(request.url)`, the URL the client signs. On a mismatch the client takes the `exact` entry when there is one (step 5), and otherwise throws `policy_exceeded` with reason `resource_url_mismatch`. Either way no deposit is paid.
       - `deposit.extra.resourceUrl === new URL("/", request.url).href` and `deposit.payTo === offer.payTo`.
       - `allowedOrigins` allows the origin.
       - The BR Code asks for exactly `deposit.amount`, unless `payer.paysBrCode === false`. Dynamic codes follow the existing rule.
@@ -1009,6 +1024,7 @@ For `paidFetch(input, init)` with credit on:
       - If the origin already has a credit that has produced a receipt and is not frozen, and this offer's `error` is `payment_required`, send a **voucher** first.
       - Otherwise **deposit**: create a key if needed (the same key is reused for top-ups, so the deposit lands in the same credit), run `spent += deposit`, call `payer.pay(deposit)`, call `onPayment`, set `pendingDeposit`, and send the deposit attempt.
       - **Single flight:** while `depositing` is set, other calls to the origin await it and then send a voucher. They never pay a second deposit.
+      - **Late refusals:** a top-up refusal of an attempt signed before a deposit landed (its `depositEpoch` is older than the origin's) is answered with a voucher first, not a deposit. Its 402 may arrive after another call's top-up has finished.
 5. **Fallback.**
    - If the 402 also has a valid `exact` entry, hand it to the existing per-call code. This is the current 402 handling, moved as-is into `handle402(request, response)`.
    - Otherwise throw `policy_exceeded` with reason `max_credit_per_call`, `max_deposit` or `max_total`, whichever check failed first.
@@ -1025,7 +1041,7 @@ For `paidFetch(input, init)` with credit on:
 | 400 `invalid_payload` on a voucher | The route is not a credit route anymore: forget it and send the request plain **once** (back to step 3). |
 | 402 `settlement_pending` | Retry with a **fresh proof** after `max(Retry-After, backoff)`, using the existing `retry` options and `maxWaitMs`. This loop is separate; the existing `retryLoop` is not touched. |
 | 402 `credit_insufficient`, `credit_expired` or `credit_not_found` with an offer | Step 4 with that 402: top up with the same key, or fall back to per-call. |
-| 402 `credit_frozen` | Drop the origin's state, so a new key is used next time, and send the request plain once. |
+| 402 `credit_frozen` | Drop the origin's state, so a new key is used next time. A paid `pendingDeposit` is **not** dropped: the store refused it before consuming the charge (section 12), so it moves to a fresh state with a new key and is resent at once as a deposit under that key, never paid again. Without one, send the request plain once. A second `credit_frozen` in the same call throws, and the pending deposit stays pending. |
 | 402 `credit_proof_expired` | Re-sign once. If it happens again, throw. |
 | 402 `charge_already_consumed`, `charge_expired`, `charge_failed`, `charge_refunded` or `charge_disputed` on a deposit | Clear `pendingDeposit` and throw that code. |
 | Any other 402 refusal | Throw `Px402Error(reason)` when `isPx402ErrorCode(reason)`, else `payment_rejected`. This is the existing pattern. |
@@ -1082,9 +1098,9 @@ Expected output, in Portuguese like the other demos:
 | I1 | Balance never goes below zero | Deposit 2000, then 100 concurrent `/credit/settle` calls at price 50 with distinct nonces (`Promise.all`): exactly 40 succeed, 60 get `credit_insufficient`, final Σ is 0 (facilitator `credit-app.test.ts`). The same scenario end to end, through Hono, paywall and facilitator: 40 × 200, 60 × 402, handler ran exactly 40 times (`credit-e2e.test.ts`). SQLite: a raw insert with `balance_after < 0` throws. |
 | I2 | balance = Σ entries; append-only | A seeded random sequence of deposits, debits, replays and reversals: after every step `getCredit().balance === Σ listCreditEntries().amount`, and each `balanceAfter` equals the prefix sum. SQLite `UPDATE`/`DELETE` on `credit_entries` throw (`credit-store.test.ts`). |
 | I3 | A deposit is credited at most once per charge | The same `chargeId` ×10 concurrently with the same key: 1 deposit entry. The same charge with another key: `charge_already_consumed`. A PAID webhook redelivered: the ledger is unchanged. `/settle` (exact) after a deposit, and a deposit after `/settle`: `charge_already_consumed`. Per-call `/settle` on a deposit charge with any `Idempotency-Key`: never a replay success. |
-| I4 | No double debit; retries are idempotent | Lost first response (a stub drops it): the retry with the same key returns the same `transaction` and leaves one entry. The same proof with a new key: `credit_proof_replayed`. A proof refused as insufficient, replayed after a top-up: `credit_proof_replayed`. |
+| I4 | No double debit; retries are idempotent | Lost first response (a stub drops it): the retry with the same key returns the same `transaction` and leaves one entry, also when the retry arrives after the proof window (`credit-regressions.test.ts`, `credit-regressions-e2e.test.ts`). The same proof with a new key: `credit_proof_replayed`. A proof refused as insufficient, replayed after a top-up: `credit_proof_replayed`. |
 | I5 | The handler never runs unpaid | Facilitator 5xx, timeout, garbage, 404 (credit off) or refusal: the handler spy count is 0. The server answers 502 or 402 (`packages/server/test/credit.test.ts`). |
-| I6 | The debit stands only if the handler delivered | Handler 500, 404, 302 (sent as 500) or throws: `/credit/reverse` was called once and the balance is restored. `finalize` and `release` both called: one reversal. Settle times out after the commit: `reverse` restores the balance. Reverse before a late settle: the late settle gets `credit_proof_replayed` and no entry is written. A deposit request whose handler fails: the deposit stays, the debit is reversed. |
+| I6 | The debit stands only if the handler delivered | A replayed, delivered voucher whose settle answers are lost: its reverse carries the replay's key and the delivered debit stands; a reverse under another key or a forged debit id writes nothing (`credit-regressions*.test.ts`). Handler 500, 404, 302 (sent as 500) or throws: `/credit/reverse` was called once and the balance is restored. `finalize` and `release` both called: one reversal. Settle times out after the commit: `reverse` restores the balance. Reverse before a late settle: the late settle gets `credit_proof_replayed` and no entry is written. A deposit request whose handler fails: the deposit stays, the debit is reversed. |
 | I7 | A stolen credential is useless; fails closed | The victim's `publicKey` with an attacker's signature: `credit_proof_invalid`. Each signed field tampered (method, path, query, payTo, maxAmount, chargeId, timestamp, nonce): invalid. A proof for `GET /a` sent to `POST /a` or `GET /b`: invalid. A 42-character key, an 85-character signature, bad base64, an unknown `type`, an extra payload key, a nonce of 21 characters: 400 `invalid_payload` and no store write. An unknown key: `credit_not_found` with an offer. |
 | I8 | Clock window | `timestamp` at now−61 s and now+61 s: `credit_proof_expired`. now−59 s passes. The check inside the store is exercised with a direct `settleCredit` call. |
 | I9 | The replay store is bounded | Advance `now` past window + 300 s: the old nonce rows are gone (count query), and the old proof is still refused by the window. |
@@ -1093,7 +1109,7 @@ Expected output, in Portuguese like the other demos:
 | I12 | One seller only | A deposit at merchant A. The same key at merchant B: `credit_not_found`, and the `creditId`s differ. A's `payTo` sent to B: `pay_to_mismatch`. `GET /credit/:id` of A's credit with B's token: 404. |
 | I13 | Price cap | Route price above the signed `maxAmount`: `amount_mismatch` and no entry. The client refuses an offer whose `amount` exceeds `maxCreditPerCall` (fallback or throw). |
 | I14 | No regression; off by default | Every existing test file passes unmodified. `bun run vectors` changes only appended entries in `error-codes.json` and adds `credit/credit-proof.json`. `/supported` is byte-identical and `/credit/*` returns 404 without `credit`. `wrapFetch` without `credit`, facing `[exact, credit]`, pays per-call exactly as today; facing a credit-only 402 it throws `no_supported_requirements`. The Python suite passes. |
-| I15 | Client: reuse, top-up, fallback, concurrency | The first call deposits. The second sends a voucher with no 402 (counted with a fetch spy). `credit_insufficient` tops up with the same key (same `creditId`). `maxDeposit` exceeded with exact offered: per-call. Without exact: `policy_exceeded`/`max_deposit`. 10 concurrent first calls: exactly 1 `payer.pay`. `spent` counts deposits only. `settlement_pending` retries use distinct nonces. A pending deposit is resent on another route and confirmed by `info.deposit` (`packages/client/test/credit.test.ts`). |
+| I15 | Client: reuse, top-up, fallback, concurrency | The first call deposits. The second sends a voucher with no 402 (counted with a fetch spy). `credit_insufficient` tops up with the same key (same `creditId`). `maxDeposit` exceeded with exact offered: per-call. Without exact: `policy_exceeded`/`max_deposit`. 10 concurrent first calls: exactly 1 `payer.pay`. `spent` counts deposits only. `settlement_pending` retries use distinct nonces. A pending deposit is resent on another route and confirmed by `info.deposit` (`packages/client/test/credit.test.ts`), also on a route with a different `credit.deposit` (`credit-regressions-e2e.test.ts`). A late `credit_insufficient` after a concurrent top-up sends a voucher, not a second deposit. A top-up refused as `credit_frozen` is deposited under a new key. An offer whose URL is not the one the client signs is never paid. |
 | I16 | Core canonical form | The message bytes match the vectors. Sign and verify round-trip. `verifyCreditProof` returns false and never throws on garbage. `creditIdFor` matches the vector (`packages/core/test/credit.test.ts`, `spec/test-vectors/credit-vectors.test.ts`). |
 
 ---
@@ -1152,7 +1168,7 @@ It contains:
 | Reusing the scheme name `batch-settlement` | Its semantics differ: there is no escrow or later redemption, and its default flow is `authorization`. A distinct name is honest. |
 | `extra` on `SettlementResponse` | `extra` is not in the v2 `SettlementResponse`. The existing decoder strips it, and keeping it would need a forked schema. |
 | Dispatching `/verify` and `/settle` on scheme | That touches the per-call code path. Separate endpoints keep it byte-identical. |
-| A `charges.purpose` column | It needs `ALTER TABLE` and a change to `runChecks`. Amount and `resourceUrl` matching plus the shared consume-once already stop a deposit and a per-call charge from being swapped for one another. |
+| A `charges.purpose` column | It needs `ALTER TABLE` and a change to `runChecks`. `resourceUrl` matching plus the shared consume-once already stop a deposit and a per-call charge from being swapped for one another. The one overlap, a per-call charge of a route at the origin root presented as a deposit, credits exactly what was paid for that charge and consumes it, so nothing is gained or lost. |
 | A stored balance column | It is a second source of truth that can drift. `balance_after` is kept only as an audit snapshot under a `CHECK`. |
 
 ---

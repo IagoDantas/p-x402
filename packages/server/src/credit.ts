@@ -75,20 +75,21 @@ export interface CreditOfferReason {
 type CreditResult = Extract<PaywallResult, { type: "credit" }>
 
 /**
- * Rebuilds the deposit requirement the client presents. Like the per-call rebuild, `amount` and
- * `resourceUrl` come from config; payTo, provider, maxTimeoutSeconds and the per-charge keys come
- * from the client, and the facilitator checks them against its charge record.
+ * Rebuilds the deposit requirement the client presents. `resourceUrl` is the origin root, from
+ * the server. `amount`, payTo, provider, maxTimeoutSeconds and the per-charge keys come from the
+ * client, and the facilitator checks them against its charge record (and credits the record's
+ * amount). `amount` is not the current route's `credit.deposit`: a paid deposit can be presented
+ * on any credit route of the origin, and routes may ask for different deposits.
  */
 export function rebuildDepositRequirements(
   accepted: PixPaymentRequirements,
-  depositAmount: string,
   originRoot: string,
 ): PixPaymentRequirements {
   return {
     scheme: PIX_SCHEME,
     network: PIX_NETWORK,
     asset: PIX_ASSET,
-    amount: depositAmount,
+    amount: accepted.amount,
     payTo: accepted.payTo,
     maxTimeoutSeconds: accepted.maxTimeoutSeconds,
     extra: {
@@ -172,19 +173,28 @@ export function createCreditPaywall(deps: CreditPaywallDeps) {
     })
   }
 
-  /** Gives back the debit of this proof, or burns its nonce. Runs once; never throws. */
-  function reverser(payload: CreditPayload): () => Promise<void> {
+  /**
+   * Gives back the debit this request's settle made, or burns its nonce. It sends the settle's
+   * Idempotency-Key (and the debit id when the settle answered it), so it can never undo a debit
+   * an earlier request made with the same, replayed proof. Runs once; never throws.
+   */
+  function reverser(
+    payload: CreditPayload,
+    idempotencyKey: string,
+  ): (debitId?: string) => Promise<void> {
     let running: Promise<void> | undefined
-    const run = async () => {
+    const run = async (debitId: string | undefined) => {
       const body = {
         x402Version: X402_VERSION,
         publicKey: payload.publicKey,
         nonce: payload.nonce,
         timestamp: payload.timestamp,
+        ...(debitId !== undefined ? { transaction: debitId } : {}),
       }
-      let answer = await post("/credit/reverse", body)
+      const headers = { "idempotency-key": idempotencyKey }
+      let answer = await post("/credit/reverse", body, headers)
       for (let retry = 0; retry < CREDIT_RETRIES && (!answer.ok || answer.status >= 500); retry++) {
-        answer = await post("/credit/reverse", body)
+        answer = await post("/credit/reverse", body, headers)
       }
       const ok =
         answer.ok &&
@@ -197,8 +207,8 @@ export function createCreditPaywall(deps: CreditPaywallDeps) {
         )
       }
     }
-    return () => {
-      running ??= run().catch((error: unknown) => {
+    return (debitId) => {
+      running ??= run(debitId).catch((error: unknown) => {
         console.error("p-x402: credit reversal failed", error)
       })
       return running
@@ -235,16 +245,13 @@ export function createCreditPaywall(deps: CreditPaywallDeps) {
         resourceUrl,
         ...(proof.type === "deposit" && offeredDeposit !== undefined
           ? {
-              deposit: rebuildDepositRequirements(
-                offeredDeposit,
-                deposit,
-                new URL("/", resourceUrl).href,
-              ),
+              deposit: rebuildDepositRequirements(offeredDeposit, new URL("/", resourceUrl).href),
             }
           : {}),
       },
     }
-    const reverse = reverser(proof)
+    const idempotencyKey = crypto.randomUUID()
+    const reverse = reverser(proof, idempotencyKey)
 
     /** The debit may or may not have committed: undo it (or burn the nonce) before answering. */
     async function unknownOutcome(): Promise<PaywallResult> {
@@ -263,7 +270,7 @@ export function createCreditPaywall(deps: CreditPaywallDeps) {
       paymentPayload: payload,
       paymentRequirements: requirements,
     }
-    const headers = { "idempotency-key": crypto.randomUUID() }
+    const headers = { "idempotency-key": idempotencyKey }
     let answer = await post("/credit/settle", body, headers)
     let attempts = 1
     for (; attempts <= CREDIT_RETRIES && (!answer.ok || answer.status >= 500); attempts++) {
@@ -289,7 +296,7 @@ export function createCreditPaywall(deps: CreditPaywallDeps) {
       ) {
         return unknownOutcome()
       }
-      return creditResult(transaction, amount, info, reverse)
+      return creditResult(transaction, amount, info, () => reverse(transaction))
     }
 
     const reason = settled.data.errorReason

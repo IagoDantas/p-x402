@@ -146,8 +146,14 @@ function setup(makeStore: () => Store, credit: FacilitatorOptions["credit"] | nu
     return { status: res.status, json: (await res.json()) as SettlementResponse }
   }
 
-  async function reverse(body: unknown, token = "tok-loja1") {
-    const res = await post("/credit/reverse", body, token)
+  /** `key` is the Idempotency-Key of the settle attempt being undone (null: no header). */
+  async function reverse(body: unknown, token = "tok-loja1", key: string | null = "rev-key") {
+    const res = await post(
+      "/credit/reverse",
+      body,
+      token,
+      key === null ? {} : { "idempotency-key": key },
+    )
     return { status: res.status, json: (await res.json()) as CreditReverseResponse }
   }
 
@@ -782,15 +788,15 @@ for (const [storeName, makeStore] of backends) {
       const f = setup(makeStore)
       const { buyer, creditId } = await f.funded()
       const body = await f.request(buyer)
-      expect((await f.settle(body)).json.success).toBe(true)
+      expect((await f.settle(body, "k-1")).json.success).toBe(true)
       const { publicKey, nonce, timestamp } = body.paymentPayload.payload
       const reverseBody = { x402Version: 2, publicKey, nonce, timestamp }
-      const a = await f.reverse(reverseBody)
+      const a = await f.reverse(reverseBody, "tok-loja1", "k-1")
       expect(a.status).toBe(200)
       expect(a.json.reversed).toBe(true)
       expect(a.json.transaction).toMatch(/^rev_[0-9a-f]{32}$/)
       expect(a.json.balance).toBe("2000")
-      const b = await f.reverse(reverseBody)
+      const b = await f.reverse(reverseBody, "tok-loja1", "k-1")
       expect(b.json).toEqual(a.json)
       const st = await f.statement(creditId)
       expect(st.json.entries.map((e) => e.kind)).toEqual(["deposit", "debit", "debit", "reversal"])
@@ -828,6 +834,10 @@ for (const [storeName, makeStore] of backends) {
       ]) {
         const res = await f.reverse(body)
         expect([res.status, res.json]).toEqual([400, { error: "invalid_payload" } as never])
+      }
+      for (const key of [null, "", "bad key", "k".repeat(129)]) {
+        const res = await f.reverse(good, "tok-loja1", key)
+        expect([res.status, res.json]).toEqual([400, { error: "invalid_request" } as never])
       }
     })
 

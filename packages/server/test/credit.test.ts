@@ -1056,7 +1056,12 @@ describe("finalize and release", () => {
         publicKey: key.publicKey,
         nonce: sentSettle(env.stub, 1).paymentPayload.payload.nonce,
         timestamp: Math.floor(env.clock.now() / 1000),
+        transaction: result.transaction,
       })
+      // Bound to the settle attempt that made the debit.
+      expect(env.stub.callsTo("/credit/reverse")[0]?.idempotencyKey).toBe(
+        env.stub.callsTo("/credit/settle")[1]?.idempotencyKey ?? "missing",
+      )
       expect(await env.stub.balance(key.publicKey)).toBe(1995)
     }
   })

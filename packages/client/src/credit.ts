@@ -94,6 +94,8 @@ interface OriginState {
   pendingDeposit?: PendingDeposit
   /** Settles when the deposit in flight is confirmed or abandoned; never rejects. */
   depositing?: Promise<void>
+  /** Bumped each time a deposit is known to have landed in this credit. */
+  depositEpoch: number
   creditId?: string
   balance?: string
   expiresAt?: string
@@ -118,6 +120,14 @@ interface SignedAttempt {
   header: string
   kind: "deposit" | "voucher"
   chargeId: string
+  /** The origin's depositEpoch when this proof was signed. */
+  epoch: number
+}
+
+/** The credit attempt a 402 answered, so a refusal decided before a top-up landed is not paid twice. */
+interface AnsweredAttempt {
+  state: OriginState
+  epoch: number
 }
 
 /** The credit path of wrapFetch (doc section 13). Runs only when `options.credit` is set. */
@@ -132,7 +142,7 @@ export function createCreditClient(deps: CreditClientDeps): CreditClient {
   function stateFor(origin: string): OriginState {
     let state = origins.get(origin)
     if (state === undefined) {
-      state = { routes: new Map() }
+      state = { routes: new Map(), depositEpoch: 0 }
       origins.set(origin, state)
     }
     return state
@@ -162,7 +172,12 @@ export function createCreditClient(deps: CreditClientDeps): CreditClient {
   }
 
   /** Steps 4 to 6: a 402 with a credit entry is taken here; any other goes to the per-call code. */
-  async function on402(request: Request, response: Response, call: CallState): Promise<Response> {
+  async function on402(
+    request: Request,
+    response: Response,
+    call: CallState,
+    answered?: AnsweredAttempt,
+  ): Promise<Response> {
     const header = response.headers.get(HEADER_PAYMENT_REQUIRED)
     if (header === null) return response
     let required: PaymentRequired
@@ -173,7 +188,7 @@ export function createCreditClient(deps: CreditClientDeps): CreditClient {
     }
     const picked = pickCredit(required.accepts)
     if (!picked) return deps.handle402(request, response)
-    return takeOffer(request, response, required, picked, call)
+    return takeOffer(request, response, required, picked, call, answered)
   }
 
   async function takeOffer(
@@ -182,6 +197,7 @@ export function createCreditClient(deps: CreditClientDeps): CreditClient {
     required: PaymentRequired,
     picked: CreditOffer,
     call: CallState,
+    answered?: AnsweredAttempt,
   ): Promise<Response> {
     const { raw, offer, deposit } = picked
     const requestUrl = new URL(request.url)
@@ -191,6 +207,16 @@ export function createCreditClient(deps: CreditClientDeps): CreditClient {
     // cannot overspend or start two deposits.
     checkNotRedirected(response, requestUrl)
     checkCreditResource(required, offer, deposit, requestUrl)
+    // The server verifies the proof over the offer's URL; this client signs its canonical request
+    // URL. If they differ no proof can ever verify, so no deposit is paid for it.
+    if (offer.extra.resourceUrl !== canonicalRequestUrl(requestUrl)) {
+      if (pickPix(required.accepts)) return deps.handle402(request, response)
+      throw new Px402Error("policy_exceeded", "credit offer is not for the URL this client signs", {
+        reason: "resource_url_mismatch",
+        resourceUrl: offer.extra.resourceUrl,
+        signedUrl: canonicalRequestUrl(requestUrl),
+      })
+    }
     deps.checkAllowedOrigin(requestUrl)
     if (deps.payer.paysBrCode !== false) {
       checkBrCode(deposit.extra.brCode, deposit.amount, deps.payer.checksDynamicAmount === true)
@@ -205,8 +231,19 @@ export function createCreditClient(deps: CreditClientDeps): CreditClient {
     const state = stateFor(requestUrl.origin)
     state.routes.set(routeKey(request), withoutDeposit(raw))
     const hasCredit = state.key !== undefined && state.creditId !== undefined
+    // A refusal of a proof signed before another call's deposit landed says nothing about the
+    // balance now: send a voucher first instead of paying a second deposit for the same need.
+    const toppedUpSince =
+      answered !== undefined &&
+      answered.state === state &&
+      answered.epoch !== state.depositEpoch &&
+      state.key !== undefined
     // A paid deposit that is still pending is resent, never paid again.
-    if (state.pendingDeposit || (hasCredit && required.error === "payment_required")) {
+    if (
+      state.pendingDeposit ||
+      toppedUpSince ||
+      (hasCredit && required.error === "payment_required")
+    ) {
       return attempt(request, state, call)
     }
     if (call.deposited) throw refused(required.error, requestUrl)
@@ -360,7 +397,7 @@ export function createCreditClient(deps: CreditClientDeps): CreditClient {
           }
         : { x402Version: X402_VERSION, accepted, payload: { type: "voucher", ...common } },
     )
-    return { header, kind: pending ? "deposit" : "voucher", chargeId }
+    return { header, kind: pending ? "deposit" : "voucher", chargeId, epoch: state.depositEpoch }
   }
 
   /** Section 13.4: sends signed attempts and interprets each answer. */
@@ -433,17 +470,31 @@ export function createCreditClient(deps: CreditClientDeps): CreditClient {
         continue
       }
       if (reason !== undefined && TOP_UP_REASONS.has(reason)) {
-        if (response.headers.has(HEADER_PAYMENT_REQUIRED)) return on402(request, response, call)
+        if (response.headers.has(HEADER_PAYMENT_REQUIRED)) {
+          return on402(request, response, call, { state, epoch: signed.epoch })
+        }
         discardBody(response)
         throw refused(reason, requestUrl)
       }
       discardBody(response)
       if (reason === "credit_frozen") {
-        // A new key next time; the frozen credit cannot be spent or topped up.
-        if (origins.get(requestUrl.origin) === state) origins.delete(requestUrl.origin)
+        // A new key next time; the frozen credit cannot be spent or topped up. A paid deposit it
+        // refused was not consumed, so it moves to the new key and is deposited there.
+        const pending = state.pendingDeposit
+        const key = pending ? await generateCreditKey() : undefined
+        let fresh: OriginState | undefined
+        if (origins.get(requestUrl.origin) === state) {
+          if (pending && key) {
+            fresh = { key, routes: new Map(state.routes), pendingDeposit: pending, depositEpoch: 0 }
+            origins.set(requestUrl.origin, fresh)
+          } else {
+            origins.delete(requestUrl.origin)
+          }
+        }
         if (call.plainAfterFrozen) throw refused(reason, requestUrl)
         call.plainAfterFrozen = true
-        return plain(request, call)
+        // The carried deposit is resent right away under the new key, without paying again.
+        return fresh ? attempt(request, fresh, call) : plain(request, call)
       }
       if (reason === "credit_proof_expired" && !call.reSigned) {
         call.reSigned = true
@@ -468,8 +519,9 @@ export function createCreditClient(deps: CreditClientDeps): CreditClient {
     state.creditId = info.creditId
     state.balance = info.balance
     state.expiresAt = info.expiresAt
-    if (info.deposit !== undefined && state.pendingDeposit?.chargeId === info.deposit.chargeId) {
-      state.pendingDeposit = undefined
+    if (info.deposit !== undefined) {
+      state.depositEpoch += 1
+      if (state.pendingDeposit?.chargeId === info.deposit.chargeId) state.pendingDeposit = undefined
     }
     try {
       deps.onReceipt?.({

@@ -166,12 +166,20 @@ export const CreditSettleRequestSchema = z.object({
 })
 export type CreditSettleRequest = z.infer<typeof CreditSettleRequestSchema>
 
-/** Body of facilitator `POST /credit/reverse`. */
+/**
+ * Body of facilitator `POST /credit/reverse`; the request also carries the `Idempotency-Key` of
+ * the /credit/settle attempt it undoes. `transaction` is the debit id the caller's own settle
+ * returned, when it got one.
+ */
 export const CreditReverseRequestSchema = z.strictObject({
   x402Version: z.literal(X402_VERSION),
   publicKey: CreditPublicKeySchema,
   nonce: CreditNonceSchema,
   timestamp: CreditTimestampSchema,
+  transaction: z
+    .string()
+    .regex(/^dbt_[0-9a-f]{32}$/, "debit id")
+    .optional(),
 })
 export type CreditReverseRequest = z.infer<typeof CreditReverseRequestSchema>
 

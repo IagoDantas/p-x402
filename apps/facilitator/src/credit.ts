@@ -119,9 +119,9 @@ export function mountCredit(app: Hono, deps: CreditDeps): void {
       return failure("amount_mismatch")
     }
 
-    // 5. Early window check: only saves crypto work; the store checks again.
+    // 5. No early window check: the store answers a same-key retry from its nonce row first and
+    // only then checks the window, so a committed debit is never refused on its own retry.
     const proofTs = payload.timestamp * 1000
-    if (Math.abs(now() - proofTs) > windowMs) return failure("credit_proof_expired")
 
     // 6. Signature over server-owned values wherever one exists.
     const fields: CreditProofFields = {
@@ -219,16 +219,23 @@ export function mountCredit(app: Hono, deps: CreditDeps): void {
   app.post("/credit/reverse", deps.limit, async (c) => {
     const merchant = await deps.authenticate(c)
     if (!merchant) return unauthorized(c)
+    // The key of the settle attempt being undone: only that attempt's debit can be reversed.
+    const key = c.req.header("idempotency-key")
+    if (key === undefined || !IDEMPOTENCY_KEY.test(key)) {
+      return c.json(errorBody("invalid_request"), 400)
+    }
     const json = await deps.readJson(c)
     if (!json.ok) return c.json(errorBody("invalid_payload"), 400)
     const parsed = CreditReverseRequestSchema.safeParse(json.value)
     if (!parsed.success) return c.json(errorBody("invalid_payload"), 400)
-    const { publicKey, nonce, timestamp } = parsed.data
+    const { publicKey, nonce, timestamp, transaction } = parsed.data
     const result = await store.reverseCredit({
       merchantId: merchant.id,
       creditId: await creditIdFor(merchant.id, publicKey),
       nonce,
       proofTs: timestamp * 1000,
+      idemKey: key,
+      ...(transaction !== undefined ? { debitId: transaction } : {}),
       at: now(),
       entryId: entryId("rev"),
     })
