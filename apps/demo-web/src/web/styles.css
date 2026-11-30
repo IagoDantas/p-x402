@@ -617,6 +617,64 @@ details.more summary { cursor: pointer; min-height: 44px; display: flex; align-i
 .conn[data-state="open"] .dot { background: var(--cyan); border-color: var(--cyan); }
 .conn[data-state="error"] .dot { background: var(--due-on-field); border-color: var(--due-on-field); }
 
+/* Prepaid credit tab (DEMO_CREDIT=on). Hidden otherwise. */
+.tabs { display: flex; gap: 0; margin-top: 24px; border-bottom: 1px solid var(--line-field-2); }
+.tab {
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--on-field-2);
+  font: 600 14px var(--mono);
+  cursor: pointer;
+}
+.tab[aria-selected="true"] { color: var(--on-field); border-bottom-color: var(--cyan); }
+@media (hover: hover) and (pointer: fine) { .tab:hover { color: var(--on-field); } }
+.credit-h { font: 800 clamp(26px, 2.6vw, 36px)/1 var(--display); text-transform: uppercase; letter-spacing: -0.005em; }
+.credit-lede { margin-top: 12px; color: var(--on-field-2); max-width: 40em; }
+.credit-choice { margin: 20px 0 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 820px; }
+.credit-choice legend { padding: 0; margin-bottom: 10px; font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--on-field-2); }
+.opt { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line-field-2); cursor: pointer; min-width: 0; }
+.opt:has(input:checked) { border-color: var(--cyan); background: rgba(94, 235, 214, 0.06); }
+.opt input { margin: 4px 0 0; accent-color: var(--cyan); width: 18px; height: 18px; flex: none; }
+.opt b { display: block; font-weight: 700; }
+.opt-d { display: block; margin-top: 4px; font-size: 14.5px; color: var(--on-field-2); }
+.opt select { font: 600 14px var(--mono); background: var(--field-2); color: var(--on-field); border: 1px solid var(--line-field-2); padding: 4px 6px; min-height: 44px; }
+.credit-choice:disabled .opt { opacity: 0.6; cursor: not-allowed; }
+.credit .parties { margin-top: 8px; }
+.c-count { padding: 20px 0 8px; }
+.c-big { font: 900 clamp(48px, 6vw, 76px)/0.9 var(--display); font-variant-numeric: tabular-nums; color: var(--print); }
+.c-unit { font: 600 14px var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--print-soft); }
+.c-bal { margin-top: 10px; font: 15px var(--mono); color: var(--print-2); }
+.c-bal b { color: var(--paid-text); font-variant-numeric: tabular-nums; }
+.c-meter { height: 10px; margin: 8px 0 8px; background: var(--paper-2); max-width: 560px; overflow: hidden; }
+.c-meter span { display: block; height: 100%; background: var(--paid); transform-origin: left; transform: scaleX(0); transition: transform 120ms linear; }
+.c-meter span.low { background: var(--due); }
+.c-ask, .c-end { margin-top: 12px; padding: 18px 0 6px; border-top: 2px dotted var(--dot); }
+.c-ask-t { font-size: 16.5px; }
+.c-ask-t b { color: var(--due-text); }
+.c-ask .replay-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.c-end h3 { font: 700 19px/1.2 var(--sans); }
+.c-end .kv dd { white-space: nowrap; }
+.c-point { margin-top: 12px; font-size: 16px; max-width: 46em; }
+.c-log { list-style: none; margin: 18px 0 0; padding: 0; }
+.c-log li { padding: 14px 0; border-top: 2px dotted var(--dot); }
+.c-log .c-line { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; font: 13.5px/1.5 var(--mono); color: var(--print-2); }
+.c-log .c-st { font-weight: 600; padding: 1px 6px; background: var(--paper-2); color: var(--print); }
+.c-log .c-st.due { background: var(--due); color: var(--paper); }
+.c-log .c-st.paid { background: var(--paid); color: var(--paper); }
+.c-log .c-st.sim { background: var(--print); color: var(--paper); }
+.credit .tape .btn { border: 1.5px solid var(--print); color: var(--print); }
+.credit .tape .btn-primary { background: var(--field); border-color: var(--field); color: var(--on-field); }
+@media (max-width: 640px) {
+  .tabs { margin-top: 20px; }
+  .tab { flex: 1 1 50%; padding: 8px 6px; font-size: 13px; }
+  .credit-choice { grid-template-columns: minmax(0, 1fr); }
+  .c-ask .replay-actions .btn { flex: 1 1 100%; }
+}
+
 @media (max-width: 1080px) {
   .dev-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
 }

@@ -16,6 +16,9 @@ export interface DemoConfig {
   stepTimeoutSeconds?: number
   /** UTC hour of the daily reset; undefined disables it. */
   resetUtcHour?: number
+  /** DEMO_CREDIT=on adds the prepaid credit tab and its routes. Off by default. */
+  credit: boolean
+  creditRunsPerIpPerHour: number
 }
 
 type Env = Record<string, string | undefined>
@@ -33,6 +36,13 @@ function integer(env: Env, name: string, fallback: number, min: number, max: num
     throw new Error(`${name} must be an integer between ${min} and ${max}`)
   }
   return value
+}
+
+function flag(env: Env, name: string): boolean {
+  const raw = text(env, name)?.toLowerCase()
+  if (raw === undefined || raw === "off") return false
+  if (raw === "on") return true
+  throw new Error(`${name} must be on or off`)
 }
 
 /** Reads and validates the environment. Throws with the variable's name on a bad value. */
@@ -79,6 +89,8 @@ export function readConfig(env: Env): DemoConfig {
     runsPerIpPerHour: integer(env, "DEMO_RUNS_PER_IP_PER_HOUR", 30, 1, 10_000),
     chargesPerIpPerMinute: integer(env, "DEMO_CHARGES_PER_IP_PER_MINUTE", 20, 1, 10_000),
     merchantChargesPerMinute: integer(env, "DEMO_MERCHANT_CHARGES_PER_MINUTE", 60, 1, 100_000),
+    credit: flag(env, "DEMO_CREDIT"),
+    creditRunsPerIpPerHour: integer(env, "DEMO_CREDIT_RUNS_PER_IP_PER_HOUR", 10, 1, 10_000),
   }
   // 07:00 UTC is 04:00 in Brasília. "off" disables the daily reset.
   if (resetRaw !== "off") config.resetUtcHour = integer(env, "DEMO_RESET_UTC_HOUR", 7, 0, 23)

@@ -1,13 +1,13 @@
 import type { FetchLike } from "@p-x402/core"
-import type { ChargeStore } from "@p-x402/facilitator"
+import type { ChargeStore, CreditLedger } from "@p-x402/facilitator"
 import { clock, type DemoHub, type FacilitatorCallEvent } from "./hub"
 
 /**
  * Wraps the facilitator's store so the demo hears about PSP confirmations and settlements no matter
  * how they arrive (webhook, /verify or /settle observing the PSP). Behaviour is unchanged.
  */
-export function observedStore(inner: ChargeStore, hub: DemoHub): ChargeStore {
-  return {
+export function observedStore(inner: ChargeStore, hub: DemoHub, credit = false): ChargeStore {
+  const store: ChargeStore = {
     insert: (record) => inner.insert(record),
     get: (id) => inner.get(id),
     async markPaid(id, at) {
@@ -28,6 +28,25 @@ export function observedStore(inner: ChargeStore, hub: DemoHub): ChargeStore {
     recordWebhookEvent: (eventId, at) => inner.recordWebhookEvent(eventId, at),
     forgetWebhookEvent: (eventId) => inner.forgetWebhookEvent(eventId),
   }
+  // Prepaid credit: the ledger passes through untouched (deposits are announced by markPaid).
+  if (!credit || !hasLedger(inner)) return store
+  const ledger: CreditLedger = {
+    settleCredit: (op) => inner.settleCredit(op),
+    reverseCredit: (op) => inner.reverseCredit(op),
+    getCredit: (merchantId, creditId, ttlMs) => inner.getCredit(merchantId, creditId, ttlMs),
+    listCreditEntries: (merchantId, creditId) => inner.listCreditEntries(merchantId, creditId),
+  }
+  return { ...store, ...ledger }
+}
+
+function hasLedger(store: ChargeStore): store is ChargeStore & CreditLedger {
+  const s = store as Partial<CreditLedger>
+  return (
+    typeof s.settleCredit === "function" &&
+    typeof s.reverseCredit === "function" &&
+    typeof s.getCredit === "function" &&
+    typeof s.listCreditEntries === "function"
+  )
 }
 
 const OBSERVED_PATHS = new Set(["/pix/charges", "/verify", "/settle"])
