@@ -4,7 +4,7 @@
 
 **Status:** em desenvolvimento para o **Hack Brasil 2026**, trilha *Pagamentos & finanças*. Este README descreve a arquitetura e o plano do SDK; os pacotes ainda não foram publicados. A primeira versão funcional (ida e volta `402 → Pix → 200` local, com PSP mock) já roda: veja [Como executar](#como-executar). Problema, motivação e escopo do hackathon estão em [`docs/README.MD`](docs/README.MD).
 
-**Vídeo de apresentação:** https://youtu.be/HQqExYAyf_4
+**Vídeo da entrega do rascunho (29/11):** https://youtu.be/HQqExYAyf_4
 
 O `p-x402` implementa o protocolo x402 (v2) com o Pix como meio de pagamento. Uma API responde `402 Payment Required` com uma cobrança Pix; o cliente (uma pessoa ou um agente de IA) paga e repete a requisição com a prova do pagamento. O código de quem consome a API faz só uma chamada HTTP comum.
 
