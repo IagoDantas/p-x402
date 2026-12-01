@@ -11,7 +11,13 @@ A página é feita para quem nunca ouviu falar de x402 e tem dois minutos:
 - depois de uma compra, "Reenviar o mesmo comprovante" mostra a API recusando o mesmo pagamento (`402 charge_already_consumed`);
 - "Por que isso importa" e "Para quem desenvolve" (trechos de código, quem envia cada header e o registro completo de cada chamada) ficam abaixo.
 
-A aba principal mostra o fluxo `exact`: um Pix por compra. Com `DEMO_CREDIT=on` (ligado na demo pública), a aba "Crédito pré-pago" mostra o scheme `credit`: um depósito de R$ 5,00 numa API de cotações (`GET /consulta`, R$ 0,05 por chamada), muitas chamadas sem Pix novo e a recarga, aprovada por você ou automática até um limite. Limites e rotas estão abaixo; o protocolo, em [Crédito pré-pago](../../docs/prepaid-credit.md). No terminal, `bun run demo:credit` mostra o mesmo com o PSP mock.
+Com `DEMO_CREDIT=on` (ligado na demo pública), a página abre na aba "Crédito pré-pago" (`#credito`), e "Pagar por chamada" (`#chamada`) fica em segundo. Sem a variável, só existe a aba por chamada, como antes.
+
+- **Crédito pré-pago** mostra o scheme `credit` como a cena do vídeo: a pessoa conecta a IA dela a um saldo Pix (modo de recarga, limite de R$ 10,00, R$ 20,00 ou R$ 50,00, depósito inicial de R$ 5,00) e pede para acompanhar a PETR4. Uma conversa roteirizada, sem modelo de IA por trás e marcada como ilustrativa, acompanha a execução real: o 402, o Pix simulado, cada `GET /consulta` (R$ 0,05, sem Pix novo) com a cotação que a rota devolveu, a recarga (a IA pede aprovação ou recarrega sozinha até o limite) e, no fim, o extrato do facilitador como resumo. Os números da conversa vêm todos dos eventos; ao lado ficam o contador, o saldo e, a um clique, as trocas decodificadas. Limites e rotas estão abaixo; o protocolo, em [Crédito pré-pago](../../docs/prepaid-credit.md). No terminal, `bun run demo:credit` mostra o mesmo com o PSP mock.
+- **Pagar por chamada** mostra o fluxo `exact`: um Pix por compra, descrito acima.
+- **Use no seu projeto**, no fim da página, traz um exemplo de quem vende e um de quem compra, copiados do [início rápido](../../docs/inicio-rapido.md), e links para a documentação.
+
+![Resumo da IA no fim de uma execução de crédito, no celular](screenshots/credito-resumo.png)
 
 ![Compra concluída e reenvio recusado](screenshots/fluxo.png)
 
@@ -104,7 +110,7 @@ O reset apaga sessões, saldos e limites. Uma execução de crédito em andament
 | `DEMO_MERCHANT_CHARGES_PER_MINUTE` | `60` | cobranças por minuto da loja inteira (facilitator) |
 | `DEMO_STEP_TIMEOUT_SECONDS` | até a cobrança vencer | tempo máximo de uma compra passo a passo parada, de 1 a 300 |
 | `DEMO_RESET_UTC_HOUR` | `7` | hora UTC do reinício diário (`7` = 04:00 em Brasília); `off` desliga |
-| `DEMO_CREDIT` | `off` | `on` mostra a aba "Crédito pré-pago" e liga as rotas `/api/credito*`, a rota de crédito da loja (`GET /consulta`, R$ 0,05) e o razão de crédito do facilitator. Desligado, nada disso existe |
+| `DEMO_CREDIT` | `off` | `on` mostra a aba "Crédito pré-pago" (a primeira, aberta por padrão) e liga as rotas `/api/credito*`, a rota de crédito da loja (`GET /consulta`, R$ 0,05) e o razão de crédito do facilitator. Desligado, nada disso existe |
 | `DEMO_CREDIT_RUNS_PER_IP_PER_HOUR` | `10` | execuções de crédito por IP por hora |
 
 Um valor inválido derruba a subida com o nome da variável na mensagem.

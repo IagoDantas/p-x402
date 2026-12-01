@@ -1718,23 +1718,43 @@ const credit: CreditView = {
 }
 
 const CREDIT_REFUSALS: Record<string, string> = {
-  credito_em_andamento: "O agente já está usando crédito. Espere terminar ou clique em Parar.",
+  credito_em_andamento: "Sua IA já está usando o saldo. Espere terminar ou clique em Parar.",
   limite_invalido: "Escolha um limite entre R$ 5,00 e R$ 50,00.",
 }
 
 const CREDIT_ENDS: Record<string, string> = {
-  limite: "O agente parou: a próxima recarga passaria do limite que você escolheu.",
-  recusada: "O agente parou: você não aprovou a recarga.",
-  expirada: "O agente parou: a recarga esperou aprovação e o tempo acabou.",
-  parada: "Você parou o agente.",
-  reiniciada: "A demo foi reiniciada e o agente parou.",
-  desconectada: "A página se desconectou e o agente parou.",
-  maximo: "O agente parou no máximo de chamadas desta demo.",
-  erro: "O agente parou por um erro.",
+  limite: "A IA parou: a próxima recarga passaria do limite que você escolheu.",
+  recusada: "A IA parou: você não aprovou a recarga.",
+  expirada: "A IA parou: a recarga esperou aprovação e o tempo acabou.",
+  parada: "Você parou a IA.",
+  reiniciada: "A demo foi reiniciada e a IA parou.",
+  desconectada: "A página se desconectou e a IA parou.",
+  maximo: "A IA parou no máximo de consultas desta demo.",
+  erro: "A IA parou por um erro.",
+}
+
+const PER_CALL_TITLE = $("titulo").innerHTML
+const CREDIT_TITLE =
+  'Sua IA paga as APIs que usa <span class="pix">por&nbsp;Pix,</span> sozinha, dentro do limite que você define.'
+
+function tabFromHash(): "compra" | "credito" {
+  return location.hash === "#chamada" ? "compra" : "credito"
 }
 
 function selectTab(tab: "compra" | "credito", focus = false) {
   const onCredit = tab === "credito"
+  $("titulo").innerHTML = onCredit ? CREDIT_TITLE : PER_CALL_TITLE
+  document
+    .querySelector<HTMLAnchorElement>(".skip")
+    ?.setAttribute("href", onCredit ? "#credit-start" : "#cta")
+  const hash = onCredit ? "#credito" : "#chamada"
+  // Only the tab hashes are rewritten; a link to another anchor (#use) keeps its hash.
+  if (
+    location.hash !== hash &&
+    (location.hash === "" || location.hash === "#credito" || location.hash === "#chamada")
+  ) {
+    history.replaceState(null, "", hash)
+  }
   for (const [id, selected] of [
     ["tab-compra", !onCredit],
     ["tab-credito", onCredit],
@@ -1746,6 +1766,7 @@ function selectTab(tab: "compra" | "credito", focus = false) {
   $("cta").hidden = onCredit
   $("cta-hint").hidden = onCredit
   $("lede").hidden = onCredit
+  $("c-honest").hidden = !onCredit
   $("palco").hidden = onCredit
   $("credito").hidden = !onCredit
   if (focus) $(onCredit ? "tab-credito" : "tab-compra").focus()
@@ -1757,8 +1778,7 @@ function onCreditSnapshot(ev: Ev) {
   if (!credit.enabled) {
     credit.enabled = true
     $("tabs").hidden = false
-    const hash = location.hash === "#credito" ? "credito" : "compra"
-    selectTab(hash)
+    selectTab(tabFromHash())
   }
   credit.price = Number(info.preco ?? credit.price)
   credit.deposit = Number(info.deposito ?? credit.deposit)
@@ -1769,7 +1789,10 @@ function onCreditSnapshot(ev: Ev) {
     if (credit.runId !== String(live.runId)) {
       $("c-log").replaceChildren()
       $("c-end").hidden = true
-      setCreditNow("O agente está usando o crédito.", "running")
+      clearChat()
+      credit.price = Number(info.preco ?? credit.price)
+      openingLines(true)
+      setCreditNow("A IA está usando o saldo.", "running")
     }
     credit.runId = String(live.runId)
     credit.running = true
@@ -1787,6 +1810,7 @@ function onCreditSnapshot(ev: Ev) {
     credit.running = false
     credit.waitingUntil = undefined
     $("c-ask").hidden = true
+    $("c-live").hidden = true
     setCreditNow("O resultado desta execução não chegou à página.", "expired")
   }
   renderCredit()
@@ -1804,7 +1828,8 @@ function clearCredit() {
   $("c-log").replaceChildren()
   $("c-end").hidden = true
   $("c-ask").hidden = true
-  setCreditNow("Escolha como o agente recarrega e clique em <b>Começar</b>.", "idle")
+  clearChat()
+  setCreditNow("Escolha como sua IA recarrega e clique em <b>Conectar</b>.", "idle")
   renderCredit()
 }
 
@@ -1824,6 +1849,137 @@ function creditLog(line: string, details: HeaderDetail[] = []) {
   while ($("c-log").children.length > 14) $("c-log").lastElementChild?.remove()
 }
 
+// ---------- the scripted AI conversation (illustrative: no model, every number from the events) ----------
+
+const QUOTE_ALERT = 36.5
+
+interface ChatState {
+  /** Last quote the API answered, as a number, to notice an upward crossing of QUOTE_ALERT. */
+  lastPrice?: number
+  firstQuoteShown: boolean
+}
+const chat: ChatState = { firstQuoteShown: false }
+
+function say(who: "voce" | "ia", markup: string, polite = who === "ia") {
+  $("c-empty").hidden = true
+  const item = el("li", { class: `c-msg ${who === "ia" ? "ai" : "me"}` })
+  const name = el("span", { class: "c-who" }, who === "ia" ? "Sua IA" : "Você")
+  const text = el("span", { class: "c-text" })
+  text.innerHTML = markup
+  item.append(name, text)
+  const list = $("c-msgs")
+  list.append(item)
+  // Long runs: the oldest lines go, the conversation stays readable.
+  while (list.children.length > 24) list.children[1]?.remove()
+  if (polite) announce(`Sua IA: ${text.textContent ?? ""}`)
+}
+
+function clearChat() {
+  chat.lastPrice = undefined
+  chat.firstQuoteShown = false
+  const empty = $("c-empty")
+  empty.hidden = false
+  $("c-msgs").replaceChildren(empty)
+  $("c-live").hidden = true
+}
+
+function openingLines(resumed: boolean) {
+  say(
+    "voce",
+    `Usando a API de cotações, acompanhe a PETR4 pra mim e me avise se passar de ${brl(QUOTE_ALERT * 100)}.`,
+    false,
+  )
+  say(
+    "ia",
+    resumed
+      ? "A página recarregou. Sigo na mesma tarefa, com o mesmo saldo na API."
+      : `Combinado. Essa API cobra ${brl(credit.price)} por consulta. Vou ver o que ela pede.`,
+  )
+}
+
+function quoteOf(ev: Ev): { ativo: string; preco: number } | undefined {
+  const q = record(ev.cotacao)
+  const preco = Number(q.preco)
+  if (typeof q.ativo !== "string" || !Number.isFinite(preco)) return undefined
+  return { ativo: q.ativo, preco }
+}
+
+function chatOnReceipt(ev: Ev) {
+  if (ev.deposito !== undefined) {
+    say(
+      "ia",
+      Number(ev.depositos) === 1
+        ? `Pix de ${brl(ev.deposito)} confirmado (simulado). Agora cada consulta só desconta ${brl(credit.price)} do saldo, sem Pix novo.`
+        : `Recarga confirmada. Já depositei ${brl(ev.depositado)} de ${brl(credit.limit)}. Sigo acompanhando.`,
+    )
+  }
+  const quote = quoteOf(ev)
+  if (quote) {
+    const price = brl(Math.round(quote.preco * 100))
+    if (!chat.firstQuoteShown) {
+      chat.firstQuoteShown = true
+      say(
+        "ia",
+        `${escapeHtml(quote.ativo)} agora: <b>${price}</b>. Te aviso se passar de ${brl(QUOTE_ALERT * 100)}.`,
+      )
+    } else if (
+      chat.lastPrice !== undefined &&
+      chat.lastPrice <= QUOTE_ALERT &&
+      quote.preco > QUOTE_ALERT
+    ) {
+      say(
+        "ia",
+        `Aviso: a ${escapeHtml(quote.ativo)} passou de ${brl(QUOTE_ALERT * 100)}, está em <b>${price}</b>.`,
+      )
+    }
+    chat.lastPrice = quote.preco
+    const live = $("c-live")
+    live.hidden = false
+    live.innerHTML = `<span class="c-who">Sua IA · acompanhando</span><span class="c-text">${escapeHtml(quote.ativo)} <b>${price}</b> · consulta ${Number(ev.n)} · saldo ${brl(ev.saldo)}</span>`
+  }
+}
+
+function chatOnOffer(ev: Ev) {
+  const topUp = ev.motivo === "credit_insufficient"
+  if (!topUp) {
+    say(
+      "ia",
+      `A API respondeu <b>402</b>: pede um depósito de ${brl(ev.amount)} por Pix, que vira saldo para as consultas. Cabe no seu limite, vou pagar.`,
+    )
+  } else if (ev.cabeNoLimite === false) {
+    say(
+      "ia",
+      `O saldo acabou, e mais uma recarga passaria do limite de ${brl(credit.limit)} que você definiu. Vou parar aqui.`,
+    )
+  } else if (credit.topUp === "auto") {
+    say(
+      "ia",
+      `O saldo acabou. Você deixou eu recarregar sozinha até ${brl(credit.limit)}, então vou fazer outro Pix de ${brl(ev.amount)}.`,
+    )
+  }
+  // Approval mode: the question is the approval box, shown on credito.aguardando.
+}
+
+function chatOnEnd(
+  ev: Ev,
+  n: { deposits: number; deposited: number; calls: number; debited: number; balance: number },
+) {
+  $("c-live").hidden = true
+  const stops: Record<string, string> = {
+    limite: `Parei porque mais uma recarga passaria do limite de ${brl(credit.limit)}.`,
+    recusada: "Parei porque você não aprovou a recarga.",
+    expirada: "Parei porque esperei a sua aprovação e o tempo acabou.",
+    parada: "Parei porque você pediu.",
+    reiniciada: "Parei porque a demo foi reiniciada.",
+    desconectada: "Parei porque a página se desconectou.",
+    maximo: "Parei no máximo de consultas desta demo.",
+  }
+  const why = stops[String(ev.status)] ?? "Parei por um erro."
+  return n.calls > 0
+    ? `${why} Fiz <b>${plural(n.calls, "consulta", "consultas")}</b> e gastei <b>${brl(n.debited)}</b>, com <b>${plural(n.deposits, "Pix", "Pix")}</b> de ${brl(credit.deposit)}. Sobrou ${brl(n.balance)} de saldo na API.`
+    : `${why} Não fiz nenhuma consulta paga.`
+}
+
 function onCreditEvent(ev: Ev) {
   if (ev.type === "credito.inicio") {
     clearCredit()
@@ -1831,14 +1987,15 @@ function onCreditEvent(ev: Ev) {
     credit.running = true
     credit.topUp = ev.recarga === "auto" ? "auto" : "aprovar"
     credit.limit = Number(ev.limite)
-    setCreditNow("O agente chama <code>GET /consulta</code> sem crédito.", "running")
-    announce("Crédito pré-pago: o agente começou.")
+    setCreditNow("A IA chama <code>GET /consulta</code> sem saldo.", "running")
+    openingLines(false)
     renderCredit()
     return
   }
   if (ev.runId !== credit.runId) return
   switch (ev.type) {
     case "credito.oferta": {
+      chatOnOffer(ev)
       const topUp = ev.motivo === "credit_insufficient"
       creditLog(
         `<span class="c-st due">402</span> chamada ${Number(ev.n)}: ${
@@ -1855,12 +2012,12 @@ function onCreditEvent(ev: Ev) {
       )
       if (topUp && ev.cabeNoLimite === false) {
         setCreditNow(
-          `<b>402:</b> o crédito acabou e a próxima recarga passaria do limite de ${brl(credit.limit)}.`,
+          `<b>402:</b> o saldo acabou e a próxima recarga passaria do limite de ${brl(credit.limit)}.`,
           "running",
         )
       } else if (topUp && credit.topUp === "auto") {
         setCreditNow(
-          `<b>402:</b> o crédito acabou. O agente recarrega ${brl(ev.amount)} sozinho.`,
+          `<b>402:</b> o saldo acabou. A IA recarrega ${brl(ev.amount)} sozinha.`,
           "running",
         )
       } else if (!topUp) {
@@ -1874,7 +2031,7 @@ function onCreditEvent(ev: Ev) {
     case "credito.pix_enviado":
       hideApproval()
       creditLog(
-        `<span class="c-st sim">Pix simulado</span> o agente paga ${brl(ev.amount)} da conta fictícia`,
+        `<span class="c-st sim">Pix simulado</span> a IA paga ${brl(ev.amount)} da conta fictícia`,
       )
       setCreditNow(`Pagando ${brl(ev.amount)} via Pix (<b>simulado</b>)…`, "running")
       break
@@ -1921,6 +2078,7 @@ function onCreditEvent(ev: Ev) {
       break
     }
     case "credito.recibo":
+      chatOnReceipt(ev)
       credit.calls = Number(ev.n)
       credit.balance = Number(ev.saldo)
       credit.deposits = Number(ev.depositos)
@@ -1954,13 +2112,16 @@ function showApproval(until: number, focus: boolean) {
   credit.waitingUntil = until
   $("c-ask-time").textContent = ""
   $("c-ask").hidden = false
+  $("c-ask-t").textContent =
+    `Seu saldo com a API de cotações acabou. Posso recarregar ${brl(credit.deposit)} por Pix?`
+  $("c-approve").textContent = `Sim, recarregar ${brl(credit.deposit)}`
   setCreditNow(`<b>Esperando você:</b> aprovar a recarga de ${brl(credit.deposit)}?`, "running")
   if (!focus) return
   selectTab("credito")
-  announce("O crédito acabou. Aprove ou recuse a recarga.")
+  announce("Sua IA pergunta: o saldo acabou, posso recarregar? Aprove ou recuse.")
   requestAnimationFrame(() => {
     $("c-approve").focus({ preventScroll: true })
-    $("c-ask").scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" })
+    $("c-ask").scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" })
   })
 }
 
@@ -1983,25 +2144,27 @@ function onCreditEnd(ev: Ev) {
   const tone = ev.status === "limite" || ev.status === "recusada" ? "ok" : "expired"
   setCreditNow(`<b>Fim.</b> ${why}`, tone)
   const end = $("c-end")
+  const summary = el("p", { class: "c-text" })
+  summary.innerHTML = chatOnEnd(ev, { deposits, deposited, calls, debited, balance })
   end.replaceChildren(
-    el("h3", {}, "Extrato desta execução"),
+    el("span", { class: "c-who" }, "Sua IA · resumo"),
+    summary,
+    el("h4", {}, "Extrato desta execução"),
     kv([
       ["Depósitos Pix", `${deposits} (${brl(deposited)})`],
-      ["Chamadas", String(calls)],
+      ["Consultas", String(calls)],
       ["Debitado", brl(debited)],
       ["Saldo na API", brl(balance)],
     ]),
   )
   if (deposits > 0 && calls > 0) {
     const point = el("p", { class: "c-point" })
-    point.innerHTML = `<b>${plural(deposits, "taxa", "taxas")} de Pix</b> para ${plural(calls, "chamada", "chamadas")}. Cobrando um Pix por chamada, ${calls === 1 ? "seria 1 taxa" : `seriam ${calls} taxas`}.`
+    point.innerHTML = `<b>${plural(deposits, "taxa", "taxas")} de Pix</b> para ${plural(calls, "consulta", "consultas")}. Cobrando um Pix por consulta, ${calls === 1 ? "seria 1 taxa" : `seriam ${calls} taxas`}.`
     end.append(point)
   }
   if (has) end.append(el("p", { class: "hint" }, "Números do extrato do facilitador."))
   end.hidden = false
-  announce(
-    `Fim. ${why} ${plural(deposits, "depósito", "depósitos")}, ${plural(calls, "chamada", "chamadas")}.`,
-  )
+  announce(`Sua IA: ${summary.textContent ?? ""}`)
   // The Stop button the visitor may be on is hidden now.
   if (
     document.activeElement === document.body ||
@@ -2027,26 +2190,32 @@ function renderCredit() {
         ? `Recarga automática até ${brl(credit.limit)}.`
         : "Recarga só com a sua aprovação."
       : `Depósito de ${brl(credit.deposit)} por vez, ${brl(credit.price)} por chamada. O Pix é simulado.`
+  const mode = credit.running ? credit.topUp : creditTopUpChoice()
+  $("c-limits").innerHTML =
+    mode === "auto"
+      ? `Primeiro depósito: ${brl(credit.deposit)} por Pix (simulado). Quando o saldo acabar, ela recarrega ${brl(credit.deposit)} sozinha, até <b>${brl(limit)}</b> no total. Cada consulta custa ${brl(credit.price)}.`
+      : `Primeiro depósito: ${brl(credit.deposit)} por Pix (simulado). Quando o saldo acabar, ela pergunta antes de recarregar, até <b>${brl(limit)}</b> no total. Cada consulta custa ${brl(credit.price)}.`
   $("c-calls").textContent = String(credit.calls)
   $("c-balance").textContent = brl(credit.balance)
   const bar = $("c-balance-bar")
   bar.style.transform = `scaleX(${Math.min(1, credit.balance / credit.deposit)})`
   bar.classList.toggle("low", credit.balance < credit.deposit * 0.2)
-  $("c-credit-line").textContent = `Crédito nesta API: ${brl(credit.balance)}`
+  $("c-credit-line").textContent = `Saldo nesta API: ${brl(credit.balance)}`
   $("c-deposit-label").textContent = `Depositado: ${brl(credit.deposited)} de ${brl(limit)}`
   const deposit = $("c-deposit-bar")
   deposit.style.transform = `scaleX(${Math.min(1, credit.deposited / limit)})`
   $("c-sub").textContent =
     credit.deposits === 0
       ? "Nenhum depósito ainda."
-      : `${plural(credit.deposits, "depósito", "depósitos")} via Pix, ${plural(credit.calls, "chamada", "chamadas")} sem Pix novo.`
+      : `${plural(credit.deposits, "depósito", "depósitos")} via Pix, ${plural(credit.calls, "consulta", "consultas")} sem Pix novo.`
   $("c-payer-balance").textContent = brl(state.balances.pagador)
   $("c-merchant-balance").textContent = brl(state.balances.recebedor)
 }
 
 function creditLimitChoice(): number {
   if (creditTopUpChoice() === "aprovar") return credit.maxLimit
-  return Number($<HTMLSelectElement>("credit-limit").value) || credit.maxLimit
+  const picked = document.querySelector<HTMLInputElement>('input[name="limite"]:checked')
+  return Number(picked?.value) || credit.maxLimit
 }
 
 function creditTopUpChoice(): "aprovar" | "auto" {
@@ -2072,6 +2241,11 @@ async function creditCommand(path: string, body: unknown) {
 
 $("tab-compra").addEventListener("click", () => selectTab("compra"))
 $("tab-credito").addEventListener("click", () => selectTab("credito"))
+window.addEventListener("hashchange", () => {
+  if (credit.enabled && (location.hash === "#chamada" || location.hash === "#credito")) {
+    selectTab(tabFromHash())
+  }
+})
 $("tabs").addEventListener("keydown", (event) => {
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
   event.preventDefault()
@@ -2088,18 +2262,32 @@ $("credit-start").addEventListener("click", () => {
   }).then((ok) => {
     creditStarting = false
     renderCredit()
-    if (ok) requestAnimationFrame(() => $("credit-stop").focus({ preventScroll: true }))
+    if (!ok) return
+    requestAnimationFrame(() => {
+      $("credit-stop").focus({ preventScroll: true })
+      const top = $("c-chat").getBoundingClientRect().top
+      if (top > window.innerHeight * 0.6) {
+        $("c-chat").scrollIntoView({
+          block: "start",
+          behavior: reducedMotion() ? "auto" : "smooth",
+        })
+      }
+    })
   })
 })
 $("credit-stop").addEventListener("click", () => void creditCommand("/api/credito/parar", {}))
 $("c-approve").addEventListener("click", () => {
   hideApproval()
   $("credit-stop").focus({ preventScroll: true })
-  void creditCommand("/api/credito/aprovar", {})
+  void creditCommand("/api/credito/aprovar", {}).then((ok) => {
+    if (ok) say("voce", "Sim, pode recarregar.", false)
+  })
 })
 $("c-refuse").addEventListener("click", () => {
   hideApproval()
-  void creditCommand("/api/credito/recusar", {})
+  void creditCommand("/api/credito/recusar", {}).then((ok) => {
+    if (ok) say("voce", "Não, pode parar.", false)
+  })
 })
 document.querySelectorAll<HTMLInputElement>('input[name="recarga"]').forEach((input) => {
   input.addEventListener("change", renderCredit)
@@ -2110,9 +2298,10 @@ $("credit-limit").addEventListener("change", () => {
   if (auto) auto.checked = true
   renderCredit()
 })
+
 setInterval(() => {
   if (credit.waitingUntil === undefined) return
-  $("c-ask-time").textContent = `Sem resposta, o agente para em ${countdown(credit.waitingUntil)}.`
+  $("c-ask-time").textContent = `Sem resposta, eu paro em ${countdown(credit.waitingUntil)}.`
 }, 250)
 
 renderSpent()

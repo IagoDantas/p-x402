@@ -27,9 +27,10 @@
     <h1 id="titulo">Uma API cobra R$&nbsp;5,00 <span class="pix">por&nbsp;Pix.</span> Um agente paga sozinho e recebe o relatório na hora, sem cadastro e sem chave de API.</h1>
     <p class="lede" id="lede">Clique e acompanhe os quatro momentos da compra, com o dinheiro passando de quem compra para quem vende.</p>
     <div class="tabs" id="tabs" role="tablist" aria-label="Modo da demo" hidden>
-      <button class="tab" id="tab-compra" type="button" role="tab" aria-selected="true" aria-controls="palco">Pagar por chamada</button>
       <button class="tab" id="tab-credito" type="button" role="tab" aria-selected="false" aria-controls="credito" tabindex="-1">Crédito pré-pago</button>
+      <button class="tab" id="tab-compra" type="button" role="tab" aria-selected="true" aria-controls="palco">Pagar por chamada</button>
     </div>
+    <p class="c-honest" id="c-honest" hidden><b>Como ler esta demo:</b> a conversa é ilustrativa, sem um modelo de IA por trás. O Pix é simulado. Os saldos, os débitos e os recibos são reais, do facilitador.</p>
     <div class="cta" id="cta" tabindex="-1">
       <button class="btn btn-primary" id="buy" type="button" disabled>Ver a compra acontecer</button>
       <button class="btn btn-ghost" id="start-steps" type="button" disabled>Fazer passo a passo</button>
@@ -97,37 +98,79 @@
   </main>
 
   <section id="credito" class="stage credit" role="tabpanel" aria-labelledby="tab-credito" tabindex="-1" hidden>
-    <h2 class="credit-h">Um Pix de R$&nbsp;5,00, cem chamadas de R$&nbsp;0,05</h2>
-    <p class="credit-lede">O agente deposita uma vez nesta API e cada chamada desconta do saldo, sem um Pix novo.</p>
-    <fieldset class="credit-choice" id="credit-choice">
-      <legend>Quando o crédito acabar, o agente…</legend>
-      <label class="opt">
-        <input type="radio" name="recarga" value="aprovar" checked>
-        <span><b>Pede aprovação</b><span class="opt-d">Espera você aprovar cada recarga.</span></span>
-      </label>
-      <label class="opt">
-        <input type="radio" name="recarga" value="auto">
-        <span><b>Recarrega sozinho até um limite</b><span class="opt-d">R$&nbsp;5,00 por vez, até
-          <select id="credit-limit" aria-label="Limite total de depósitos">
-            <option value="1000">R$ 10,00</option>
-            <option value="2000">R$ 20,00</option>
-            <option value="5000" selected>R$ 50,00</option>
-          </select></span></span>
-      </label>
-    </fieldset>
-    <div class="cta credit-cta">
-      <button class="btn btn-primary" id="credit-start" type="button" disabled>Começar</button>
-      <button class="btn btn-ghost" id="credit-stop" type="button" hidden>Parar</button>
+    <h2 class="credit-h">Conecte sua IA a um saldo Pix. Ela paga a API sozinha.</h2>
+    <p class="credit-lede">Um Pix de R$&nbsp;5,00 vira saldo numa API de cotações. Cada consulta custa R$&nbsp;0,05 e só desconta do saldo, sem um Pix novo.</p>
+
+    <div class="c-connect">
+      <h3 class="c-step"><span class="c-step-n" aria-hidden="true">1</span>Conectar sua IA ao p-x402</h3>
+      <fieldset class="credit-choice" id="credit-choice">
+        <legend>Quando o saldo acabar, sua IA…</legend>
+        <label class="opt">
+          <input type="radio" name="recarga" value="aprovar" checked>
+          <span><b>Pede aprovação</b><span class="opt-d">Pergunta a você antes de cada recarga.</span></span>
+        </label>
+        <div class="opt opt-auto">
+          <label class="opt-main">
+            <input type="radio" name="recarga" value="auto">
+            <span><b>Recarrega sozinha até um limite</b><span class="opt-d">R$&nbsp;5,00 por vez, até:</span></span>
+          </label>
+          <div class="seg" id="credit-limit" role="radiogroup" aria-label="Limite total de depósitos">
+            <label><input type="radio" name="limite" value="1000"><span>R$ 10,00</span></label>
+            <label><input type="radio" name="limite" value="2000"><span>R$ 20,00</span></label>
+            <label><input type="radio" name="limite" value="5000" checked><span>R$ 50,00</span></label>
+          </div>
+        </div>
+      </fieldset>
+      <p class="c-limits" id="c-limits">Primeiro depósito: R$&nbsp;5,00 por Pix (simulado).</p>
+      <div class="cta credit-cta">
+        <button class="btn btn-primary" id="credit-start" type="button" disabled>Conectar e pedir a tarefa</button>
+        <button class="btn btn-ghost" id="credit-stop" type="button" hidden>Parar</button>
+      </div>
+      <p class="cta-hint" id="credit-hint">Conectando à demo…</p>
     </div>
-    <p class="cta-hint" id="credit-hint">Conectando à demo…</p>
+
+    <div class="c-grid">
+      <section class="c-chat" id="c-chat" aria-labelledby="c-chat-title" tabindex="-1">
+        <h3 class="c-step" id="c-chat-title"><span class="c-step-n" aria-hidden="true">2</span>Pedir e deixar pagar</h3>
+        <p class="c-chat-tag">Conversa ilustrativa · sem IA de verdade</p>
+        <ol class="c-msgs" id="c-msgs" aria-label="Conversa com a IA (ilustrativa)">
+          <li class="c-empty" id="c-empty">Conecte acima e a conversa começa aqui.</li>
+        </ol>
+        <p class="c-msg ai c-live" id="c-live" hidden></p>
+        <div class="c-msg ai c-ask" id="c-ask" hidden>
+          <p class="c-ask-t" id="c-ask-t">Seu saldo com a API de cotações acabou. Posso recarregar R$&nbsp;5,00 por Pix?</p>
+          <div class="replay-actions">
+            <button class="btn btn-primary" id="c-approve" type="button">Sim, recarregar R$ 5,00</button>
+            <button class="btn btn-ghost" id="c-refuse" type="button">Não</button>
+          </div>
+          <p class="hint" id="c-ask-time"></p>
+        </div>
+        <div class="c-msg ai c-end" id="c-end" hidden></div>
+      </section>
+
+      <div class="tape c-under">
+        <h3 class="c-under-h">O que aconteceu por baixo</h3>
+        <div class="now" id="c-now" aria-hidden="true">Escolha como sua IA recarrega e clique em <b>Conectar</b>.</div>
+        <div class="c-count">
+          <p class="c-big"><span id="c-calls">0</span> <span class="c-unit">consultas pagas</span></p>
+          <p class="c-bal">Saldo na API: <b id="c-balance">R$ 0,00</b></p>
+          <div class="c-meter" aria-hidden="true"><span id="c-balance-bar"></span></div>
+          <p class="hint" id="c-sub">Nenhum depósito ainda.</p>
+        </div>
+        <details class="c-tech">
+          <summary>Ver as trocas HTTP decodificadas (402, assinatura, recibo)</summary>
+          <ol class="c-log" id="c-log" aria-label="Trocas decodificadas"></ol>
+        </details>
+      </div>
+    </div>
 
     <div class="parties">
       <article class="party" aria-labelledby="c-buyer-title">
         <p class="party-k">Quem compra</p>
-        <h3 id="c-buyer-title">Agente<span class="wide"> (um programa)</span></h3>
+        <h3 id="c-buyer-title">Sua IA<span class="wide"> (um programa da demo)</span></h3>
         <p class="money"><span id="c-payer-balance">R$ 100,00</span></p>
         <p class="party-l">saldo fictício no banco</p>
-        <p class="party-meta" id="c-credit-line">Crédito nesta API: R$ 0,00</p>
+        <p class="party-meta" id="c-credit-line">Saldo nesta API: R$ 0,00</p>
         <div class="meter" aria-hidden="true"><span id="c-deposit-bar"></span></div>
         <p class="party-meta" id="c-deposit-label">Depositado: R$ 0,00</p>
       </article>
@@ -143,26 +186,6 @@
         <p class="party-l">recebido via Pix</p>
         <p class="party-meta"><code>GET /consulta</code> custa R$ 0,05</p>
       </article>
-    </div>
-
-    <div class="tape">
-      <div class="now" id="c-now" aria-hidden="true">Escolha como o agente recarrega e clique em <b>Começar</b>.</div>
-      <div class="c-count">
-        <p class="c-big"><span id="c-calls">0</span> <span class="c-unit">chamadas</span></p>
-        <p class="c-bal">Crédito: <b id="c-balance">R$ 0,00</b></p>
-        <div class="c-meter" aria-hidden="true"><span id="c-balance-bar"></span></div>
-        <p class="hint" id="c-sub">Nenhum depósito ainda.</p>
-      </div>
-      <div class="c-ask" id="c-ask" hidden>
-        <p class="c-ask-t"><b>402: o crédito acabou.</b> A API pede uma recarga de R$&nbsp;5,00.</p>
-        <div class="replay-actions">
-          <button class="btn btn-primary" id="c-approve" type="button">Aprovar recarga de R$ 5,00</button>
-          <button class="btn btn-ghost" id="c-refuse" type="button">Não aprovar</button>
-        </div>
-        <p class="hint" id="c-ask-time"></p>
-      </div>
-      <div class="c-end" id="c-end" hidden></div>
-      <ol class="c-log" id="c-log" aria-label="Trocas decodificadas"></ol>
     </div>
   </section>
 
@@ -221,6 +244,67 @@ const r = await pagar("https://api.exemplo.com/relatorio")</code></pre>
         </details>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="use" id="use" aria-labelledby="use-title">
+  <div class="shell">
+    <h2 id="use-title">Use no seu projeto</h2>
+    <p class="use-lede">Os dois exemplos abaixo são do <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/inicio-rapido.md">início rápido</a>, sem cortes. Rodam com o PSP mock, sem conta em banco nenhum. Também há SDK em Python.</p>
+    <div class="use-grid">
+      <div>
+        <h3>Quem vende: cobre por uma rota</h3>
+        <pre class="code snippet"><code>import { type Px402Variables, pixPaywall } from "@p-x402/server/hono"
+import { Hono } from "hono"
+
+const app = new Hono&lt;{ Variables: Px402Variables }&gt;()
+
+const pix = pixPaywall({
+  facilitatorUrl: process.env.PX402_FACILITATOR_URL ?? "http://localhost:4020",
+  token: process.env.PX402_MERCHANT_TOKEN ?? "",
+})
+
+// R$ 5,00 por chamada. O valor é sempre em centavos.
+app.get("/relatorio", pix({ amount: "500", description: "Relatório de vendas" }), (c) =&gt; {
+  const pagamento = c.get("px402") // { chargeId, amount }
+  return c.json({ relatorio: "conteúdo pago", pagoCom: pagamento.chargeId })
+})
+
+export default { port: 4021, fetch: app.fetch }</code></pre>
+      </div>
+      <div>
+        <h3>Quem compra: pague sem cadastro</h3>
+        <pre class="code snippet"><code>import { simulatePayer, wrapFetch } from "@p-x402/client"
+
+const pagar = wrapFetch(fetch, {
+  // Em desenvolvimento: pede ao facilitator para marcar a cobrança como paga.
+  payer: simulatePayer({ facilitatorUrl: "http://localhost:4020" }),
+  policy: {
+    maxPerRequest: 1000, // no máximo R$ 10,00 por chamada
+    maxTotal: 5000, // no máximo R$ 50,00 no total
+    allowedOrigins: ["localhost:4021"], // só paga para esta API
+  },
+  onPayment: (e) =&gt; console.log("pagou", e.amount, "centavos, cobrança", e.chargeId),
+})
+
+const resposta = await pagar("http://localhost:4021/relatorio")
+console.log(resposta.status, await resposta.json())
+console.log("recibo:", resposta.headers.get("PAYMENT-RESPONSE"))
+console.log("gasto até agora:", pagar.spent, "centavos")</code></pre>
+      </div>
+    </div>
+    <h3 class="use-docs-h">Documentação</h3>
+    <ul class="use-docs">
+        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/inicio-rapido.md">Início rápido</a><span>vender e comprar em TypeScript e Python, com o PSP mock</span></li>
+        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/protocolo.md">Protocolo</a><span>headers, campos, endpoints e códigos de erro</span></li>
+        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/arquitetura.md">Arquitetura</a><span>componentes e diagramas de sequência</span></li>
+        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/facilitator.md">Facilitator</a><span>variáveis de ambiente, armazenamento, webhook e limites</span></li>
+        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/prepaid-credit.md">Crédito pré-pago</a><span>o saldo desta demo, guia e contrato (em inglês)</span></li>
+        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/for-agents.md">Para agentes</a><span>como uma IA paga ou vende com o p-x402 (em inglês)</span></li>
+        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/README.md">README</a><span>visão geral do projeto</span></li>
+        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/llms.txt">llms.txt</a><span>índice dos documentos para modelos de linguagem</span></li>
+    </ul>
+    <p class="use-repo"><a class="btn btn-primary" href="https://github.com/IagoDantas/p-x402">Ver o código no GitHub</a></p>
   </div>
 </section>
 

@@ -6,6 +6,8 @@ import { createDemoWeb } from "../src/app"
 import { readConfig } from "../src/config"
 import { ADMIN, count, has, ORIGIN, openEvents, type SseMessage, sessionId, setup } from "./helpers"
 
+const record = (value: unknown) => (value ?? {}) as Record<string, unknown>
+
 const credit = { credit: true, creditCallIntervalMs: 0 } as const
 const fim = has("credito.fim")
 const endOf = (all: SseMessage[]) => all.find((m) => m.event === "credito.fim")?.data
@@ -84,6 +86,9 @@ describe("credit run, automatic top-up", () => {
     expect(receipts).toHaveLength(300)
     expect(receipts.every((r) => r.debitado === "5")).toBe(true)
     expect(receipts[0]).toMatchObject({ n: 1, saldo: "495", deposito: "500" })
+    // Each receipt carries the quote GET /consulta answered with, for the page's scripted chat.
+    expect(receipts.every((r) => record(r.cotacao).ativo === "PETR4")).toBe(true)
+    expect(receipts.every((r) => /^\d+\.\d{2}$/.test(String(record(r.cotacao).preco)))).toBe(true)
     expect(receipts[99]).toMatchObject({ n: 100, saldo: "0" })
     expect(receipts[100]).toMatchObject({ n: 101, saldo: "495", deposito: "500" })
 
