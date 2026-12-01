@@ -10,70 +10,69 @@
 
 ---
 
-## 1. Problema · 0:00–0:15
+## 1. Problema · 0:00–0:12
 
-> "As IAs já conseguem trabalhar sozinhas, mas quando uma API cobra, elas travam: precisam de cadastro, cartão e chave de acesso. E o padrão mundial de pagamento entre máquinas, o x402, não aceita Pix."
->
-> "O p-x402 resolve isso. Olha ele funcionando."
+> "As IAs já conseguem trabalhar sozinhas, mas quando uma API cobra, elas travam: precisam de cadastro, cartão e chave de acesso. E o padrão de pagamento entre máquinas, o x402, não aceita Pix. O p-x402 resolve isso. Olha ele funcionando."
 
 _Corte para a tela._
 
-## 2. Conectar a IA · 0:15–0:35
+## 2. Conectar a IA · 0:12–0:25
 
-_Tela: demo pública, aba "Crédito pré-pago", título "Conecte sua IA a um saldo Pix. Ela paga a API sozinha." e o passo **1 · Conectar sua IA ao p-x402**._
+_Tela: demo pública, aba "Crédito pré-pago", passo **1 · Conectar sua IA ao p-x402**._
 
-> "Aqui eu conecto a minha IA a um saldo Pix. Ela vai usar uma API de cotações que cobra 5 centavos por consulta.
-> Eu escolho o que ela faz quando o saldo acabar: me pede aprovação, ou recarrega sozinha até um limite que eu defino."
+> "Eu conecto a minha IA a um saldo Pix e defino a regra: quando o saldo acabar, ela me pede aprovação antes de recarregar."
 
-_Ação: escolher **"Pede aprovação"**. Clicar em **"Conectar e pedir a tarefa"**._
+_Ação: escolher **"Pede aprovação"** e clicar em **"Conectar e pedir a tarefa"**. O pedido aparece no chat: acompanhar a PETR4 numa API que cobra R$ 0,05 por consulta._
 
-## 3. A IA paga sozinha · 0:35–1:25
+## 3. Primeira chamada: o 402 e o depósito · 0:25–1:05
 
-_Tela: passo **2 · Pedir e deixar pagar**. Acima do chat, a tarefa: "acompanhar a cotação da PETR4 numa API que cobra R$ 0,05 por consulta". O pedido aparece no chat: "Acompanhe a PETR4 pra mim na API de cotações, dentro do limite que eu defini. Me avise toda vez que ela cruzar o preço de agora, pra cima ou pra baixo."_
+_Tela: o chat ("A API respondeu **402** …") e, ao lado, abrir **"Ver as trocas HTTP decodificadas"** na primeira troca: o 402 com o header `PAYMENT-REQUIRED` decodificado._
 
-> "Eu peço a tarefa, e a IA vai sozinha."
+> "Como funciona por baixo: a IA chama a API sem pagar nada, e a API responde **402, pagamento necessário**. Junto vem, no header, o preço por consulta, 5 centavos, e uma cobrança Pix de 5 reais para abrir um saldo."
 
-_Tela: a IA responde "Combinado. Essa API cobra R$ 0,05 por consulta, então vou pagar do saldo que você me deu." e depois "A API respondeu **402**: pede um depósito de R$ 5,00 por Pix, que vira saldo para as consultas."_
+> "Antes de pagar, o SDK do lado da IA confere tudo: se o valor cabe no limite que eu dei e se quem está cobrando é a API que ela chamou. Se não bater, ele não paga."
 
-> "A API responde 402, pagamento necessário, e pede um depósito de 5 reais por Pix. Pagar um Pix por consulta de 5 centavos não compensa, a tarifa do Pix sai mais cara que a consulta.
-> Então a IA faz um Pix só, e ele vira saldo nessa API…"
+_Tela: "Pix de R$ 5,00 confirmado (simulado)"; do lado de quem vende, R$ 5,00 recebidos via Pix._
 
-_Tela: "Pix de R$ 5,00 confirmado (simulado)". Ao lado, em "O que aconteceu por baixo": o contador de consultas subindo e o saldo na API descendo. Do lado de quem vende, R$ 5,00 recebidos via Pix._
+> "Aí a IA paga o Pix. O PSP do vendedor, aqui o AbacatePay em modo de teste, confirma o pagamento para o **facilitador**, o serviço que fala com o PSP e guarda o saldo de cada cliente.
+> O dinheiro cai direto na conta de quem vende. O facilitador só anota quanto de saldo a IA tem com aquela API."
 
-> "…e daí em diante cada consulta só desconta do saldo, sem Pix novo e sem me perguntar nada."
+## 4. As consultas: uma assinatura em vez de um Pix · 1:05–1:40
 
-_Tela: a IA dá o preço de referência ("PETR4 agora: R$ …") e avisa quando a cotação cruza esse valor._
+_Tela: o contador de consultas subindo e o saldo descendo. Abrir uma troca decodificada de uma consulta: o `PAYMENT-SIGNATURE` (o voucher) no pedido e o `PAYMENT-RESPONSE` (o recibo) na resposta._
 
-## 4. Recarga e resumo · 1:25–1:55
+> "Daqui pra frente não tem mais Pix. Quando a IA abriu o saldo, ela criou um par de chaves, e o saldo ficou ligado à chave pública dela.
+> Em cada consulta, ela manda um **voucher assinado** com a chave privada: qual API, qual endereço, o valor máximo, a hora e um número único."
 
-_Tela: o saldo acaba. No chat: "Seu saldo com a API de cotações acabou. Posso recarregar R$ 5,00 por Pix?" com **"Sim, recarregar R$ 5,00"** e **"Não"**._
+> "A API pede ao facilitador pra debitar 5 centavos. Ele confere a assinatura, desconta do saldo e a API responde **200**, com os dados e um **recibo** com o débito e o saldo que sobrou.
+> Como cada voucher tem um número único, ninguém consegue reaproveitar o mesmo pagamento duas vezes."
 
-> "Quando o saldo acaba, ela me pede pra recarregar, porque foi assim que eu configurei. No outro modo, ela recarregava sozinha até o limite."
+_Tela: a IA dando a cotação e avisando quando a PETR4 cruza o preço de referência._
 
-_Ação: clicar em **"Sim, recarregar R$ 5,00"**. Deixar rodar até o saldo acabar de novo e clicar em **"Não"**: a IA termina sozinha._
+## 5. Recarga e resumo · 1:40–2:05
 
-_Tela: o resumo da IA ("Terminei: … Fiz N consultas, vi N cruzamentos do preço de referência e gastei R$ …, com 2 Pix de R$ 5,00"), o extrato da execução e a frase: "**2 taxas de Pix** para 200 consultas. Cobrando um Pix por consulta, seriam 200 taxas."_
+_Tela: o saldo acaba. No chat: "Seu saldo com a API de cotações acabou. Posso recarregar R$ 5,00 por Pix?"._
 
-> "Duzentas consultas, dois Pix. É isso que torna viável cobrar centavos."
+> "Quando o saldo acaba, a API responde 402 de novo, agora com saldo insuficiente e uma nova cobrança de recarga. Como eu pedi aprovação, a IA me pergunta antes de pagar."
 
-_Os números da fala precisam bater com os da tela. Ajuste a fala ao que aparecer na gravação._
+_Ação: clicar em **"Sim, recarregar R$ 5,00"**. Quando o saldo acabar de novo, clicar em **"Não"**: a IA termina com o resumo e o extrato._
 
-## 5. Por baixo e para quem desenvolve · 1:55–2:35
+_Tela: "**2 taxas de Pix** para N consultas. Cobrando um Pix por consulta, seriam N taxas."_
 
-_Tela: clicar em **"Ver as trocas HTTP decodificadas (402, assinatura, recibo)"** e mostrar uma troca: o 402 com a cobrança Pix e um recibo com débito e saldo._
+> "Duzentas consultas, dois Pix. Cobrando um Pix por consulta, seriam duzentas taxas. É isso que torna viável vender dados por centavos."
 
-> "Por baixo, é o padrão x402 com o Pix como meio de pagamento. A API responde 402 com a cobrança, a IA confere o valor e o limite que eu dei, paga, e cada consulta leva uma assinatura que desconta do saldo, com recibo.
-> O dinheiro cai direto na conta de quem vende. O p-x402 não guarda dinheiro de ninguém."
+_Ajustar os números da fala ao que aparecer na tela._
 
-_Tela: rolar até **"Use no seu projeto"** e mostrar os cartões "Quem vende: cobre por uma rota" e "Quem compra: pague sem cadastro"._
+## 6. Para quem desenvolve · 2:05–2:35
 
-> "Pra quem vende, são poucas linhas pra cobrar numa rota. Pra quem compra, uma função que paga sozinha dentro de um limite. Tem SDK em TypeScript e em Python."
+_Tela: rolar até **"Use no seu projeto"**: o cartão "Quem vende" e o cartão "Quem compra"._
 
-_Opcional, se sobrar tempo: um corte rápido da aba **"Pagar por chamada"**, para APIs mais caras, um Pix por pedido._
+> "Pra quem vende, cobrar numa rota é uma linha: o preço e, se quiser saldo, o valor do depósito. Pra quem compra, uma função no lugar do `fetch`, que paga sozinha dentro dos limites.
+> Tudo segue o x402 versão 2, com o Pix como meio de pagamento, e tem SDK em TypeScript e Python. O código e a documentação estão no GitHub."
 
 _O pagamento é simulado no modo de teste do PSP, como pede o regulamento. A tela já avisa "Pix simulado" e "conversa ilustrativa"; não precisa falar._
 
-## 6. Fechamento · 2:35–2:55
+## 7. Fechamento · 2:35–2:55
 
 > "O mundo já decidiu como as máquinas vão pagar."
 > "A gente quer que o Brasil pague com Pix."
@@ -89,11 +88,12 @@ _Tela final (5 s):_ **p-x402-demo.fly.dev** · **p-x402.com** · **github.com/Ia
 - [ ] Gravar a tela primeiro, com a demo pública em sessão limpa (botão **"Começar de novo"**, ao lado de Conectar), e encaixar as falas depois
 - [ ] Cada sessão deposita no máximo R$ 50 e cada endereço roda o crédito no máximo 10 vezes por hora: evite muitos ensaios na mesma rede logo antes da gravação final
 - [ ] Conferir os números da cena 4 na gravação e ajustar a fala
-- [ ] Cronometrar: se passar de 3:00, cortar primeiro a fala sobre o x402 (cena 5)
+- [ ] Cronometrar: se passar de 3:00, encurtar primeiro a cena 6 e a segunda fala da cena 3
 - [ ] Vídeo acessível sem login (YouTube não listado, Loom ou Drive público)
 
 ## Lembretes
 
+- Termos técnicos: "voucher assinado" (não "token"), "facilitador" (o serviço do projeto que fala com o PSP e guarda o razão do saldo, sem guardar dinheiro), "recibo" (o header `PAYMENT-RESPONSE`).
 - Não chamar o produto de "Pix". O certo é "p-x402, que usa Pix" (a marca é do BCB).
 - O saldo é **com cada API** (cada vendedor), não um saldo único para qualquer API. Não dizer "um saldo paga tudo".
 - O saldo que sobra não é devolvido pelo protocolo. Não prometer devolução.
