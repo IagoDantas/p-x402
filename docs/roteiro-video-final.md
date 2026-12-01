@@ -63,22 +63,31 @@ _Tela: "**2 taxas de Pix** para N consultas. Cobrando um Pix por consulta, seria
 
 _Ajustar os números da fala ao que aparecer na tela._
 
-## 6. Para quem desenvolve · 2:05–2:35
+## 6. Como funciona, para quem desenvolve · 2:05–2:45
 
-_Tela: rolar até **"Use no seu projeto"**: o cartão "Quem vende" e o cartão "Quem compra"._
+_Tela: rolar até **"Use no seu projeto"**. Primeiro o cartão "Quem vende: cobre por uma rota", destacando a linha `pix({ amount: "500" … })`._
 
-> "Pra quem vende, cobrar numa rota é uma linha: o preço e, se quiser saldo, o valor do depósito. Pra quem compra, uma função no lugar do `fetch`, que paga sozinha dentro dos limites.
-> Tudo segue o x402 versão 2, com o Pix como meio de pagamento, e tem SDK em TypeScript e Python. O código e a documentação estão no GitHub."
+> "O p-x402 tem três peças. A primeira fica na API de quem vende: um middleware. Você coloca ele na rota e diz o preço. A partir daí, quem chamar sem pagar recebe o 402 com a cobrança, e quem chamar com pagamento válido recebe os dados. Se quiser saldo pré-pago, é só dizer também o valor do depósito."
+
+_Tela: o diagrama ou o texto "Quem fala com quem" da seção "Para quem desenvolve"._
+
+> "A segunda peça é o facilitador. É ele que fala com o banco: cria a cobrança Pix, recebe a confirmação do pagamento, confere os vouchers e guarda o saldo de cada cliente. Quem vende roda o próprio facilitador, com a própria conta no banco, então o dinheiro nunca passa pela gente."
+
+_Tela: o cartão "Quem compra: pague sem cadastro", destacando `wrapFetch` e o bloco `policy`._
+
+> "A terceira fica do lado de quem compra, que é a IA. É uma função que substitui o `fetch` comum. Quando recebe um 402, ela lê a cobrança, confere os limites de gasto e para quem está pagando, paga, e repete o pedido sozinha. Pra IA, é só mais uma chamada de internet."
+
+> "Tudo isso segue o x402 versão 2, o mesmo padrão que já funciona com cripto, só que com o Pix no lugar. Tem SDK em TypeScript e em Python, e o código está aberto no GitHub."
 
 _O pagamento é simulado no modo de teste do PSP, como pede o regulamento. A tela já avisa "Pix simulado" e "conversa ilustrativa"; não precisa falar._
 
-## 7. Fechamento · 2:35–2:55
+## 7. Fechamento · 2:45–3:00
 
 > "O mundo já decidiu como as máquinas vão pagar."
 > "A gente quer que o Brasil pague com Pix."
 > "Esse é o p-x402. Testa a demo no link aqui embaixo."
 
-_Tela final (5 s):_ **p-x402-demo.fly.dev** · **p-x402.com** · **github.com/IagoDantas/p-x402**
+_Tela final (3 s):_ **p-x402-demo.fly.dev** · **p-x402.com** · **github.com/IagoDantas/p-x402**
 
 ---
 
@@ -88,7 +97,7 @@ _Tela final (5 s):_ **p-x402-demo.fly.dev** · **p-x402.com** · **github.com/Ia
 - [ ] Gravar a tela primeiro, com a demo pública em sessão limpa (botão **"Começar de novo"**, ao lado de Conectar), e encaixar as falas depois
 - [ ] Cada sessão deposita no máximo R$ 50 e cada endereço roda o crédito no máximo 10 vezes por hora: evite muitos ensaios na mesma rede logo antes da gravação final
 - [ ] Conferir os números da cena 4 na gravação e ajustar a fala
-- [ ] Cronometrar: se passar de 3:00, encurtar primeiro a cena 6 e a segunda fala da cena 3
+- [ ] Cronometrar: se passar de 3:00, encurtar primeiro a cena 5 (a fala sobre o 402 de recarga) e a última fala da cena 6
 - [ ] Vídeo acessível sem login (YouTube não listado, Loom ou Drive público)
 
 ## Lembretes
