@@ -257,7 +257,10 @@ const REFUSALS: Record<string, string> = {
   nada_aguardando: "Esse passo não está esperando um clique agora.",
   nada_para_reusar: "Não há um pagamento concluído para reenviar. Faça uma compra primeiro.",
   sessoes_esgotadas: "A demo está cheia agora. Tente de novo em alguns minutos.",
-  compra_em_andamento: "Espere a compra em andamento terminar e tente de novo.",
+  compra_em_andamento:
+    "Algo ainda está rodando: espere a compra ou a IA terminar (ou clique em Parar) e tente de novo.",
+  sessao_invalida: "A demo não reconheceu esta sessão. Recarregue a página e tente de novo.",
+  erro_inesperado: "A demo teve um erro inesperado. Tente de novo em alguns segundos.",
 }
 
 async function command(path: string, body: unknown) {
@@ -1717,9 +1720,26 @@ const credit: CreditView = {
   shownCalls: 0,
 }
 
-const CREDIT_REFUSALS: Record<string, string> = {
-  credito_em_andamento: "Sua IA já está usando o saldo. Espere terminar ou clique em Parar.",
-  limite_invalido: "Escolha um limite entre R$ 5,00 e R$ 50,00.",
+function creditRefusal(code: string, retryAfter: number | undefined): string | undefined {
+  const wait =
+    retryAfter && retryAfter > 0
+      ? ` Tente de novo em ${retryAfter < 90 ? `${Math.ceil(retryAfter)} s` : `${Math.ceil(retryAfter / 60)} min`}.`
+      : " Tente de novo mais tarde."
+  const texts: Record<string, string> = {
+    credito_em_andamento:
+      "Sua IA já está rodando neste navegador (talvez em outra aba). Espere ela terminar ou clique em Parar.",
+    limite_credito_sessao: `Sua IA já depositou ${brl(credit.maxLimit)} nesta sessão, o máximo da demo. Clique em Começar de novo para zerar os saldos e rodar outra vez.`,
+    limite_por_hora: `Este endereço de internet já rodou a demo muitas vezes nesta hora (um limite contra abuso).${wait}`,
+    limite_simultaneas:
+      "Outra compra desta sessão ainda está rodando. Espere ela terminar e tente de novo.",
+    credito_desligado:
+      "O crédito pré-pago está desligado nesta demo agora. A aba Pagar por chamada continua funcionando.",
+    recarga_invalida: "Escolha se a IA pede aprovação ou recarrega sozinha e tente de novo.",
+    limite_invalido: "Escolha um limite de R$ 10,00, R$ 20,00 ou R$ 50,00 e tente de novo.",
+    nada_aguardando:
+      "A IA não está esperando resposta agora: a recarga já foi decidida ou o tempo acabou.",
+  }
+  return texts[code]
 }
 
 const CREDIT_ENDS: Record<string, string> = {
@@ -1851,17 +1871,16 @@ function creditLog(line: string, details: HeaderDetail[] = []) {
 
 // ---------- the scripted AI conversation (illustrative: no model, every number from the events) ----------
 
-const QUOTE_ALERT = 36.5
-
 interface ChatState {
-  /** Last quote the API answered, as a number, to notice an upward crossing of QUOTE_ALERT. */
-  lastPrice?: number
-  firstQuoteShown: boolean
-  /** Times a real quote crossed QUOTE_ALERT upwards in this run, and the bubble that says so. */
+  /** The first quote of the run: the reference the visitor asked to watch. */
+  reference?: number
+  /** Which side of the reference the last quote that differed from it was on. */
+  side?: 1 | -1
+  /** Crossings of the reference in this run, and the bubble that reports them. */
   alerts: number
   alert?: HTMLElement
 }
-const chat: ChatState = { firstQuoteShown: false, alerts: 0 }
+const chat: ChatState = { alerts: 0 }
 
 function say(who: "voce" | "ia", markup: string, polite = who === "ia"): HTMLElement {
   $("c-empty").hidden = true
@@ -1882,8 +1901,8 @@ function say(who: "voce" | "ia", markup: string, polite = who === "ia"): HTMLEle
 }
 
 function clearChat() {
-  chat.lastPrice = undefined
-  chat.firstQuoteShown = false
+  chat.reference = undefined
+  chat.side = undefined
   chat.alerts = 0
   chat.alert = undefined
   const empty = $("c-empty")
@@ -1895,14 +1914,14 @@ function clearChat() {
 function openingLines(resumed: boolean) {
   say(
     "voce",
-    `Usando a API de cotações, acompanhe a PETR4 pra mim e me avise se passar de ${brl(QUOTE_ALERT * 100)}.`,
+    "Acompanhe a PETR4 pra mim na API de cotações, dentro do limite que eu defini. Me avise toda vez que ela cruzar o preço de agora, pra cima ou pra baixo.",
     false,
   )
   say(
     "ia",
     resumed
       ? "A página recarregou. Sigo na mesma tarefa, com o mesmo saldo na API."
-      : `Combinado. Essa API cobra ${brl(credit.price)} por consulta. Vou ver o que ela pede.`,
+      : `Combinado. Essa API cobra ${brl(credit.price)} por consulta, então vou pagar do saldo que você me deu.`,
   )
 }
 
@@ -1919,38 +1938,41 @@ function chatOnReceipt(ev: Ev) {
       "ia",
       Number(ev.depositos) === 1
         ? `Pix de ${brl(ev.deposito)} confirmado (simulado). Agora cada consulta só desconta ${brl(credit.price)} do saldo, sem Pix novo.`
-        : `Recarga confirmada. Já depositei ${brl(ev.depositado)} de ${brl(credit.limit)}. Sigo acompanhando.`,
+        : `Recarga confirmada: já depositei ${brl(ev.depositado)} de ${brl(credit.limit)}. Sigo acompanhando.`,
     )
   }
   const quote = quoteOf(ev)
   if (quote) {
     const price = brl(Math.round(quote.preco * 100))
-    if (!chat.firstQuoteShown) {
-      chat.firstQuoteShown = true
+    const name = escapeHtml(quote.ativo)
+    if (chat.reference === undefined) {
+      chat.reference = quote.preco
       say(
         "ia",
-        `${escapeHtml(quote.ativo)} agora: <b>${price}</b>. Te aviso se passar de ${brl(QUOTE_ALERT * 100)}.`,
+        `${name} agora: <b>${price}</b>. Esse é o preço de referência: te aviso toda vez que ela cruzar esse valor.`,
       )
-    } else if (
-      chat.lastPrice !== undefined &&
-      chat.lastPrice <= QUOTE_ALERT &&
-      quote.preco > QUOTE_ALERT
-    ) {
-      chat.alerts += 1
-      const text = `Aviso: a ${escapeHtml(quote.ativo)} passou de ${brl(QUOTE_ALERT * 100)}${
-        chat.alerts > 1 ? ` de novo (${chat.alerts}ª vez)` : ""
-      }, está em <b>${price}</b>.`
-      // Nothing said since the last alert: update it instead of stacking copies.
-      const last = chat.alert
-      if (last && last === $("c-msgs").lastElementChild) {
-        const node = last.querySelector(".c-text")
-        if (node) node.innerHTML = text
-        announce(`Sua IA: ${node?.textContent ?? ""}`)
-      } else {
-        chat.alert = say("ia", text)
+    } else if (quote.preco !== chat.reference) {
+      const ref = chat.reference
+      const side = quote.preco > ref ? 1 : -1
+      const crossed = chat.side !== undefined && side !== chat.side
+      const up = side === 1
+      chat.side = side
+      if (crossed) {
+        chat.alerts += 1
+        const text = `${name} ${up ? "subiu acima" : "caiu abaixo"} de ${brl(Math.round(ref * 100))}: está em <b>${price}</b>. ${
+          chat.alerts > 1 ? `Já são ${chat.alerts} cruzamentos; continuo` : "Continuo"
+        } acompanhando, como você pediu.`
+        // Nothing said since the last alert: update it instead of stacking copies.
+        const last = chat.alert
+        if (last && last === $("c-msgs").lastElementChild) {
+          const node = last.querySelector(".c-text")
+          if (node) node.innerHTML = text
+          announce(`Sua IA: ${node?.textContent ?? ""}`)
+        } else {
+          chat.alert = say("ia", text)
+        }
       }
     }
-    chat.lastPrice = quote.preco
     const live = $("c-live")
     live.hidden = false
     live.innerHTML = `<span class="c-who">Sua IA · acompanhando</span><span class="c-text">${escapeHtml(quote.ativo)} <b>${price}</b> · consulta ${Number(ev.n)} · saldo ${brl(ev.saldo)}</span>`
@@ -1965,10 +1987,7 @@ function chatOnOffer(ev: Ev) {
       `A API respondeu <b>402</b>: pede um depósito de ${brl(ev.amount)} por Pix, que vira saldo para as consultas. Cabe no seu limite, vou pagar.`,
     )
   } else if (ev.cabeNoLimite === false) {
-    say(
-      "ia",
-      `O saldo acabou, e mais uma recarga passaria do limite de ${brl(credit.limit)} que você definiu. Vou parar aqui.`,
-    )
+    // The closing summary says why it stopped.
   } else if (credit.topUp === "auto") {
     say(
       "ia",
@@ -1984,17 +2003,21 @@ function chatOnEnd(
 ) {
   $("c-live").hidden = true
   const stops: Record<string, string> = {
-    limite: `Parei porque mais uma recarga passaria do limite de ${brl(credit.limit)}.`,
-    recusada: "Parei porque você não aprovou a recarga.",
-    expirada: "Parei porque esperei a sua aprovação e o tempo acabou.",
-    parada: "Parei porque você pediu.",
+    limite: `Terminei: o saldo acabou e mais uma recarga passaria do seu limite de ${brl(credit.limit)}.`,
+    recusada: "Terminei: o saldo acabou e você não aprovou a recarga.",
+    expirada: "Terminei: o saldo acabou e a sua aprovação não chegou a tempo.",
+    parada: "Parei, como você pediu.",
     reiniciada: "Parei porque a demo foi reiniciada.",
     desconectada: "Parei porque a página se desconectou.",
     maximo: "Parei no máximo de consultas desta demo.",
   }
   const why = stops[String(ev.status)] ?? "Parei por um erro."
   return n.calls > 0
-    ? `${why} Fiz <b>${plural(n.calls, "consulta", "consultas")}</b> e gastei <b>${brl(n.debited)}</b>, com <b>${plural(n.deposits, "Pix", "Pix")}</b> de ${brl(credit.deposit)}. Sobrou ${brl(n.balance)} de saldo na API.`
+    ? `${why} Fiz <b>${plural(n.calls, "consulta", "consultas")}</b>${
+        chat.alerts > 0
+          ? `, vi ${plural(chat.alerts, "cruzamento", "cruzamentos")} do preço de referência`
+          : ""
+      } e gastei <b>${brl(n.debited)}</b>, com <b>${plural(n.deposits, "Pix", "Pix")}</b> de ${brl(credit.deposit)}. Sobrou ${brl(n.balance)} de saldo na API.`
     : `${why} Não fiz nenhuma consulta paga.`
 }
 
@@ -2246,10 +2269,11 @@ async function creditCommand(path: string, body: unknown) {
     const response = await api(path, body)
     if (response.ok) return true
     const { erro } = (await response.json().catch(() => ({}))) as { erro?: string }
+    const retryAfter = Number(response.headers.get("retry-after")) || undefined
     notify(
-      CREDIT_REFUSALS[erro ?? ""] ??
+      creditRefusal(erro ?? "", retryAfter) ??
         REFUSALS[erro ?? ""] ??
-        `A demo recusou o pedido (${erro ?? response.status}).`,
+        `A demo recusou o pedido. Recarregue a página e tente de novo (código: ${erro ?? response.status}).`,
     )
   } catch {
     notify("Sem conexão com a demo. Verifique a internet e tente de novo.")
@@ -2294,6 +2318,8 @@ $("credit-start").addEventListener("click", () => {
   })
 })
 $("credit-stop").addEventListener("click", () => void creditCommand("/api/credito/parar", {}))
+// Same action as the footer's "Começar de novo", next to the controls a visitor is playing with.
+$("credit-reset").addEventListener("click", () => $("reset").click())
 $("c-approve").addEventListener("click", () => {
   hideApproval()
   $("credit-stop").focus({ preventScroll: true })

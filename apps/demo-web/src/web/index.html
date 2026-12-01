@@ -14,11 +14,11 @@
 <a class="skip" href="#cta">Pular para os botões da demo</a>
 <header class="top">
   <div class="shell">
-    <a class="brand" href="https://p-x402.com"><span class="mark" aria-hidden="true">402</span><span>p-x402</span></a>
+    <a class="brand" href="https://p-x402.com" target="_blank" rel="noopener noreferrer"><span class="mark" aria-hidden="true">402</span><span>p-x402</span></a>
     <span class="live">Demo ao vivo</span>
     <nav class="links" aria-label="Links do projeto">
-      <a href="https://github.com/IagoDantas/p-x402">Código no GitHub</a>
-      <a href="https://p-x402.com">p-x402.com</a>
+      <a href="https://github.com/IagoDantas/p-x402" target="_blank" rel="noopener noreferrer">Código no GitHub</a>
+      <a href="https://p-x402.com" target="_blank" rel="noopener noreferrer">p-x402.com</a>
     </nav>
   </div>
 </header>
@@ -116,8 +116,8 @@
           </label>
           <div class="seg" id="credit-limit" role="radiogroup" aria-label="Limite total de depósitos">
             <label><input type="radio" name="limite" value="1000"><span>R$ 10,00</span></label>
-            <label><input type="radio" name="limite" value="2000"><span>R$ 20,00</span></label>
-            <label><input type="radio" name="limite" value="5000" checked><span>R$ 50,00</span></label>
+            <label><input type="radio" name="limite" value="2000" checked><span>R$ 20,00</span></label>
+            <label><input type="radio" name="limite" value="5000"><span>R$ 50,00</span></label>
           </div>
         </div>
       </fieldset>
@@ -125,6 +125,7 @@
       <div class="cta credit-cta">
         <button class="btn btn-primary" id="credit-start" type="button" disabled>Conectar e pedir a tarefa</button>
         <button class="btn btn-ghost" id="credit-stop" type="button" hidden>Parar</button>
+        <button class="btn btn-ghost" id="credit-reset" type="button">Começar de novo</button>
       </div>
       <p class="cta-hint" id="credit-hint">Conectando à demo…</p>
     </div>
@@ -133,6 +134,7 @@
       <section class="c-chat" id="c-chat" aria-labelledby="c-chat-title" tabindex="-1">
         <h3 class="c-step" id="c-chat-title"><span class="c-step-n" aria-hidden="true">2</span>Pedir e deixar pagar</h3>
         <p class="c-chat-tag">Conversa ilustrativa · sem IA de verdade</p>
+        <p class="c-context">A tarefa: acompanhar a cotação da PETR4 numa API que cobra R$&nbsp;0,05 por consulta. As falas são roteirizadas; os pagamentos em "O que aconteceu por baixo" são operações reais, em modo de teste.</p>
         <ol class="c-msgs" id="c-msgs" aria-label="Conversa com a IA (ilustrativa)" tabindex="0">
           <li class="c-empty" id="c-empty">Conecte acima e a conversa começa aqui.</li>
         </ol>
@@ -221,7 +223,7 @@ const pagar = wrapFetch(fetch, {
 })
 const r = await pagar("https://api.exemplo.com/relatorio")</code></pre>
         <p class="hint">Quem fala com quem: a API devolve <code>402</code> com o header <code>PAYMENT-REQUIRED</code>; o cliente paga e repete o pedido com <code>PAYMENT-SIGNATURE</code>; a API confere com o facilitador (<code>/verify</code>), entrega e consome a cobrança (<code>/settle</code>), e responde <code>200</code> com <code>PAYMENT-RESPONSE</code>. O facilitador é um serviço do projeto que fala com o PSP; o vendedor pode hospedar o seu.</p>
-        <p class="hint"><span id="timing-note">Nesta demo o agente, a API e o facilitador rodam no mesmo servidor, por isso os tempos são de milissegundos.</span> Capacidades públicas do facilitador: <a id="supported-link" href="./facilitator/supported">/facilitator/supported</a>.</p>
+        <p class="hint"><span id="timing-note">Nesta demo o agente, a API e o facilitador rodam no mesmo servidor, por isso os tempos são de milissegundos.</span> Capacidades públicas do facilitador: <a id="supported-link" href="./facilitator/supported" target="_blank" rel="noopener noreferrer">/facilitator/supported</a>.</p>
       </div>
       <div class="log">
         <div class="log-head">
@@ -250,7 +252,7 @@ const r = await pagar("https://api.exemplo.com/relatorio")</code></pre>
 <section class="use" id="use" aria-labelledby="use-title">
   <div class="shell">
     <h2 id="use-title">Use no seu projeto</h2>
-    <p class="use-lede">Os dois exemplos abaixo são do <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/inicio-rapido.md">início rápido</a>, sem cortes. Rodam com o PSP mock, sem conta em banco nenhum. Também há SDK em Python.</p>
+    <p class="use-lede">Os dois exemplos abaixo são do <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/inicio-rapido.md" target="_blank" rel="noopener noreferrer">início rápido</a>, sem cortes. Rodam com o PSP mock, sem conta em banco nenhum. Também há SDK em Python.</p>
     <div class="use-grid">
       <div>
         <h3>Quem vende: cobre por uma rota</h3>
@@ -295,16 +297,16 @@ console.log("gasto até agora:", pagar.spent, "centavos")</code></pre>
     </div>
     <h3 class="use-docs-h">Documentação</h3>
     <ul class="use-docs">
-        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/inicio-rapido.md">Início rápido</a><span>vender e comprar em TypeScript e Python, com o PSP mock</span></li>
-        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/protocolo.md">Protocolo</a><span>headers, campos, endpoints e códigos de erro</span></li>
-        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/arquitetura.md">Arquitetura</a><span>componentes e diagramas de sequência</span></li>
-        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/facilitator.md">Facilitator</a><span>variáveis de ambiente, armazenamento, webhook e limites</span></li>
-        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/prepaid-credit.md">Crédito pré-pago</a><span>o saldo desta demo, guia e contrato (em inglês)</span></li>
-        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/for-agents.md">Para agentes</a><span>como uma IA paga ou vende com o p-x402 (em inglês)</span></li>
-        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/README.md">README</a><span>visão geral do projeto</span></li>
-        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/llms.txt">llms.txt</a><span>índice dos documentos para modelos de linguagem</span></li>
+        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/inicio-rapido.md" target="_blank" rel="noopener noreferrer">Início rápido</a><span>vender e comprar em TypeScript e Python, com o PSP mock</span></li>
+        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/protocolo.md" target="_blank" rel="noopener noreferrer">Protocolo</a><span>headers, campos, endpoints e códigos de erro</span></li>
+        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/arquitetura.md" target="_blank" rel="noopener noreferrer">Arquitetura</a><span>componentes e diagramas de sequência</span></li>
+        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/facilitator.md" target="_blank" rel="noopener noreferrer">Facilitator</a><span>variáveis de ambiente, armazenamento, webhook e limites</span></li>
+        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/prepaid-credit.md" target="_blank" rel="noopener noreferrer">Crédito pré-pago</a><span>o saldo desta demo, guia e contrato (em inglês)</span></li>
+        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/docs/for-agents.md" target="_blank" rel="noopener noreferrer">Para agentes</a><span>como uma IA paga ou vende com o p-x402 (em inglês)</span></li>
+        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/README.md" target="_blank" rel="noopener noreferrer">README</a><span>visão geral do projeto</span></li>
+        <li><a href="https://github.com/IagoDantas/p-x402/blob/main/llms.txt" target="_blank" rel="noopener noreferrer">llms.txt</a><span>índice dos documentos para modelos de linguagem</span></li>
     </ul>
-    <p class="use-repo"><a class="btn btn-primary" href="https://github.com/IagoDantas/p-x402">Ver o código no GitHub</a></p>
+    <p class="use-repo"><a class="btn btn-primary" href="https://github.com/IagoDantas/p-x402" target="_blank" rel="noopener noreferrer">Ver o código no GitHub</a></p>
   </div>
 </section>
 
@@ -312,7 +314,7 @@ console.log("gasto até agora:", pagar.spent, "centavos")</code></pre>
   <div class="shell">
     <span><span class="conn" id="sse-badge" data-state="connecting"><i class="dot" aria-hidden="true"></i><span>conectando</span></span></span>
     <button class="btn btn-ghost btn-small" id="reset" type="button">Começar de novo</button>
-    <span>Protocolo x402 v2 sobre Pix · <a href="https://github.com/IagoDantas/p-x402">GitHub</a> · <a href="https://p-x402.com">p-x402.com</a></span>
+    <span>Protocolo x402 v2 sobre Pix · <a href="https://github.com/IagoDantas/p-x402" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://p-x402.com" target="_blank" rel="noopener noreferrer">p-x402.com</a></span>
   </div>
 </footer>
 <script type="module" src="./main.ts"></script>
