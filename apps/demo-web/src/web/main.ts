@@ -1857,10 +1857,13 @@ interface ChatState {
   /** Last quote the API answered, as a number, to notice an upward crossing of QUOTE_ALERT. */
   lastPrice?: number
   firstQuoteShown: boolean
+  /** Times a real quote crossed QUOTE_ALERT upwards in this run, and the bubble that says so. */
+  alerts: number
+  alert?: HTMLElement
 }
-const chat: ChatState = { firstQuoteShown: false }
+const chat: ChatState = { firstQuoteShown: false, alerts: 0 }
 
-function say(who: "voce" | "ia", markup: string, polite = who === "ia") {
+function say(who: "voce" | "ia", markup: string, polite = who === "ia"): HTMLElement {
   $("c-empty").hidden = true
   const item = el("li", { class: `c-msg ${who === "ia" ? "ai" : "me"}` })
   const name = el("span", { class: "c-who" }, who === "ia" ? "Sua IA" : "Você")
@@ -1868,15 +1871,21 @@ function say(who: "voce" | "ia", markup: string, polite = who === "ia") {
   text.innerHTML = markup
   item.append(name, text)
   const list = $("c-msgs")
+  // The box has a fixed height: follow the newest line unless the visitor scrolled up to read.
+  const follow = list.scrollHeight - list.scrollTop - list.clientHeight < 48
   list.append(item)
   // Long runs: the oldest lines go, the conversation stays readable.
-  while (list.children.length > 24) list.children[1]?.remove()
+  while (list.children.length > 40) list.children[1]?.remove()
+  if (follow) list.scrollTop = list.scrollHeight
   if (polite) announce(`Sua IA: ${text.textContent ?? ""}`)
+  return item
 }
 
 function clearChat() {
   chat.lastPrice = undefined
   chat.firstQuoteShown = false
+  chat.alerts = 0
+  chat.alert = undefined
   const empty = $("c-empty")
   empty.hidden = false
   $("c-msgs").replaceChildren(empty)
@@ -1927,10 +1936,19 @@ function chatOnReceipt(ev: Ev) {
       chat.lastPrice <= QUOTE_ALERT &&
       quote.preco > QUOTE_ALERT
     ) {
-      say(
-        "ia",
-        `Aviso: a ${escapeHtml(quote.ativo)} passou de ${brl(QUOTE_ALERT * 100)}, está em <b>${price}</b>.`,
-      )
+      chat.alerts += 1
+      const text = `Aviso: a ${escapeHtml(quote.ativo)} passou de ${brl(QUOTE_ALERT * 100)}${
+        chat.alerts > 1 ? ` de novo (${chat.alerts}ª vez)` : ""
+      }, está em <b>${price}</b>.`
+      // Nothing said since the last alert: update it instead of stacking copies.
+      const last = chat.alert
+      if (last && last === $("c-msgs").lastElementChild) {
+        const node = last.querySelector(".c-text")
+        if (node) node.innerHTML = text
+        announce(`Sua IA: ${node?.textContent ?? ""}`)
+      } else {
+        chat.alert = say("ia", text)
+      }
     }
     chat.lastPrice = quote.preco
     const live = $("c-live")
