@@ -29,14 +29,13 @@ _Ação: escolher **"Pede aprovação"** e clicar em **"Conectar e pedir a taref
 
 _Tela: o chat ("A API respondeu **402** …") e, ao lado, abrir **"Ver as trocas HTTP decodificadas"** na primeira troca: o 402 com o header `PAYMENT-REQUIRED` decodificado._
 
-> "Como funciona por baixo: a IA chama a API sem pagar nada, e a API responde **402, pagamento necessário**. Junto vem, no header, o preço por consulta, 5 centavos, e uma cobrança Pix de 5 reais para abrir um saldo."
+> "Quando a IA faz a primeira consulta, ela ainda não tem saldo nenhum. Então a API responde **402, pagamento necessário**, e diz como quer receber: 5 centavos por consulta, mas antes um depósito de 5 reais por Pix, que vira saldo."
 
-> "Antes de pagar, o SDK do lado da IA confere tudo: se o valor cabe no limite que eu dei e se quem está cobrando é a API que ela chamou. Se não bater, ele não paga."
+> "A IA não sai pagando qualquer coisa. Antes, ela confere se o depósito cabe no limite que eu defini e se quem está cobrando é mesmo a API que ela chamou. Tudo certo, ela paga o Pix."
 
 _Tela: "Pix de R$ 5,00 confirmado (simulado)"; do lado de quem vende, R$ 5,00 recebidos via Pix._
 
-> "Aí a IA paga o Pix. O PSP do vendedor, aqui o AbacatePay em modo de teste, confirma o pagamento para o **facilitador**, o serviço que fala com o PSP e guarda o saldo de cada cliente.
-> O dinheiro cai direto na conta de quem vende. O facilitador só anota quanto de saldo a IA tem com aquela API."
+> "O banco do vendedor, aqui o AbacatePay em modo de teste, confirma o Pix para o **facilitador**, o serviço do p-x402 que conversa com o banco. Os 5 reais caem direto na conta do vendedor, e o facilitador só registra que essa IA tem 5 reais de saldo com essa API."
 
 ## 4. As consultas: uma assinatura em vez de um Pix · 1:05–1:40
 
