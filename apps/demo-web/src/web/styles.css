@@ -669,7 +669,9 @@ details.more summary { cursor: pointer; min-height: 44px; display: flex; align-i
 .c-chat { padding: 18px 18px 20px; border: 1px solid var(--line-field-2); background: var(--field-2); min-width: 0; }
 .c-chat:focus { outline: none; }
 .c-chat-tag { margin-top: 8px; width: max-content; max-width: 100%; font: 600 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.12em; background: var(--on-field); color: var(--field-2); padding: 3px 8px; }
-.c-msgs { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.c-context { margin-top: 10px; font-size: 14.5px; line-height: 1.5; color: var(--on-field-2); max-width: 46em; }
+.c-msgs { list-style: none; margin: 16px 0 0; padding: 0 6px 0 0; display: flex; flex-direction: column; gap: 10px; max-height: min(420px, 55vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-field-2) transparent; }
+.c-msgs:focus-visible { outline-offset: 4px; }
 .c-empty { color: var(--on-field-2); font-size: 15px; }
 .c-msg { display: flex; flex-direction: column; gap: 3px; padding: 10px 14px; max-width: 92%; font-size: 15.5px; line-height: 1.45; }
 .c-msg.me { align-self: flex-end; background: var(--field-3); color: var(--on-field); }
