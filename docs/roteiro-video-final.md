@@ -6,7 +6,7 @@
 
 **Ideia central:** a pessoa conecta a IA dela a um saldo Pix, pede uma tarefa, e a IA paga sozinha as APIs que usa. O vídeo é quase todo a tela da demo mostrando isso.
 
-> Roteiro adaptado à demo como ela está na `main` em 30/11 à noite: aba **"Crédito pré-pago"** (a primeira, aberta por padrão), com conversa roteirizada e uma tarefa fixa (acompanhar a PETR4). Os nomes de botões e as falas da IA abaixo são os da tela. Se a demo mudar antes da gravação, confira.
+> Roteiro adaptado à demo como ela está na `main` em 30/11 à noite: aba **"Crédito pré-pago"** (a primeira, aberta por padrão), com conversa roteirizada e uma tarefa fixa (acompanhar a PETR4 e avisar quando ela cruzar o preço de referência). Os nomes de botões e as falas da IA abaixo são os da tela. Se a demo mudar antes da gravação, confira.
 
 ---
 
@@ -29,11 +29,11 @@ _Ação: escolher **"Pede aprovação"**. Clicar em **"Conectar e pedir a tarefa
 
 ## 3. A IA paga sozinha · 0:35–1:25
 
-_Tela: passo **2 · Pedir e deixar pagar**. O pedido aparece no chat: "Usando a API de cotações, acompanhe a PETR4 pra mim e me avise se passar de R$ 36,50."_
+_Tela: passo **2 · Pedir e deixar pagar**. Acima do chat, a tarefa: "acompanhar a cotação da PETR4 numa API que cobra R$ 0,05 por consulta". O pedido aparece no chat: "Acompanhe a PETR4 pra mim na API de cotações, dentro do limite que eu defini. Me avise toda vez que ela cruzar o preço de agora, pra cima ou pra baixo."_
 
 > "Eu peço a tarefa, e a IA vai sozinha."
 
-_Tela: a IA responde "Essa API cobra R$ 0,05 por consulta. Vou ver o que ela pede." e depois "A API respondeu **402**: pede um depósito de R$ 5,00 por Pix, que vira saldo para as consultas."_
+_Tela: a IA responde "Combinado. Essa API cobra R$ 0,05 por consulta, então vou pagar do saldo que você me deu." e depois "A API respondeu **402**: pede um depósito de R$ 5,00 por Pix, que vira saldo para as consultas."_
 
 > "A API responde 402, pagamento necessário, e pede um depósito de 5 reais por Pix. Pagar um Pix por consulta de 5 centavos não compensa, a tarifa do Pix sai mais cara que a consulta.
 > Então a IA faz um Pix só, e ele vira saldo nessa API…"
@@ -42,7 +42,7 @@ _Tela: "Pix de R$ 5,00 confirmado (simulado)". Ao lado, em "O que aconteceu por 
 
 > "…e daí em diante cada consulta só desconta do saldo, sem Pix novo e sem me perguntar nada."
 
-_Tela: se aparecer, o aviso da IA de que a PETR4 passou de R$ 36,50._
+_Tela: a IA dá o preço de referência ("PETR4 agora: R$ …") e avisa quando a cotação cruza esse valor._
 
 ## 4. Recarga e resumo · 1:25–1:55
 
@@ -50,9 +50,9 @@ _Tela: o saldo acaba. No chat: "Seu saldo com a API de cotações acabou. Posso 
 
 > "Quando o saldo acaba, ela me pede pra recarregar, porque foi assim que eu configurei. No outro modo, ela recarregava sozinha até o limite."
 
-_Ação: clicar em **"Sim, recarregar R$ 5,00"**. Deixar rodar um pouco e clicar em **"Parar"** (ou recusar a próxima recarga)._
+_Ação: clicar em **"Sim, recarregar R$ 5,00"**. Deixar rodar até o saldo acabar de novo e clicar em **"Não"**: a IA termina sozinha._
 
-_Tela: o extrato da execução e a frase da tela: "**2 taxas de Pix** para 200 consultas. Cobrando um Pix por consulta, seriam 200 taxas."_
+_Tela: o resumo da IA ("Terminei: … Fiz N consultas, vi N cruzamentos do preço de referência e gastei R$ …, com 2 Pix de R$ 5,00"), o extrato da execução e a frase: "**2 taxas de Pix** para 200 consultas. Cobrando um Pix por consulta, seriam 200 taxas."_
 
 > "Duzentas consultas, dois Pix. É isso que torna viável cobrar centavos."
 
@@ -86,7 +86,8 @@ _Tela final (5 s):_ **p-x402-demo.fly.dev** · **p-x402.com** · **github.com/Ia
 ## Checklist antes de gravar
 
 - [ ] Conferir na demo pública se as falas e os botões ainda são os deste roteiro (o time ainda está corrigindo erros)
-- [ ] Gravar a tela primeiro, com a demo pública em sessão limpa (botão de reiniciar), e encaixar as falas depois
+- [ ] Gravar a tela primeiro, com a demo pública em sessão limpa (botão **"Começar de novo"**, ao lado de Conectar), e encaixar as falas depois
+- [ ] Cada sessão deposita no máximo R$ 50 e cada endereço roda o crédito no máximo 10 vezes por hora: não gaste os ensaios no mesmo dia/rede da gravação final
 - [ ] Conferir os números da cena 4 na gravação e ajustar a fala
 - [ ] Cronometrar: se passar de 3:00, cortar primeiro a fala sobre o x402 (cena 5)
 - [ ] Vídeo acessível sem login (YouTube não listado, Loom ou Drive público)
