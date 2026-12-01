@@ -2,7 +2,7 @@
 
 O p-x402 implementa o protocolo [x402](https://x402.org/) v2 com o **Pix** como meio de pagamento: uma API responde `402 Payment Required` com uma cobrança Pix, o cliente (uma pessoa ou um agente de IA) paga e repete a requisição, e recebe `200` com o conteúdo e um recibo. Não precisa de cadastro nem de chave de API. Quem vende roda o próprio facilitator com a própria conta no PSP, então o Pix cai direto na conta dele: o p-x402 nunca guarda dinheiro.
 
-Hack Brasil 2026, trilha *Pagamentos & finanças*. Problema e motivação: [`docs/README.MD`](docs/README.MD). Vídeo da entrega do rascunho (29/11): https://youtu.be/HQqExYAyf_4
+Hack Brasil 2026, trilha *Pagamentos & finanças*. Problema e motivação: [`docs/README.MD`](docs/README.MD). Vídeo da entrega final (30/11): https://youtu.be/RXWZk_abAOA · vídeo da entrega do rascunho (29/11): https://youtu.be/HQqExYAyf_4
 
 ---
 

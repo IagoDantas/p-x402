@@ -2,9 +2,9 @@
 
 > Uma API responde `402 Payment Required` com uma cobrança Pix. O cliente, que pode ser um agente de IA, paga e recebe o recurso. Não precisa de cadastro nem de chave de API.
 
-**Status:** em desenvolvimento para o **Hack Brasil 2026**, trilha *Pagamentos & finanças*. Tudo roda em sandbox, com dados fictícios. Demo ao vivo: https://p-x402-demo.fly.dev. O que está pronto e como rodar: [README principal](../README.md).
+**Status:** entrega final do **Hack Brasil 2026**, trilha *Pagamentos & finanças*. Tudo roda em sandbox, com dados fictícios. Demo ao vivo: https://p-x402-demo.fly.dev. O que está pronto e como rodar: [README principal](../README.md).
 
-**Vídeo da entrega do rascunho (29/11):** https://youtu.be/HQqExYAyf_4
+**Vídeo da entrega final (30/11):** https://youtu.be/RXWZk_abAOA · vídeo da entrega do rascunho (29/11): https://youtu.be/HQqExYAyf_4
 
 ---
 
