@@ -106,6 +106,8 @@ interface CreditRunState {
   /** The next receipt is shown decoded. */
   showNext: boolean
   shown: number
+  /** What the last paid GET /consulta answered, sent with its receipt. */
+  quote?: { ativo: string; preco: string }
 }
 
 /** A credit run hit one of its own caps (calls or charges). */
@@ -801,6 +803,19 @@ export function createDemoAgent(options: DemoAgentOptions) {
         ? safe(() => decodeSettlementResponse(paymentResponse))
         : undefined
 
+      c.quote = undefined
+      if (response.status === 200) {
+        const body = record(
+          await response
+            .clone()
+            .json()
+            .catch(() => undefined),
+        )
+        if (typeof body.ativo === "string" && typeof body.preco === "string") {
+          c.quote = { ativo: body.ativo.slice(0, 12), preco: body.preco.slice(0, 12) }
+        }
+      }
+
       const offer = decodedRequired?.accepts.find((a) => a.scheme === "credit")
       const deposit = record(record(offer?.extra).deposit)
       const depositExtra = record(deposit.extra)
@@ -909,6 +924,7 @@ export function createDemoAgent(options: DemoAgentOptions) {
             depositos: c.deposits,
             depositado: c.deposited,
             ...(event.deposit ? { deposito: event.deposit.amount } : {}),
+            ...(c.quote ? { cotacao: c.quote } : {}),
           })
           // Decoded exchanges: the first three calls and the call after each top-up.
           c.showNext = c.calls < 3 || event.deposit !== undefined
