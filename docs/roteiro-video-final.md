@@ -41,11 +41,11 @@ _Tela: "Pix de R$ 5,00 confirmado (simulado)"; do lado de quem vende, R$ 5,00 re
 
 _Tela: o contador de consultas subindo e o saldo descendo. Abrir uma troca decodificada de uma consulta: o `PAYMENT-SIGNATURE` (o voucher) no pedido e o `PAYMENT-RESPONSE` (o recibo) na resposta._
 
-> "Daqui pra frente não tem mais Pix. Quando a IA abriu o saldo, ela criou um par de chaves, e o saldo ficou ligado à chave pública dela.
-> Em cada consulta, ela manda um **voucher assinado** com a chave privada: qual API, qual endereço, o valor máximo, a hora e um número único."
+> "Com o saldo aberto, as próximas consultas não precisam de Pix. Mas a API precisa saber que é mesmo essa IA pedindo, e não outra pessoa tentando usar o saldo dela.
+> Por isso, ao fazer o depósito, a IA criou uma chave só dela, e o saldo ficou preso a essa chave. Em cada consulta, ela manda junto um **voucher assinado** com essa chave: um comprovante que diz 'pode tirar até 5 centavos do meu saldo por esta consulta'."
 
-> "A API pede ao facilitador pra debitar 5 centavos. Ele confere a assinatura, desconta do saldo e a API responde **200**, com os dados e um **recibo** com o débito e o saldo que sobrou.
-> Como cada voucher tem um número único, ninguém consegue reaproveitar o mesmo pagamento duas vezes."
+> "A API leva o voucher ao facilitador, que confere a assinatura e desconta os 5 centavos. Só então a API responde **200**, com a cotação e um **recibo** mostrando quanto foi debitado e quanto sobrou.
+> E cada voucher vale uma vez só: se alguém tentar mandar o mesmo de novo, é recusado."
 
 _Tela: a IA dando a cotação e avisando quando a PETR4 cruza o preço de referência._
 
