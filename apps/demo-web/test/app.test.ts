@@ -289,6 +289,32 @@ describe("step-by-step mode", () => {
     await events.close()
   })
 
+  test("a page that reconnects after pagar learns the run now waits for tentar", async () => {
+    const { fetch, post } = setup()
+    const sid = sessionId()
+    const first = await openEvents(fetch, sid)
+    await first.until(has("estado"))
+    expect((await post("/api/passos", sid, { acao: "pedir" })).status).toBe(202)
+    await first.until(has("aguardando", (m) => m.data.acao === "pagar"))
+    // The stream drops: the click goes through, its events reach nobody.
+    await first.close()
+    expect((await post("/api/passos", sid, { acao: "pagar" })).status).toBe(202)
+    await Bun.sleep(50)
+
+    const second = await openEvents(fetch, sid)
+    const [estado] = await second.until(has("estado"))
+    const compras = estado?.data.compras as Record<string, unknown>[]
+    expect(compras).toHaveLength(1)
+    expect(compras[0]).toMatchObject({ modo: "passos", aguardando: "tentar" })
+    expect(Date.parse(String(compras[0]?.expiraEm))).toBeGreaterThan(Date.now())
+
+    expect((await post("/api/passos", sid, { acao: "pagar" })).status).toBe(409)
+    expect((await post("/api/passos", sid, { acao: "tentar" })).status).toBe(202)
+    const all = await second.until(has("compra.fim"))
+    expect(all.at(-1)?.data).toMatchObject({ status: "ok" })
+    await second.close()
+  })
+
   test("a paused run expires, frees its slot and says so", async () => {
     const { fetch, post } = setup({ stepTimeoutMs: 40, maxRunsPerSession: 1 })
     const sid = sessionId()

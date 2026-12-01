@@ -287,6 +287,9 @@ export function createDemoAgent(options: DemoAgentOptions) {
           runId: run.id,
           modo: run.mode,
           aguardando: run.gate?.action ?? null,
+          ...(run.gate?.until === undefined
+            ? {}
+            : { expiraEm: new Date(run.gate.until).toISOString() }),
         })),
       ...(creditOptions ? { credito: creditSnapshot(s, creditOptions) } : {}),
     }

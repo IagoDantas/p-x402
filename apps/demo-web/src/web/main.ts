@@ -788,8 +788,21 @@ function onSnapshot(ev: Ev) {
   if (ev.politica) state.policy = ev.politica as typeof state.policy
   setBalances(ev.saldos as typeof state.balances, false)
   // Runs the server no longer knows about (a restart, a reset) cannot finish.
-  const live = new Set(((ev.compras as { runId: string }[] | undefined) ?? []).map((c) => c.runId))
+  const compras =
+    (ev.compras as { runId: string; aguardando?: string | null; expiraEm?: string }[]) ?? []
+  const live = new Set(compras.map((c) => c.runId))
   for (const run of state.runs) {
+    // Events sent while the stream was down are lost: take the step the run waits for from the
+    // server, or the page keeps offering a click the server no longer expects.
+    const known = compras.find((c) => c.runId === run.id)
+    if (run.status === "running" && known && run.mode === "passos") {
+      const action = known.aguardando
+      run.waiting =
+        action === "pagar" || action === "tentar"
+          ? { action, until: known.expiraEm ? Date.parse(known.expiraEm) : 0 }
+          : undefined
+      if (action === "tentar") run.story.paySent = true
+    }
     if (run.status === "running" && !live.has(run.id)) {
       run.status = "expired"
       run.waiting = undefined
