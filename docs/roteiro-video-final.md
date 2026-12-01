@@ -16,11 +16,12 @@
 
 _Corte para a tela._
 
-## 2. Conectar a IA · 0:12–0:25
+## 2. A demo · 0:12–0:25
 
 _Tela: demo pública, aba "Crédito pré-pago", passo **1 · Conectar sua IA ao p-x402**._
 
-> "Eu conecto a minha IA a um saldo Pix e defino a regra: quando o saldo acabar, ela me pede aprovação antes de recarregar."
+> "Essa demo simula uma IA conectada ao p-x402. A tarefa dela é acompanhar uma ação numa API de cotações que cobra 5 centavos por consulta, pagando com um saldo Pix.
+> A única coisa que eu escolho é o que ela faz quando o saldo acabar: aqui, me pedir aprovação antes de recarregar."
 
 _Ação: escolher **"Pede aprovação"** e clicar em **"Conectar e pedir a tarefa"**. O pedido aparece no chat: acompanhar a PETR4 numa API que cobra R$ 0,05 por consulta._
 
