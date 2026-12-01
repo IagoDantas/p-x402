@@ -6,7 +6,7 @@
 
 **Ideia central:** a pessoa conecta a IA dela a um saldo Pix, pede uma tarefa, e a IA paga sozinha as APIs que usa. O vídeo é quase todo a tela da demo mostrando isso.
 
-> ⚠️ As cenas 2 a 4 dependem da aba **"Sua IA + p-x402"** (chat simulado), planejada na [issue #7](https://github.com/IagoDantas/p-x402/issues/7), item 3. Ela ainda não existe. A cena 5 também usa o guia "Use no seu código", do mesmo item. Se o chat não ficar pronto, use o **plano B** no fim deste arquivo.
+> Roteiro adaptado à demo como ela está na `main` em 30/11 à noite: aba **"Crédito pré-pago"** (a primeira, aberta por padrão), com conversa roteirizada e uma tarefa fixa (acompanhar a PETR4). Os nomes de botões e as falas da IA abaixo são os da tela. Se a demo mudar antes da gravação, confira.
 
 ---
 
@@ -18,56 +18,60 @@
 
 _Corte para a tela._
 
-## 2. Conectar a IA · 0:15–0:40
+## 2. Conectar a IA · 0:15–0:35
 
-_Tela: demo pública, aba "Sua IA + p-x402", cartão "Conecte o p-x402 à sua IA"._
+_Tela: demo pública, aba "Crédito pré-pago", título "Conecte sua IA a um saldo Pix. Ela paga a API sozinha." e o passo **1 · Conectar sua IA ao p-x402**._
 
-> "Aqui eu conecto o p-x402 à minha IA. Escolho quanto ela pode gastar, no máximo R$ 20, e se ela pode recarregar sozinha ou precisa me pedir.
-> Pronto: minha IA agora tem uma carteira com limite, paga com Pix."
+> "Aqui eu conecto a minha IA a um saldo Pix. Ela vai usar uma API de cotações que cobra 5 centavos por consulta.
+> Eu escolho o que ela faz quando o saldo acabar: me pede aprovação, ou recarrega sozinha até um limite que eu defino."
 
-_Ação na tela: escolher teto R$ 20 e "pede aprovação". Clicar em conectar._
+_Ação: escolher **"Pede aprovação"**. Clicar em **"Conectar e pedir a tarefa"**._
 
-## 3. Pedir uma tarefa · 0:40–1:30
+## 3. A IA paga sozinha · 0:35–1:25
 
-_Tela: o chat, com as frases sugeridas acima do campo de texto._
+_Tela: passo **2 · Pedir e deixar pagar**. O pedido aparece no chat: "Usando a API de cotações, acompanhe a PETR4 pra mim e me avise se passar de R$ 36,50."_
 
-> "Agora eu só peço o que preciso."
+> "Eu peço a tarefa, e a IA vai sozinha."
 
-_Ação: clicar na sugestão **"Usando a API de cotações, acompanhe a PETR4 por 1 minuto e me avise se passar de R$ 36,50"**._
+_Tela: a IA responde "Essa API cobra R$ 0,05 por consulta. Vou ver o que ela pede." e depois "A API respondeu **402**: pede um depósito de R$ 5,00 por Pix, que vira saldo para as consultas."_
 
-> "Essa API cobra 5 centavos por consulta. Um Pix por consulta não compensa, a tarifa custa mais que a consulta.
-> Então a IA faz um Pix de 5 reais, que vira saldo com essa API…"
+> "A API responde 402, pagamento necessário, e pede um depósito de 5 reais por Pix. Pagar um Pix por consulta de 5 centavos não compensa, a tarifa do Pix sai mais cara que a consulta.
+> Então a IA faz um Pix só, e ele vira saldo nessa API…"
 
-_Tela: a IA responde "Vou abrir um saldo de R$ 5,00 por Pix". No painel "O que aconteceu por baixo": o 402, o Pix simulado, o saldo de R$ 5,00._
+_Tela: "Pix de R$ 5,00 confirmado (simulado)". Ao lado, em "O que aconteceu por baixo": o contador de consultas subindo e o saldo na API descendo. Do lado de quem vende, R$ 5,00 recebidos via Pix._
 
-> "…e daí em diante cada consulta só desconta do saldo. Sem me perguntar nada."
+> "…e daí em diante cada consulta só desconta do saldo, sem Pix novo e sem me perguntar nada."
 
-_Tela: o contador de chamadas subindo, o saldo descendo, recibos passando no painel. A IA responde com os preços e o aviso quando passar de R$ 36,50._
+_Tela: se aparecer, o aviso da IA de que a PETR4 passou de R$ 36,50._
 
-## 4. Recarga · 1:30–1:55
+## 4. Recarga e resumo · 1:25–1:55
 
-_Tela: o saldo chega a zero. No chat, a IA pergunta: "Seu saldo com a API de cotações acabou. Posso recarregar R$ 5?" com os botões Sim e Não._
+_Tela: o saldo acaba. No chat: "Seu saldo com a API de cotações acabou. Posso recarregar R$ 5,00 por Pix?" com **"Sim, recarregar R$ 5,00"** e **"Não"**._
 
-> "Quando o saldo acaba, ela me pede pra recarregar, porque foi assim que eu configurei. Se eu quisesse, ela recarregava sozinha até o limite de 20 reais."
+> "Quando o saldo acaba, ela me pede pra recarregar, porque foi assim que eu configurei. No outro modo, ela recarregava sozinha até o limite."
 
-_Ação: clicar em **Sim**. A IA continua e termina com o resumo:_ **"Fiz 120 consultas, gastei R$ 6,00, com 2 Pix."**
+_Ação: clicar em **"Sim, recarregar R$ 5,00"**. Deixar rodar um pouco e clicar em **"Parar"** (ou recusar a próxima recarga)._
 
-> "Cento e vinte consultas, dois Pix. É isso que deixa viável cobrar centavos."
+_Tela: o extrato da execução e a frase da tela: "**2 taxas de Pix** para 200 consultas. Cobrando um Pix por consulta, seriam 200 taxas."_
 
-_Os números da fala precisam bater com os da tela na hora de gravar. Ajuste a fala ao que aparecer._
+> "Duzentas consultas, dois Pix. É isso que torna viável cobrar centavos."
+
+_Os números da fala precisam bater com os da tela. Ajuste a fala ao que aparecer na gravação._
 
 ## 5. Por baixo e para quem desenvolve · 1:55–2:35
 
-_Tela: rolar o painel "O que aconteceu por baixo" e abrir uma troca decodificada (o 402 com a cobrança Pix, o recibo com débito e saldo)._
+_Tela: clicar em **"Ver as trocas HTTP decodificadas (402, assinatura, recibo)"** e mostrar uma troca: o 402 com a cobrança Pix e um recibo com débito e saldo._
 
-> "Por baixo, é o padrão x402 versão 2 com o Pix como meio de pagamento. A API responde 402 com uma cobrança Pix, o agente confere o valor e o teto de gasto, paga, e cada chamada leva uma assinatura que desconta do saldo.
+> "Por baixo, é o padrão x402 com o Pix como meio de pagamento. A API responde 402 com a cobrança, a IA confere o valor e o limite que eu dei, paga, e cada consulta leva uma assinatura que desconta do saldo, com recibo.
 > O dinheiro cai direto na conta de quem vende. O p-x402 não guarda dinheiro de ninguém."
 
-_Tela: o guia "Use no seu código", primeiro o cartão de quem vende, depois o de quem compra._
+_Tela: rolar até **"Use no seu projeto"** e mostrar os cartões "Quem vende: cobre por uma rota" e "Quem compra: pague sem cadastro"._
 
-> "Pra quem vende, são poucas linhas pra cobrar numa rota. Pra quem compra, é o mesmo código que a IA acabou de rodar. Tem SDK em TypeScript e em Python."
+> "Pra quem vende, são poucas linhas pra cobrar numa rota. Pra quem compra, uma função que paga sozinha dentro de um limite. Tem SDK em TypeScript e em Python."
 
-_Aqui o pagamento é simulado no modo de teste do PSP, como pede o regulamento. A tela já mostra o aviso "Pix simulado"; não precisa falar._
+_Opcional, se sobrar tempo: um corte rápido da aba **"Pagar por chamada"**, para APIs mais caras, um Pix por pedido._
+
+_O pagamento é simulado no modo de teste do PSP, como pede o regulamento. A tela já avisa "Pix simulado" e "conversa ilustrativa"; não precisa falar._
 
 ## 6. Fechamento · 2:35–2:55
 
@@ -79,19 +83,9 @@ _Tela final (5 s):_ **p-x402-demo.fly.dev** · **p-x402.com** · **github.com/Ia
 
 ---
 
-## Plano B (se o chat não ficar pronto)
-
-Mesma estrutura, trocando as cenas 2 a 4 pela aba **"Crédito pré-pago"**, que já está no ar:
-
-- **2. Configurar (0:15–0:35):** "Aqui eu digo quanto meu agente pode gastar: recarga com aprovação ou automática até R$ 20." Escolher o modo e começar.
-- **3. Saldo em uso (0:35–1:30):** "A API cobra 5 centavos por chamada. O agente faz um Pix de 5 reais, que vira saldo, e cada chamada só desconta." Mostrar o contador, o saldo e os recibos.
-- **4. Recarga (1:30–1:55):** o 402 pedindo recarga, a aprovação e o extrato final "N taxas de Pix para M chamadas".
-
-As cenas 1, 5 e 6 ficam iguais. Na cena 5, sem o guia na demo, mostrar o `docs/inicio-rapido.md` no GitHub.
-
 ## Checklist antes de gravar
 
-- [ ] Aba "Sua IA + p-x402" e guia "Use no seu código" no ar (ou decidir pelo plano B)
+- [ ] Conferir na demo pública se as falas e os botões ainda são os deste roteiro (o time ainda está corrigindo erros)
 - [ ] Gravar a tela primeiro, com a demo pública em sessão limpa (botão de reiniciar), e encaixar as falas depois
 - [ ] Conferir os números da cena 4 na gravação e ajustar a fala
 - [ ] Cronometrar: se passar de 3:00, cortar primeiro a fala sobre o x402 (cena 5)
