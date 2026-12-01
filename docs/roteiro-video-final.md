@@ -87,7 +87,7 @@ _Tela final (5 s):_ **p-x402-demo.fly.dev** · **p-x402.com** · **github.com/Ia
 
 - [ ] Conferir na demo pública se as falas e os botões ainda são os deste roteiro (o time ainda está corrigindo erros)
 - [ ] Gravar a tela primeiro, com a demo pública em sessão limpa (botão **"Começar de novo"**, ao lado de Conectar), e encaixar as falas depois
-- [ ] Cada sessão deposita no máximo R$ 50 e cada endereço roda o crédito no máximo 10 vezes por hora: não gaste os ensaios no mesmo dia/rede da gravação final
+- [ ] Cada sessão deposita no máximo R$ 50 e cada endereço roda o crédito no máximo 10 vezes por hora: evite muitos ensaios na mesma rede logo antes da gravação final
 - [ ] Conferir os números da cena 4 na gravação e ajustar a fala
 - [ ] Cronometrar: se passar de 3:00, cortar primeiro a fala sobre o x402 (cena 5)
 - [ ] Vídeo acessível sem login (YouTube não listado, Loom ou Drive público)
