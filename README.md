@@ -10,18 +10,18 @@ Hack Brasil 2026, trilha *Pagamentos & finanças*. Problema e motivação: [`doc
 
 **https://p-x402-demo.fly.dev**
 
-Um agente (um programa no servidor) compra `GET /relatorio` de uma API de relatórios por R$ 5,00. Você clica em "Ver a compra acontecer" ou faz passo a passo, e vê os quatro momentos: a API pede pagamento (`402`), a cobrança Pix aparece com o QR, o Pix é pago, a API entrega o relatório (`200`) com o recibo. Abaixo de cada momento estão o status HTTP, o header e o JSON decodificado. Depois, "Reenviar o mesmo comprovante" mostra a API recusando o mesmo pagamento (`charge_already_consumed`).
+A página abre na aba **Crédito pré-pago**. Você conecta uma IA a um saldo Pix: escolhe se ela pede aprovação antes de cada recarga ou recarrega sozinha até R$ 10,00, R$ 20,00 ou R$ 50,00. Ela deposita R$ 5,00 com um Pix numa API de cotações e acompanha a PETR4: cada `GET /consulta` desconta R$ 0,05 do saldo, sem Pix novo. Quando o saldo acaba, a API responde `402` e a IA pede ou faz a recarga. A conversa com a IA é roteirizada, sem modelo de IA por trás, e segue os eventos reais; ao lado ficam o `402`, os depósitos, os débitos, os recibos e, no fim, o extrato do facilitator. Cada sessão do navegador deposita no máximo R$ 50,00; "Começar de novo" zera.
 
-![A demo ao vivo: compra concluída e reenvio do mesmo comprovante recusado](apps/demo-web/screenshots/fluxo.png)
+![Resumo de uma execução de crédito na demo ao vivo: 200 consultas pagas com 2 Pix](apps/demo-web/screenshots/credito-resumo.png)
 
-A aba **Crédito pré-pago** (https://p-x402-demo.fly.dev/#credito) mostra o outro modo: o agente deposita R$ 5,00 com um Pix numa API de cotações e cada chamada de `GET /consulta` desconta R$ 0,05 do saldo, sem Pix novo. Quando o crédito acaba, a API responde `402` pedindo recarga, e o agente espera você aprovar ou recarrega sozinho até o limite escolhido na página (R$ 10,00, R$ 20,00 ou R$ 50,00). Detalhes da demo: [`apps/demo-web/README.md`](apps/demo-web/README.md).
+Na aba **Pagar por chamada**, um agente compra `GET /relatorio` por R$ 5,00 com um Pix por compra, em quatro momentos: `402` com a cobrança Pix, o Pix pago, a nova tentativa e o `200` com o recibo, cada um com o header e o JSON decodificados. "Reenviar o mesmo comprovante" mostra a API recusando o mesmo pagamento (`charge_already_consumed`). No fim da página, "Use no seu projeto" leva à documentação. Detalhes: [`apps/demo-web/README.md`](apps/demo-web/README.md).
 
 ## O que é real e o que é simulado
 
 | | Na demo ao vivo |
 |---|---|
 | **Real** | As chamadas HTTP e o protocolo x402 v2 (os três headers, verify, settle; no crédito, os vouchers assinados e o razão do facilitator). A cobrança Pix, de compra ou de depósito, criada no AbacatePay, em **modo de teste**. A confirmação do pagamento vinda do PSP. A recusa de um pagamento reusado. |
-| **Simulado** | O ato de pagar: em vez de abrir o app do banco, a demo chama o `simulate-payment` do modo de teste do AbacatePay. Nenhum dinheiro se move. Os saldos na tela são fictícios. |
+| **Simulado** | O ato de pagar: em vez de abrir o app do banco, a demo chama o `simulate-payment` do modo de teste do AbacatePay. Nenhum dinheiro se move, e os saldos em banco na tela são fictícios (os saldos e débitos de crédito são os do facilitator). A conversa com a IA é roteirizada: não há modelo de IA por trás. |
 
 A página diz qual PSP está ativo. Se o AbacatePay sair do ar, a demo pode ser trocada para o PSP mock em memória, e a página passa a dizer isso.
 

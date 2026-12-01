@@ -147,7 +147,7 @@ O passo a passo completo, em TypeScript e em Python, está no [início rápido](
 - Regras de segurança do `/settle`: anti-replay, valor e recurso amarrados ao pagamento, reconfirmação no PSP, disputa.
 - Demo de ponta a ponta e testes automatizados.
 - Especificação do protocolo, SDK de referência em TypeScript e SDK Python (cliente e servidor), com vetores de teste comuns.
-- Crédito pré-pago (scheme `credit`) no SDK TypeScript: um depósito Pix para um vendedor paga muitas chamadas, com demo no terminal.
+- Crédito pré-pago (scheme `credit`) no SDK TypeScript: um depósito Pix para um vendedor paga muitas chamadas, com demo no terminal e como primeira aba da demo ao vivo.
 
 **Fora, por enquanto:**
 - SDKs em outras linguagens além de TypeScript e Python. Ordem prevista: Java (bancos e fintechs), PHP (e-commerce brasileiro), depois Go e C#.

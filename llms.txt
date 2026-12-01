@@ -27,6 +27,6 @@ Most human documentation is in Brazilian Portuguese; the pages marked (English) 
 ## Optional
 
 - [Problem and motivation](https://github.com/IagoDantas/p-x402/blob/main/docs/README.MD): why Pix in x402, and the hackathon scope
-- [Public demo](https://github.com/IagoDantas/p-x402/blob/main/apps/demo-web/README.md): how the live demo at https://p-x402-demo.fly.dev works and is deployed: per-call Pix, and a prepaid credit tab at https://p-x402-demo.fly.dev/#credito (AbacatePay test mode, simulated payments)
+- [Public demo](https://github.com/IagoDantas/p-x402/blob/main/apps/demo-web/README.md): how the live demo at https://p-x402-demo.fly.dev works and is deployed: it opens on a prepaid credit tab (a scripted AI conversation over real credit events), with a per-call Pix tab after it; AbacatePay test mode, simulated payments
 - [Real-money run](https://github.com/IagoDantas/p-x402/blob/main/docs/real-pix-test.md): guarded procedure for a single R$ 1,00 Pix; never executed
 - [MVP guide](https://github.com/IagoDantas/p-x402/blob/main/docs/guia-mvp.md): historical guide to the first version, with manual curl tests
