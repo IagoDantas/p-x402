@@ -36,7 +36,7 @@ The `fastapi` extra installs Starlette only. To serve a FastAPI app, also run `p
 ```python
 import px402
 
-payer = px402.SimulatePayer("http://localhost:4020")  # dev only: the facilitator marks the charge paid
+payer = px402.SimulatePayer("http://localhost:4020", token="tok-local")  # dev only: the facilitator marks the charge paid
 policy = px402.SpendingPolicy(max_per_request=1000, max_total=5000, allowed_origins=["localhost:4021"])
 
 with px402.Px402Client(payer, policy=policy) as client:
@@ -57,7 +57,7 @@ client = httpx.Client(transport=transport, timeout=30)
 Async:
 
 ```python
-async with px402.AsyncPx402Client(px402.SimulatePayer("http://localhost:4020")) as client:
+async with px402.AsyncPx402Client(px402.SimulatePayer("http://localhost:4020", token="tok-local")) as client:
     response = await client.get("http://localhost:4021/relatorio")
 ```
 

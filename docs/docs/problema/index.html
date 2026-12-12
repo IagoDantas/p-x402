@@ -89,7 +89,7 @@
   "description": "O problema de cobrar APIs por chamada no Brasil, a solução do p-x402 com Pix no x402, os princípios de desenho e o escopo no Hack Brasil 2026.",
   "inLanguage": "pt-BR",
   "url": "https://p-x402.com/docs/problema/",
-  "dateModified": "2026-11-30",
+  "dateModified": "2026-12-12",
   "isPartOf": {
     "@id": "https://p-x402.com/#website"
   },
@@ -261,7 +261,7 @@ app.get(&quot;/relatorio&quot;, pix({ amount: &quot;500&quot;, description: &quo
 <pre><code class="language-ts">import { simulatePayer, wrapFetch } from &quot;@p-x402/client&quot;
 
 const fetchPago = wrapFetch(fetch, {
-  payer: simulatePayer({ facilitatorUrl: &quot;http://localhost:4020&quot; }), // em dev; terminalPayer({ ask }) mostra o Pix a uma pessoa
+  payer: simulatePayer({ facilitatorUrl: &quot;http://localhost:4020&quot;, token: &quot;tok-local&quot; }), // em dev; terminalPayer({ ask }) mostra o Pix a uma pessoa
   policy: { maxPerRequest: 1000, maxTotal: 5000 },                     // teto de R$ 10,00 por chamada
 })
 
@@ -302,7 +302,7 @@ const res = await fetchPago(&quot;http://localhost:4021/relatorio&quot;)
 <h2 id="licença">Licença <a class="anchor" href="#licença" aria-hidden="true">#</a></h2>
 <p><a href="https://github.com/IagoDantas/p-x402/blob/main/LICENSE">Apache-2.0</a>.</p>
 
-<p class="meta">Atualizado em 2026-11-30 · <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/README.MD">Ver a fonte no GitHub</a> · <a href="/docs/problema.md">Markdown</a></p>
+<p class="meta">Atualizado em 2026-12-12 · <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/README.MD">Ver a fonte no GitHub</a> · <a href="/docs/problema.md">Markdown</a></p>
 </article>
 </main>
 <footer>

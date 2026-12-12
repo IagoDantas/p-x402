@@ -89,7 +89,7 @@
   "description": "Cobre por uma rota e pague por ela em TypeScript e em Python, na sua máquina, com o PSP mock: sem conta, sem chave e sem dinheiro.",
   "inLanguage": "pt-BR",
   "url": "https://p-x402.com/docs/inicio-rapido/",
-  "dateModified": "2026-11-30",
+  "dateModified": "2026-12-12",
   "isPartOf": {
     "@id": "https://p-x402.com/#website"
   },
@@ -163,13 +163,14 @@
 <pre><code class="language-bash">PX402_PROVIDER=mock PX402_MERCHANT_TOKEN=tok-local PX402_DEV_SIMULATE=1 PX402_DB_PATH= bun apps/facilitator/src/index.ts
 </code></pre>
 <p>Saída esperada:</p>
-<pre><code>facilitator: PX402_DB_PATH not set; charges are kept in memory only
-facilitator: PX402_DEV_SIMULATE=1, anyone can mark charges as paid
+<pre><code>facilitator: PX402_MERCHANT_TOKEN is shorter than 16 characters; fine on localhost, use openssl rand -hex 32 anywhere else
+facilitator: PX402_DB_PATH not set; charges are kept in memory only
+facilitator: PX402_DEV_SIMULATE=1, the merchant token can mark charges as paid
 p-x402 facilitator (mock) on http://localhost:4020
 </code></pre>
 <ul>
 <li><code>PX402_MERCHANT_TOKEN</code> é o segredo que a sua API manda ao facilitator.</li>
-<li><code>PX402_DEV_SIMULATE=1</code> liga a rota que finge um pagamento. Só em desenvolvimento.</li>
+<li><code>PX402_DEV_SIMULATE=1</code> liga a rota que finge um pagamento, que também pede o token. Só em desenvolvimento.</li>
 <li>Se você tem um <code>.env</code> na raiz, o Bun o lê; as variáveis da linha de comando valem mais.</li>
 </ul>
 <p>Deixe esse terminal aberto.</p>
@@ -241,7 +242,7 @@ export default { port: 4021, fetch: app.fetch }
 
 const pagar = wrapFetch(fetch, {
   // Em desenvolvimento: pede ao facilitator para marcar a cobrança como paga.
-  payer: simulatePayer({ facilitatorUrl: &quot;http://localhost:4020&quot; }),
+  payer: simulatePayer({ facilitatorUrl: &quot;http://localhost:4020&quot;, token: &quot;tok-local&quot; }),
   policy: {
     maxPerRequest: 1000, // no máximo R$ 10,00 por chamada
     maxTotal: 5000, // no máximo R$ 50,00 no total
@@ -275,7 +276,7 @@ gasto até agora: 500 centavos
 <tr><th>Pagador</th><th>O que faz</th></tr>
 </thead>
 <tbody>
-<tr><td><code>simulatePayer({ facilitatorUrl })</code></td><td>chama <code>POST /dev/charges/:id/simulate-payment</code> no facilitator. Só funciona com <code>PX402_DEV_SIMULATE=1</code></td></tr>
+<tr><td><code>simulatePayer({ facilitatorUrl, token })</code></td><td>chama <code>POST /dev/charges/:id/simulate-payment</code> no facilitator, com o token do vendedor. Só funciona com <code>PX402_DEV_SIMULATE=1</code></td></tr>
 <tr><td><code>terminalPayer({ ask })</code></td><td>mostra o Pix copia e cola e espera a pessoa digitar <code>paguei</code> depois de pagar no app do banco</td></tr>
 </tbody>
 </table></div>
@@ -317,7 +318,7 @@ async def relatorio(pagamento: Payment = Depends(pix.require(amount=500, descrip
 <p>No mesmo ambiente virtual, salve como <code>comprar.py</code>:</p>
 <pre><code class="language-python">import px402
 
-pagador = px402.SimulatePayer(&quot;http://localhost:4020&quot;)  # só em desenvolvimento
+pagador = px402.SimulatePayer(&quot;http://localhost:4020&quot;, token=&quot;tok-local&quot;)  # só em desenvolvimento
 politica = px402.SpendingPolicy(
     max_per_request=1000,  # R$ 10,00 por chamada
     max_total=5000,  # R$ 50,00 no total
@@ -359,7 +360,7 @@ gasto: 500 centavos
 </tbody>
 </table></div>
 
-<p class="meta">Atualizado em 2026-11-30 · <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/inicio-rapido.md">Ver a fonte no GitHub</a> · <a href="/docs/inicio-rapido.md">Markdown</a></p>
+<p class="meta">Atualizado em 2026-12-12 · <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/inicio-rapido.md">Ver a fonte no GitHub</a> · <a href="/docs/inicio-rapido.md">Markdown</a></p>
 </article>
 </main>
 <footer>

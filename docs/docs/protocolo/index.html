@@ -89,7 +89,7 @@
   "description": "Os headers PAYMENT-REQUIRED, PAYMENT-SIGNATURE e PAYMENT-RESPONSE, cada campo, os endpoints do facilitator, os códigos de erro e as regras do fluxo do p-x402.",
   "inLanguage": "pt-BR",
   "url": "https://p-x402.com/docs/protocolo/",
-  "dateModified": "2026-11-30",
+  "dateModified": "2026-12-12",
   "isPartOf": {
     "@id": "https://p-x402.com/#website"
   },
@@ -390,7 +390,7 @@ PAYMENT-RESPONSE: eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6InBpeF9jaGFyX21vY2tfMD
 <tr><td><code>POST /verify</code></td><td>token</td><td>confere um pagamento sem gravar nada</td></tr>
 <tr><td><code>POST /settle</code></td><td>token</td><td>confere de novo e marca a cobrança como consumida</td></tr>
 <tr><td><code>POST /webhooks/pix</code></td><td>segredo do webhook</td><td>avisos do PSP. Com o AbacatePay, só existe com <code>ABACATEPAY_WEBHOOK_SECRET</code> (senão <code>404</code>); com o mock, existe sempre e recusa entregas sem o segredo do mock</td></tr>
-<tr><td><code>POST /dev/charges/:id/simulate-payment</code></td><td>não</td><td>marca a cobrança como paga no modo de teste; só existe com <code>PX402_DEV_SIMULATE=1</code> e um PSP que simula (senão <code>404</code>)</td></tr>
+<tr><td><code>POST /dev/charges/:id/simulate-payment</code></td><td>token</td><td>marca a cobrança como paga no modo de teste; só existe com <code>PX402_DEV_SIMULATE=1</code> e um PSP que simula (senão <code>404</code>); só o vendedor dono da cobrança</td></tr>
 <tr><td><code>POST /credit/settle</code>, <code>POST /credit/reverse</code>, <code>GET /credit/:creditId</code></td><td>token</td><td>crédito pré-pago, só com <code>PX402_CREDIT=1</code>; veja <a href="/docs/prepaid-credit/#5-facilitator-endpoints"><code>prepaid-credit.md</code></a></td></tr>
 </tbody>
 </table></div>
@@ -459,7 +459,7 @@ PAYMENT-RESPONSE: eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6InBpeF9jaGFyX21vY2tfMD
 </tbody>
 </table></div>
 <h3 id="post-devchargesidsimulate-payment"><code>POST /dev/charges/:id/simulate-payment</code> <a class="anchor" href="#post-devchargesidsimulate-payment" aria-hidden="true">#</a></h3>
-<p>Só para desenvolvimento. Responde <code>200 {&quot;ok&quot;:true,&quot;chargeId&quot;:&quot;…&quot;}</code>, <code>404</code> se a rota estiver desligada ou a cobrança não existir, <code>502 {&quot;error&quot;:&quot;psp_error&quot;}</code> se o PSP falhar. Com ela ligada, <strong>qualquer pessoa</strong> marca cobranças como pagas.</p>
+<p>Só para desenvolvimento. Pede o token do vendedor, como <code>/pix/charges</code>. Responde <code>200 {&quot;ok&quot;:true,&quot;chargeId&quot;:&quot;…&quot;}</code>, <code>401 {&quot;error&quot;:&quot;unauthorized&quot;}</code> sem token válido, <code>404</code> se a rota estiver desligada ou a cobrança não existir ou for de outro vendedor, <code>502 {&quot;error&quot;:&quot;psp_error&quot;}</code> se o PSP falhar. Com ela ligada, <strong>quem tem o token do vendedor</strong> marca as cobranças dele como pagas.</p>
 <hr />
 <h2 id="códigos-de-erro">Códigos de erro <a class="anchor" href="#códigos-de-erro" aria-hidden="true">#</a></h2>
 <p>A lista é API pública: um código nunca é renomeado nem reaproveitado (<code>packages/core/src/errors.ts</code>). A fonte de verdade, com o texto em inglês de cada um, é <a href="https://github.com/IagoDantas/p-x402/blob/main/spec/test-vectors/error-codes.json"><code>spec/test-vectors/error-codes.json</code></a>; o SDK Python tem a mesma lista em <code>sdks/python/src/px402/errors.py</code>.</p>
@@ -626,7 +626,7 @@ PAYMENT-RESPONSE: eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6InBpeF9jaGFyX21vY2tfMD
 <p><strong>Quanto tempo espera.</strong> O TypeScript espera até 10 minutos a partir do primeiro envio pago (<code>retry.maxWaitMs</code>), mesmo depois do <code>expiresAt</code>, porque uma cobrança paga vale por 24 h. O Python para no <code>expiresAt</code> da cobrança e lança <code>payment_timeout</code>.</p>
 <p><strong>Retomar.</strong> Mande a mesma requisição com o header <code>PAYMENT-SIGNATURE</code> já preenchido (o do <code>onPayment</code>, ou o <code>details.paymentSignature</code> de um erro). O cliente não paga de novo; só repete.</p>
 
-<p class="meta">Atualizado em 2026-11-30 · <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/protocolo.md">Ver a fonte no GitHub</a> · <a href="/docs/protocolo.md">Markdown</a></p>
+<p class="meta">Atualizado em 2026-12-12 · <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/protocolo.md">Ver a fonte no GitHub</a> · <a href="/docs/protocolo.md">Markdown</a></p>
 </article>
 </main>
 <footer>

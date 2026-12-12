@@ -89,7 +89,7 @@
   "description": "Python SDK for p-x402: an httpx client that pays 402 responses with Pix under a spending policy, and a FastAPI/Starlette paywall for sellers.",
   "inLanguage": "en",
   "url": "https://p-x402.com/docs/python-sdk/",
-  "dateModified": "2026-11-30",
+  "dateModified": "2026-12-12",
   "isPartOf": {
     "@id": "https://p-x402.com/#website"
   },
@@ -173,7 +173,7 @@ pip install &quot;./sdks/python[fastapi]&quot;    # plus Starlette, for the Fast
 <h2 id="usage">Usage <a class="anchor" href="#usage" aria-hidden="true">#</a></h2>
 <pre><code class="language-python">import px402
 
-payer = px402.SimulatePayer(&quot;http://localhost:4020&quot;)  # dev only: the facilitator marks the charge paid
+payer = px402.SimulatePayer(&quot;http://localhost:4020&quot;, token=&quot;tok-local&quot;)  # dev only: the facilitator marks the charge paid
 policy = px402.SpendingPolicy(max_per_request=1000, max_total=5000, allowed_origins=[&quot;localhost:4021&quot;])
 
 with px402.Px402Client(payer, policy=policy) as client:
@@ -188,7 +188,7 @@ transport = px402.Px402Transport(px402.TerminalPayer(), policy=px402.SpendingPol
 client = httpx.Client(transport=transport, timeout=30)
 </code></pre>
 <p>Async:</p>
-<pre><code class="language-python">async with px402.AsyncPx402Client(px402.SimulatePayer(&quot;http://localhost:4020&quot;)) as client:
+<pre><code class="language-python">async with px402.AsyncPx402Client(px402.SimulatePayer(&quot;http://localhost:4020&quot;, token=&quot;tok-local&quot;)) as client:
     response = await client.get(&quot;http://localhost:4021/relatorio&quot;)
 </code></pre>
 <p>When the SDK will not pay, it raises <code>px402.Px402Error</code> with a stable <code>code</code> (the same codes as the
@@ -307,7 +307,7 @@ replayed through the sync and the async transport, and each paywall transcript r
 <code>px402.server.Paywall</code> against a stubbed facilitator. On top of that: client behaviour the vectors
 leave out, and the FastAPI adapter in process.</p>
 
-<p class="meta">Updated 2026-11-30 · <a href="https://github.com/IagoDantas/p-x402/blob/main/sdks/python/README.md">View the source on GitHub</a> · <a href="/docs/python-sdk.md">Markdown</a></p>
+<p class="meta">Updated 2026-12-12 · <a href="https://github.com/IagoDantas/p-x402/blob/main/sdks/python/README.md">View the source on GitHub</a> · <a href="/docs/python-sdk.md">Markdown</a></p>
 </article>
 </main>
 <footer>

@@ -89,7 +89,7 @@
   "description": "Variáveis de ambiente, stores em memória e SQLite, AbacatePay e o webhook, limites e quais dados pessoais o facilitator guarda e não guarda.",
   "inLanguage": "pt-BR",
   "url": "https://p-x402.com/docs/facilitator/",
-  "dateModified": "2026-11-30",
+  "dateModified": "2026-12-12",
   "isPartOf": {
     "@id": "https://p-x402.com/#website"
   },
@@ -176,7 +176,7 @@ Bun.serve({ port: 4020, fetch: app.fetch })
 <tr><th>Variável</th><th>Padrão</th><th>Para quê</th></tr>
 </thead>
 <tbody>
-<tr><td><code>PX402_MERCHANT_TOKEN</code></td><td>obrigatório</td><td>token que a API paga manda em <code>Authorization: Bearer</code>. Segredo. Use um valor longo e aleatório (<code>openssl rand -hex 32</code>)</td></tr>
+<tr><td><code>PX402_MERCHANT_TOKEN</code></td><td>obrigatório</td><td>token que a API paga manda em <code>Authorization: Bearer</code>. Segredo. Use um valor longo e aleatório (<code>openssl rand -hex 32</code>). O placeholder do <code>.env.example</code> é recusado; com <code>PX402_REAL_MONEY=1</code>, um token com menos de 16 caracteres também; fora disso um token curto só gera um aviso</td></tr>
 <tr><td><code>PX402_MERCHANT_ID</code></td><td><code>loja1</code></td><td>id da loja; vai nos metadados da cobrança no PSP</td></tr>
 <tr><td><code>PX402_PAY_TO</code></td><td>o id da loja</td><td>valor de <code>payTo</code> nos requisitos</td></tr>
 <tr><td><code>PX402_PROVIDER</code></td><td><code>mock</code></td><td><code>mock</code> (PSP em memória) ou <code>abacatepay</code></td></tr>
@@ -184,7 +184,7 @@ Bun.serve({ port: 4020, fetch: app.fetch })
 <tr><td><code>ABACATEPAY_WEBHOOK_SECRET</code></td><td></td><td>segredo do webhook. Sem ele, <code>/webhooks/pix</code> responde <code>404</code> e o pagamento é confirmado só por consulta. Segredo</td></tr>
 <tr><td><code>PX402_DB_PATH</code></td><td>memória</td><td>arquivo SQLite. Sem ele, tudo some quando o processo para</td></tr>
 <tr><td><code>PX402_CHARGE_TTL_SECONDS</code></td><td>300</td><td>validade de cada cobrança, de 1 a 3600; nunca fica abaixo do mínimo do PSP (300)</td></tr>
-<tr><td><code>PX402_DEV_SIMULATE</code></td><td>desligado</td><td><code>1</code> liga <code>POST /dev/charges/:id/simulate-payment</code>. <strong>Qualquer pessoa</strong> pode então marcar cobranças como pagas. Só em desenvolvimento</td></tr>
+<tr><td><code>PX402_DEV_SIMULATE</code></td><td>desligado</td><td><code>1</code> liga <code>POST /dev/charges/:id/simulate-payment</code>, que pede o token do vendedor. <strong>Quem tem o token</strong> pode então marcar as cobranças dele como pagas. Só em desenvolvimento</td></tr>
 <tr><td><code>PX402_CREDIT</code></td><td><code>0</code></td><td><code>1</code> liga o crédito pré-pago (<code>/credit/*</code>); veja <a href="/docs/prepaid-credit/"><code>prepaid-credit.md</code></a></td></tr>
 <tr><td><code>PX402_REAL_MONEY</code></td><td><code>0</code></td><td><code>1</code> é o modo de dinheiro real, com travas; veja <a href="#dinheiro-real">Dinheiro real</a></td></tr>
 <tr><td><code>PORT</code></td><td>4020</td><td>porta HTTP</td></tr>
@@ -328,7 +328,7 @@ Bun.serve({ port: 4020, fetch: app.fetch })
 <li>Nunca commite <code>.env</code>, chaves ou tokens.</li>
 </ul>
 
-<p class="meta">Atualizado em 2026-11-30 · <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/facilitator.md">Ver a fonte no GitHub</a> · <a href="/docs/facilitator.md">Markdown</a></p>
+<p class="meta">Atualizado em 2026-12-12 · <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/facilitator.md">Ver a fonte no GitHub</a> · <a href="/docs/facilitator.md">Markdown</a></p>
 </article>
 </main>
 <footer>

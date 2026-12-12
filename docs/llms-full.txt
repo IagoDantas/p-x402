@@ -194,6 +194,7 @@ import base64, json, time, urllib.error, urllib.request
 
 URL = "http://localhost:4021/relatorio"
 FACILITATOR = "http://localhost:4020"  # only for the test-mode simulate route
+MERCHANT_TOKEN = "tok-local"  # the simulate route needs the merchant token (test mode only)
 MAX_CENTAVOS = 1000
 
 def b64json(value):  # header encoding: standard base64 of compact UTF-8 JSON
@@ -224,7 +225,8 @@ assert int(offer["amount"]) <= MAX_CENTAVOS
 
 # Pay the Pix. Here: the test-mode route. With real money, pay offer["extra"]["brCode"] from a bank.
 urllib.request.urlopen(urllib.request.Request(
-    f"{FACILITATOR}/dev/charges/{offer['extra']['chargeId']}/simulate-payment", method="POST"))
+    f"{FACILITATOR}/dev/charges/{offer['extra']['chargeId']}/simulate-payment", method="POST",
+    headers={"Authorization": f"Bearer {MERCHANT_TOKEN}"}))
 
 signature = b64json({
     "x402Version": 2,
@@ -250,7 +252,7 @@ This sketch skips the BR Code check because it never pays the BR Code. An agent 
 import { simulatePayer, wrapFetch } from "@p-x402/client"
 
 const pay = wrapFetch(fetch, {
-  payer: simulatePayer({ facilitatorUrl: "http://localhost:4020" }), // test mode only
+  payer: simulatePayer({ facilitatorUrl: "http://localhost:4020", token: "tok-local" }), // test mode only
   policy: { maxPerRequest: 1000, maxTotal: 5000, allowedOrigins: ["localhost:4021"] },
   onPayment: (e) => console.log("paid", e.amount, "keep this to resume:", e.paymentSignature),
 })
@@ -263,7 +265,7 @@ const response = await pay("http://localhost:4021/relatorio")
 import px402
 
 with px402.Px402Client(
-    px402.SimulatePayer("http://localhost:4020"),  # test mode only
+    px402.SimulatePayer("http://localhost:4020", token="tok-local"),  # test mode only
     policy=px402.SpendingPolicy(max_per_request=1000, max_total=5000, allowed_origins=["localhost:4021"]),
 ) as client:
     response = client.get("http://localhost:4021/relatorio")
@@ -399,13 +401,14 @@ PX402_PROVIDER=mock PX402_MERCHANT_TOKEN=tok-local PX402_DEV_SIMULATE=1 PX402_DB
 Saída esperada:
 
 ```
+facilitator: PX402_MERCHANT_TOKEN is shorter than 16 characters; fine on localhost, use openssl rand -hex 32 anywhere else
 facilitator: PX402_DB_PATH not set; charges are kept in memory only
-facilitator: PX402_DEV_SIMULATE=1, anyone can mark charges as paid
+facilitator: PX402_DEV_SIMULATE=1, the merchant token can mark charges as paid
 p-x402 facilitator (mock) on http://localhost:4020
 ```
 
 - `PX402_MERCHANT_TOKEN` é o segredo que a sua API manda ao facilitator.
-- `PX402_DEV_SIMULATE=1` liga a rota que finge um pagamento. Só em desenvolvimento.
+- `PX402_DEV_SIMULATE=1` liga a rota que finge um pagamento, que também pede o token. Só em desenvolvimento.
 - Se você tem um `.env` na raiz, o Bun o lê; as variáveis da linha de comando valem mais.
 
 Deixe esse terminal aberto.
@@ -505,7 +508,7 @@ import { simulatePayer, wrapFetch } from "@p-x402/client"
 
 const pagar = wrapFetch(fetch, {
   // Em desenvolvimento: pede ao facilitator para marcar a cobrança como paga.
-  payer: simulatePayer({ facilitatorUrl: "http://localhost:4020" }),
+  payer: simulatePayer({ facilitatorUrl: "http://localhost:4020", token: "tok-local" }),
   policy: {
     maxPerRequest: 1000, // no máximo R$ 10,00 por chamada
     maxTotal: 5000, // no máximo R$ 50,00 no total
@@ -546,7 +549,7 @@ gasto até agora: 500 centavos
 
 | Pagador | O que faz |
 |---|---|
-| `simulatePayer({ facilitatorUrl })` | chama `POST /dev/charges/:id/simulate-payment` no facilitator. Só funciona com `PX402_DEV_SIMULATE=1` |
+| `simulatePayer({ facilitatorUrl, token })` | chama `POST /dev/charges/:id/simulate-payment` no facilitator, com o token do vendedor. Só funciona com `PX402_DEV_SIMULATE=1` |
 | `terminalPayer({ ask })` | mostra o Pix copia e cola e espera a pessoa digitar `paguei` depois de pagar no app do banco |
 
 Um pagador seu é um objeto com `pay(cobranca)`, que recebe `{ chargeId, amount, brCode, expiresAt, resourceUrl }` e nunca deve pagar mais que `amount`. Não existe pagador que pague por API bancária.
@@ -608,7 +611,7 @@ No mesmo ambiente virtual, salve como `comprar.py`:
 ```python
 import px402
 
-pagador = px402.SimulatePayer("http://localhost:4020")  # só em desenvolvimento
+pagador = px402.SimulatePayer("http://localhost:4020", token="tok-local")  # só em desenvolvimento
 politica = px402.SpendingPolicy(
     max_per_request=1000,  # R$ 10,00 por chamada
     max_total=5000,  # R$ 50,00 no total
@@ -919,7 +922,7 @@ Código: `apps/facilitator/src/app.ts`. Todos os corpos são JSON. Corpos acima 
 | `POST /verify` | token | confere um pagamento sem gravar nada |
 | `POST /settle` | token | confere de novo e marca a cobrança como consumida |
 | `POST /webhooks/pix` | segredo do webhook | avisos do PSP. Com o AbacatePay, só existe com `ABACATEPAY_WEBHOOK_SECRET` (senão `404`); com o mock, existe sempre e recusa entregas sem o segredo do mock |
-| `POST /dev/charges/:id/simulate-payment` | não | marca a cobrança como paga no modo de teste; só existe com `PX402_DEV_SIMULATE=1` e um PSP que simula (senão `404`) |
+| `POST /dev/charges/:id/simulate-payment` | token | marca a cobrança como paga no modo de teste; só existe com `PX402_DEV_SIMULATE=1` e um PSP que simula (senão `404`); só o vendedor dono da cobrança |
 | `POST /credit/settle`, `POST /credit/reverse`, `GET /credit/:creditId` | token | crédito pré-pago, só com `PX402_CREDIT=1`; veja [`prepaid-credit.md`](https://p-x402.com/docs/prepaid-credit.md) |
 
 ### `GET /supported`
@@ -1002,7 +1005,7 @@ Recebe os eventos do AbacatePay (`transparent.completed`, `transparent.disputed`
 
 ### `POST /dev/charges/:id/simulate-payment`
 
-Só para desenvolvimento. Responde `200 {"ok":true,"chargeId":"…"}`, `404` se a rota estiver desligada ou a cobrança não existir, `502 {"error":"psp_error"}` se o PSP falhar. Com ela ligada, **qualquer pessoa** marca cobranças como pagas.
+Só para desenvolvimento. Pede o token do vendedor, como `/pix/charges`. Responde `200 {"ok":true,"chargeId":"…"}`, `401 {"error":"unauthorized"}` sem token válido, `404` se a rota estiver desligada ou a cobrança não existir ou for de outro vendedor, `502 {"error":"psp_error"}` se o PSP falhar. Com ela ligada, **quem tem o token do vendedor** marca as cobranças dele como pagas.
 
 ---
 
@@ -1401,7 +1404,7 @@ Lidas em `apps/facilitator/src/config.ts`. Um valor inválido faz o processo sai
 
 | Variável | Padrão | Para quê |
 |---|---|---|
-| `PX402_MERCHANT_TOKEN` | obrigatório | token que a API paga manda em `Authorization: Bearer`. Segredo. Use um valor longo e aleatório (`openssl rand -hex 32`) |
+| `PX402_MERCHANT_TOKEN` | obrigatório | token que a API paga manda em `Authorization: Bearer`. Segredo. Use um valor longo e aleatório (`openssl rand -hex 32`). O placeholder do `.env.example` é recusado; com `PX402_REAL_MONEY=1`, um token com menos de 16 caracteres também; fora disso um token curto só gera um aviso |
 | `PX402_MERCHANT_ID` | `loja1` | id da loja; vai nos metadados da cobrança no PSP |
 | `PX402_PAY_TO` | o id da loja | valor de `payTo` nos requisitos |
 | `PX402_PROVIDER` | `mock` | `mock` (PSP em memória) ou `abacatepay` |
@@ -1409,7 +1412,7 @@ Lidas em `apps/facilitator/src/config.ts`. Um valor inválido faz o processo sai
 | `ABACATEPAY_WEBHOOK_SECRET` | | segredo do webhook. Sem ele, `/webhooks/pix` responde `404` e o pagamento é confirmado só por consulta. Segredo |
 | `PX402_DB_PATH` | memória | arquivo SQLite. Sem ele, tudo some quando o processo para |
 | `PX402_CHARGE_TTL_SECONDS` | 300 | validade de cada cobrança, de 1 a 3600; nunca fica abaixo do mínimo do PSP (300) |
-| `PX402_DEV_SIMULATE` | desligado | `1` liga `POST /dev/charges/:id/simulate-payment`. **Qualquer pessoa** pode então marcar cobranças como pagas. Só em desenvolvimento |
+| `PX402_DEV_SIMULATE` | desligado | `1` liga `POST /dev/charges/:id/simulate-payment`, que pede o token do vendedor. **Quem tem o token** pode então marcar as cobranças dele como pagas. Só em desenvolvimento |
 | `PX402_CREDIT` | `0` | `1` liga o crédito pré-pago (`/credit/*`); veja [`prepaid-credit.md`](https://p-x402.com/docs/prepaid-credit.md) |
 | `PX402_REAL_MONEY` | `0` | `1` é o modo de dinheiro real, com travas; veja [Dinheiro real](#dinheiro-real) |
 | `PORT` | 4020 | porta HTTP |
@@ -2967,7 +2970,7 @@ The `fastapi` extra installs Starlette only. To serve a FastAPI app, also run `p
 ```python
 import px402
 
-payer = px402.SimulatePayer("http://localhost:4020")  # dev only: the facilitator marks the charge paid
+payer = px402.SimulatePayer("http://localhost:4020", token="tok-local")  # dev only: the facilitator marks the charge paid
 policy = px402.SpendingPolicy(max_per_request=1000, max_total=5000, allowed_origins=["localhost:4021"])
 
 with px402.Px402Client(payer, policy=policy) as client:
@@ -2988,7 +2991,7 @@ client = httpx.Client(transport=transport, timeout=30)
 Async:
 
 ```python
-async with px402.AsyncPx402Client(px402.SimulatePayer("http://localhost:4020")) as client:
+async with px402.AsyncPx402Client(px402.SimulatePayer("http://localhost:4020", token="tok-local")) as client:
     response = await client.get("http://localhost:4021/relatorio")
 ```
 
@@ -3497,7 +3500,7 @@ app.get("/relatorio", pix({ amount: "500", description: "Relatório PDF" }), (c)
 import { simulatePayer, wrapFetch } from "@p-x402/client"
 
 const fetchPago = wrapFetch(fetch, {
-  payer: simulatePayer({ facilitatorUrl: "http://localhost:4020" }), // em dev; terminalPayer({ ask }) mostra o Pix a uma pessoa
+  payer: simulatePayer({ facilitatorUrl: "http://localhost:4020", token: "tok-local" }), // em dev; terminalPayer({ ask }) mostra o Pix a uma pessoa
   policy: { maxPerRequest: 1000, maxTotal: 5000 },                     // teto de R$ 10,00 por chamada
 })
 

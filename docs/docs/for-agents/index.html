@@ -89,7 +89,7 @@
   "description": "How an AI agent pays an API that uses p-x402, and how to sell through one: the 402 with a Pix charge, the retry with PAYMENT-SIGNATURE, receipts, error codes.",
   "inLanguage": "en",
   "url": "https://p-x402.com/docs/for-agents/",
-  "dateModified": "2026-11-30",
+  "dateModified": "2026-12-12",
   "isPartOf": {
     "@id": "https://p-x402.com/#website"
   },
@@ -292,6 +292,7 @@ PAYMENT-RESPONSE: eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3JSZWFzb24iOiJjaGFyZ2VfYWxyZWFkeV
 
 URL = &quot;http://localhost:4021/relatorio&quot;
 FACILITATOR = &quot;http://localhost:4020&quot;  # only for the test-mode simulate route
+MERCHANT_TOKEN = &quot;tok-local&quot;  # the simulate route needs the merchant token (test mode only)
 MAX_CENTAVOS = 1000
 
 def b64json(value):  # header encoding: standard base64 of compact UTF-8 JSON
@@ -322,7 +323,8 @@ assert int(offer[&quot;amount&quot;]) &lt;= MAX_CENTAVOS
 
 # Pay the Pix. Here: the test-mode route. With real money, pay offer[&quot;extra&quot;][&quot;brCode&quot;] from a bank.
 urllib.request.urlopen(urllib.request.Request(
-    f&quot;{FACILITATOR}/dev/charges/{offer['extra']['chargeId']}/simulate-payment&quot;, method=&quot;POST&quot;))
+    f&quot;{FACILITATOR}/dev/charges/{offer['extra']['chargeId']}/simulate-payment&quot;, method=&quot;POST&quot;,
+    headers={&quot;Authorization&quot;: f&quot;Bearer {MERCHANT_TOKEN}&quot;}))
 
 signature = b64json({
     &quot;x402Version&quot;: 2,
@@ -344,7 +346,7 @@ print(status, receipt, body.decode())
 <pre><code class="language-ts">import { simulatePayer, wrapFetch } from &quot;@p-x402/client&quot;
 
 const pay = wrapFetch(fetch, {
-  payer: simulatePayer({ facilitatorUrl: &quot;http://localhost:4020&quot; }), // test mode only
+  payer: simulatePayer({ facilitatorUrl: &quot;http://localhost:4020&quot;, token: &quot;tok-local&quot; }), // test mode only
   policy: { maxPerRequest: 1000, maxTotal: 5000, allowedOrigins: [&quot;localhost:4021&quot;] },
   onPayment: (e) =&gt; console.log(&quot;paid&quot;, e.amount, &quot;keep this to resume:&quot;, e.paymentSignature),
 })
@@ -354,7 +356,7 @@ const response = await pay(&quot;http://localhost:4021/relatorio&quot;)
 <pre><code class="language-python">import px402
 
 with px402.Px402Client(
-    px402.SimulatePayer(&quot;http://localhost:4020&quot;),  # test mode only
+    px402.SimulatePayer(&quot;http://localhost:4020&quot;, token=&quot;tok-local&quot;),  # test mode only
     policy=px402.SpendingPolicy(max_per_request=1000, max_total=5000, allowed_origins=[&quot;localhost:4021&quot;]),
 ) as client:
     response = client.get(&quot;http://localhost:4021/relatorio&quot;)
@@ -439,7 +441,7 @@ async def relatorio(payment: Payment = Depends(pix.require(amount=500))):
 <li>The Python client stops waiting at the charge's <code>expiresAt</code>; the TypeScript client waits up to 10 minutes.</li>
 </ul>
 
-<p class="meta">Updated 2026-11-30 · <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/for-agents.md">View the source on GitHub</a> · <a href="/docs/for-agents.md">Markdown</a></p>
+<p class="meta">Updated 2026-12-12 · <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/for-agents.md">View the source on GitHub</a> · <a href="/docs/for-agents.md">Markdown</a></p>
 </article>
 </main>
 <footer>

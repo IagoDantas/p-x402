@@ -130,7 +130,7 @@ app.get("/relatorio", pix({ amount: "500", description: "Relatório PDF" }), (c)
 import { simulatePayer, wrapFetch } from "@p-x402/client"
 
 const fetchPago = wrapFetch(fetch, {
-  payer: simulatePayer({ facilitatorUrl: "http://localhost:4020" }), // em dev; terminalPayer({ ask }) mostra o Pix a uma pessoa
+  payer: simulatePayer({ facilitatorUrl: "http://localhost:4020", token: "tok-local" }), // em dev; terminalPayer({ ask }) mostra o Pix a uma pessoa
   policy: { maxPerRequest: 1000, maxTotal: 5000 },                     // teto de R$ 10,00 por chamada
 })
 

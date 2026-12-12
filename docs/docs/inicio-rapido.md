@@ -33,13 +33,14 @@ PX402_PROVIDER=mock PX402_MERCHANT_TOKEN=tok-local PX402_DEV_SIMULATE=1 PX402_DB
 Saída esperada:
 
 ```
+facilitator: PX402_MERCHANT_TOKEN is shorter than 16 characters; fine on localhost, use openssl rand -hex 32 anywhere else
 facilitator: PX402_DB_PATH not set; charges are kept in memory only
-facilitator: PX402_DEV_SIMULATE=1, anyone can mark charges as paid
+facilitator: PX402_DEV_SIMULATE=1, the merchant token can mark charges as paid
 p-x402 facilitator (mock) on http://localhost:4020
 ```
 
 - `PX402_MERCHANT_TOKEN` é o segredo que a sua API manda ao facilitator.
-- `PX402_DEV_SIMULATE=1` liga a rota que finge um pagamento. Só em desenvolvimento.
+- `PX402_DEV_SIMULATE=1` liga a rota que finge um pagamento, que também pede o token. Só em desenvolvimento.
 - Se você tem um `.env` na raiz, o Bun o lê; as variáveis da linha de comando valem mais.
 
 Deixe esse terminal aberto.
@@ -139,7 +140,7 @@ import { simulatePayer, wrapFetch } from "@p-x402/client"
 
 const pagar = wrapFetch(fetch, {
   // Em desenvolvimento: pede ao facilitator para marcar a cobrança como paga.
-  payer: simulatePayer({ facilitatorUrl: "http://localhost:4020" }),
+  payer: simulatePayer({ facilitatorUrl: "http://localhost:4020", token: "tok-local" }),
   policy: {
     maxPerRequest: 1000, // no máximo R$ 10,00 por chamada
     maxTotal: 5000, // no máximo R$ 50,00 no total
@@ -180,7 +181,7 @@ gasto até agora: 500 centavos
 
 | Pagador | O que faz |
 |---|---|
-| `simulatePayer({ facilitatorUrl })` | chama `POST /dev/charges/:id/simulate-payment` no facilitator. Só funciona com `PX402_DEV_SIMULATE=1` |
+| `simulatePayer({ facilitatorUrl, token })` | chama `POST /dev/charges/:id/simulate-payment` no facilitator, com o token do vendedor. Só funciona com `PX402_DEV_SIMULATE=1` |
 | `terminalPayer({ ask })` | mostra o Pix copia e cola e espera a pessoa digitar `paguei` depois de pagar no app do banco |
 
 Um pagador seu é um objeto com `pay(cobranca)`, que recebe `{ chargeId, amount, brCode, expiresAt, resourceUrl }` e nunca deve pagar mais que `amount`. Não existe pagador que pague por API bancária.
@@ -242,7 +243,7 @@ No mesmo ambiente virtual, salve como `comprar.py`:
 ```python
 import px402
 
-pagador = px402.SimulatePayer("http://localhost:4020")  # só em desenvolvimento
+pagador = px402.SimulatePayer("http://localhost:4020", token="tok-local")  # só em desenvolvimento
 politica = px402.SpendingPolicy(
     max_per_request=1000,  # R$ 10,00 por chamada
     max_total=5000,  # R$ 50,00 no total

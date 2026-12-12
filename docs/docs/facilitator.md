@@ -43,7 +43,7 @@ Lidas em `apps/facilitator/src/config.ts`. Um valor inválido faz o processo sai
 
 | Variável | Padrão | Para quê |
 |---|---|---|
-| `PX402_MERCHANT_TOKEN` | obrigatório | token que a API paga manda em `Authorization: Bearer`. Segredo. Use um valor longo e aleatório (`openssl rand -hex 32`) |
+| `PX402_MERCHANT_TOKEN` | obrigatório | token que a API paga manda em `Authorization: Bearer`. Segredo. Use um valor longo e aleatório (`openssl rand -hex 32`). O placeholder do `.env.example` é recusado; com `PX402_REAL_MONEY=1`, um token com menos de 16 caracteres também; fora disso um token curto só gera um aviso |
 | `PX402_MERCHANT_ID` | `loja1` | id da loja; vai nos metadados da cobrança no PSP |
 | `PX402_PAY_TO` | o id da loja | valor de `payTo` nos requisitos |
 | `PX402_PROVIDER` | `mock` | `mock` (PSP em memória) ou `abacatepay` |
@@ -51,7 +51,7 @@ Lidas em `apps/facilitator/src/config.ts`. Um valor inválido faz o processo sai
 | `ABACATEPAY_WEBHOOK_SECRET` | | segredo do webhook. Sem ele, `/webhooks/pix` responde `404` e o pagamento é confirmado só por consulta. Segredo |
 | `PX402_DB_PATH` | memória | arquivo SQLite. Sem ele, tudo some quando o processo para |
 | `PX402_CHARGE_TTL_SECONDS` | 300 | validade de cada cobrança, de 1 a 3600; nunca fica abaixo do mínimo do PSP (300) |
-| `PX402_DEV_SIMULATE` | desligado | `1` liga `POST /dev/charges/:id/simulate-payment`. **Qualquer pessoa** pode então marcar cobranças como pagas. Só em desenvolvimento |
+| `PX402_DEV_SIMULATE` | desligado | `1` liga `POST /dev/charges/:id/simulate-payment`, que pede o token do vendedor. **Quem tem o token** pode então marcar as cobranças dele como pagas. Só em desenvolvimento |
 | `PX402_CREDIT` | `0` | `1` liga o crédito pré-pago (`/credit/*`); veja [`prepaid-credit.md`](https://p-x402.com/docs/prepaid-credit.md) |
 | `PX402_REAL_MONEY` | `0` | `1` é o modo de dinheiro real, com travas; veja [Dinheiro real](#dinheiro-real) |
 | `PORT` | 4020 | porta HTTP |

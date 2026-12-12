@@ -259,7 +259,7 @@ Código: `apps/facilitator/src/app.ts`. Todos os corpos são JSON. Corpos acima 
 | `POST /verify` | token | confere um pagamento sem gravar nada |
 | `POST /settle` | token | confere de novo e marca a cobrança como consumida |
 | `POST /webhooks/pix` | segredo do webhook | avisos do PSP. Com o AbacatePay, só existe com `ABACATEPAY_WEBHOOK_SECRET` (senão `404`); com o mock, existe sempre e recusa entregas sem o segredo do mock |
-| `POST /dev/charges/:id/simulate-payment` | não | marca a cobrança como paga no modo de teste; só existe com `PX402_DEV_SIMULATE=1` e um PSP que simula (senão `404`) |
+| `POST /dev/charges/:id/simulate-payment` | token | marca a cobrança como paga no modo de teste; só existe com `PX402_DEV_SIMULATE=1` e um PSP que simula (senão `404`); só o vendedor dono da cobrança |
 | `POST /credit/settle`, `POST /credit/reverse`, `GET /credit/:creditId` | token | crédito pré-pago, só com `PX402_CREDIT=1`; veja [`prepaid-credit.md`](https://p-x402.com/docs/prepaid-credit.md) |
 
 ### `GET /supported`
@@ -342,7 +342,7 @@ Recebe os eventos do AbacatePay (`transparent.completed`, `transparent.disputed`
 
 ### `POST /dev/charges/:id/simulate-payment`
 
-Só para desenvolvimento. Responde `200 {"ok":true,"chargeId":"…"}`, `404` se a rota estiver desligada ou a cobrança não existir, `502 {"error":"psp_error"}` se o PSP falhar. Com ela ligada, **qualquer pessoa** marca cobranças como pagas.
+Só para desenvolvimento. Pede o token do vendedor, como `/pix/charges`. Responde `200 {"ok":true,"chargeId":"…"}`, `401 {"error":"unauthorized"}` sem token válido, `404` se a rota estiver desligada ou a cobrança não existir ou for de outro vendedor, `502 {"error":"psp_error"}` se o PSP falhar. Com ela ligada, **quem tem o token do vendedor** marca as cobranças dele como pagas.
 
 ---
 
