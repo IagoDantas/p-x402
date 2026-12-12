@@ -67,6 +67,7 @@
   th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
   th { font-weight: 600; border-bottom: 2px solid var(--print); }
   .note { font: 13px var(--mono); color: var(--print-2); margin-bottom: 6px; }
+  .about { font-size: 18px; color: var(--print); border-left: 3px solid var(--cyan); padding: 2px 0 2px 16px; margin: 0 0 28px; }
   .meta { font: 13px var(--mono); color: var(--print-2); border-top: 1px solid var(--line); padding-top: 18px; margin-top: 56px; }
   .meta a { color: inherit; }
   .index { list-style: none; padding: 0; margin: 32px 0 0; border-top: 1px solid var(--line); }
@@ -119,7 +120,7 @@
     },
     {
       "@type": "TechArticle",
-      "headline": "Prepaid credit: one Pix deposit, many paid API calls",
+      "headline": "Prepaid credit: one Pix deposit, many API calls",
       "url": "https://p-x402.com/docs/prepaid-credit/"
     },
     {
@@ -182,7 +183,7 @@
   <li><a href="/docs/protocolo/" hreflang="pt-BR">Referência do protocolo x402 com Pix</a><p>Os headers PAYMENT-REQUIRED, PAYMENT-SIGNATURE e PAYMENT-RESPONSE, cada campo, os endpoints do facilitator, os códigos de erro e as regras do fluxo do p-x402.</p></li>
   <li><a href="/docs/arquitetura/" hreflang="pt-BR">Arquitetura do p-x402</a><p>As peças do p-x402 e um diagrama de sequência por fluxo: compra por chamada, falha do handler, reuso do pagamento, webhook e estorno, crédito pré-pago.</p></li>
   <li><a href="/docs/facilitator/" hreflang="pt-BR">Operar um facilitator Pix do p-x402</a><p>Variáveis de ambiente, stores em memória e SQLite, AbacatePay e o webhook, limites e quais dados pessoais o facilitator guarda e não guarda.</p></li>
-  <li><a href="/docs/prepaid-credit/" hreflang="en">Prepaid credit: one Pix deposit, many paid API calls</a><span class="tag">em inglês</span><p>One Pix deposit to one seller, then many calls debited from a ledger at the facilitator, each with a signed Ed25519 voucher. Guide, status and full contract.</p></li>
+  <li><a href="/docs/prepaid-credit/" hreflang="en">Prepaid credit: one Pix deposit, many API calls</a><span class="tag">em inglês</span><p>One Pix deposit to one seller, then many calls debited from a ledger at the facilitator, each with a signed Ed25519 voucher. Guide, status and full contract.</p></li>
   <li><a href="/docs/python-sdk/" hreflang="en">p-x402 Python SDK: client and FastAPI paywall</a><span class="tag">em inglês</span><p>Python SDK for p-x402: an httpx client that pays 402 responses with Pix under a spending policy, and a FastAPI/Starlette paywall for sellers.</p></li>
   <li><a href="/docs/test-vectors/" hreflang="en">p-x402 test vectors for other SDKs</a><span class="tag">em inglês</span><p>Language-neutral test vectors for the p-x402 wire protocol (x402 v2, pix:br, BRL), generated from the TypeScript code, to build an SDK in another language.</p></li>
   <li><a href="/docs/problema/" hreflang="pt-BR">Por que Pix no x402: problema e motivação</a><p>O problema de cobrar APIs por chamada no Brasil, a solução do p-x402 com Pix no x402, os princípios de desenho e o escopo no Hack Brasil 2026.</p></li>

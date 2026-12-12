@@ -1,5 +1,7 @@
 # p-x402 test vectors
 
+> **p-x402** is x402 v2 with Pix: APIs charge per call in Brazilian reais and AI agents pay with Pix, no sign-up or API key. Open source, with TypeScript and Python SDKs. Start with the [guide for AI agents](https://p-x402.com/docs/for-agents/).
+
 Language-neutral cases that pin down the p-x402 wire protocol (x402 v2, scheme `exact`, network
 `pix:br`, asset `BRL`). They are generated from the TypeScript reference implementation, so an SDK
 in another language that passes them speaks the same protocol as `packages/core`,

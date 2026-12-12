@@ -1,5 +1,7 @@
 # Operar um facilitator
 
+> **p-x402** é a implementação open source do protocolo x402 v2 com Pix: APIs cobram em reais por chamada e agentes de IA pagam com Pix, sem cadastro nem chave de API. SDKs em TypeScript e Python. Comece pelo [início rápido](https://p-x402.com/docs/inicio-rapido/).
+
 O facilitator é o único serviço que tem a chave do PSP. Ele cria as cobranças Pix, confere os pagamentos, impede que um pagamento seja usado duas vezes e recebe os webhooks. No p-x402 quem vende roda o próprio facilitator, com a própria conta no PSP: o Pix cai direto na conta dele.
 
 Endpoints e respostas estão na [referência do protocolo](https://p-x402.com/docs/protocolo.md). Como subir um para testar está no [início rápido](https://p-x402.com/docs/inicio-rapido.md).

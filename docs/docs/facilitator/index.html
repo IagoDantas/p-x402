@@ -68,6 +68,7 @@
   th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
   th { font-weight: 600; border-bottom: 2px solid var(--print); }
   .note { font: 13px var(--mono); color: var(--print-2); margin-bottom: 6px; }
+  .about { font-size: 18px; color: var(--print); border-left: 3px solid var(--cyan); padding: 2px 0 2px 16px; margin: 0 0 28px; }
   .meta { font: 13px var(--mono); color: var(--print-2); border-top: 1px solid var(--line); padding-top: 18px; margin-top: 56px; }
   .meta a { color: inherit; }
   .index { list-style: none; padding: 0; margin: 32px 0 0; border-top: 1px solid var(--line); }
@@ -98,8 +99,23 @@
   },
   "author": {
     "@type": "Organization",
+    "@id": "https://p-x402.com/#org",
     "name": "p-x402",
-    "url": "https://p-x402.com/"
+    "url": "https://p-x402.com/",
+    "logo": "https://p-x402.com/logo.png",
+    "sameAs": [
+      "https://github.com/IagoDantas/p-x402"
+    ]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://p-x402.com/#org",
+    "name": "p-x402",
+    "url": "https://p-x402.com/",
+    "logo": "https://p-x402.com/logo.png",
+    "sameAs": [
+      "https://github.com/IagoDantas/p-x402"
+    ]
   }
 }
 </script>
@@ -144,6 +160,7 @@
 <p class="agents">Para agentes de IA: o índice de tudo está em <a href="/llms.txt">/llms.txt</a>, o texto completo em <a href="/llms-full.txt">/llms-full.txt</a> e esta página em <a href="/docs/facilitator.md">Markdown</a>.</p>
 <article>
 <h1 id="operar-um-facilitator">Operar um facilitator</h1>
+<p class="about"><strong>p-x402</strong> é a implementação open source do protocolo x402 v2 com Pix: APIs cobram em reais por chamada e agentes de IA pagam com Pix, sem cadastro nem chave de API. SDKs em TypeScript e Python. Comece pelo <a href="/docs/inicio-rapido/">início rápido</a>.</p>
 <p>O facilitator é o único serviço que tem a chave do PSP. Ele cria as cobranças Pix, confere os pagamentos, impede que um pagamento seja usado duas vezes e recebe os webhooks. No p-x402 quem vende roda o próprio facilitator, com a própria conta no PSP: o Pix cai direto na conta dele.</p>
 <p>Endpoints e respostas estão na <a href="/docs/protocolo/#endpoints-do-facilitator">referência do protocolo</a>. Como subir um para testar está no <a href="/docs/inicio-rapido/">início rápido</a>.</p>
 <h2 id="duas-formas-de-rodar">Duas formas de rodar <a class="anchor" href="#duas-formas-de-rodar" aria-hidden="true">#</a></h2>

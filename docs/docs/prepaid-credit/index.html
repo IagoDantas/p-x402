@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prepaid credit: one Pix deposit, many paid API calls · p-x402</title>
+<title>Prepaid credit: one Pix deposit, many API calls · p-x402</title>
 <meta name="description" content="One Pix deposit to one seller, then many calls debited from a ledger at the facilitator, each with a signed Ed25519 voucher. Guide, status and full contract.">
 <link rel="canonical" href="https://p-x402.com/docs/prepaid-credit/">
 <link rel="alternate" type="text/markdown" href="/docs/prepaid-credit.md">
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="p-x402">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://p-x402.com/docs/prepaid-credit/">
-<meta property="og:title" content="Prepaid credit: one Pix deposit, many paid API calls · p-x402">
+<meta property="og:title" content="Prepaid credit: one Pix deposit, many API calls · p-x402">
 <meta property="og:description" content="One Pix deposit to one seller, then many calls debited from a ledger at the facilitator, each with a signed Ed25519 voucher. Guide, status and full contract.">
 <meta property="og:image" content="https://p-x402.com/og.png">
 <meta property="og:image:width" content="1200">
@@ -68,6 +68,7 @@
   th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
   th { font-weight: 600; border-bottom: 2px solid var(--print); }
   .note { font: 13px var(--mono); color: var(--print-2); margin-bottom: 6px; }
+  .about { font-size: 18px; color: var(--print); border-left: 3px solid var(--cyan); padding: 2px 0 2px 16px; margin: 0 0 28px; }
   .meta { font: 13px var(--mono); color: var(--print-2); border-top: 1px solid var(--line); padding-top: 18px; margin-top: 56px; }
   .meta a { color: inherit; }
   .index { list-style: none; padding: 0; margin: 32px 0 0; border-top: 1px solid var(--line); }
@@ -85,7 +86,7 @@
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "Prepaid credit: one Pix deposit, many paid API calls",
+  "headline": "Prepaid credit: one Pix deposit, many API calls",
   "description": "One Pix deposit to one seller, then many calls debited from a ledger at the facilitator, each with a signed Ed25519 voucher. Guide, status and full contract.",
   "inLanguage": "en",
   "url": "https://p-x402.com/docs/prepaid-credit/",
@@ -98,8 +99,23 @@
   },
   "author": {
     "@type": "Organization",
+    "@id": "https://p-x402.com/#org",
     "name": "p-x402",
-    "url": "https://p-x402.com/"
+    "url": "https://p-x402.com/",
+    "logo": "https://p-x402.com/logo.png",
+    "sameAs": [
+      "https://github.com/IagoDantas/p-x402"
+    ]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://p-x402.com/#org",
+    "name": "p-x402",
+    "url": "https://p-x402.com/",
+    "logo": "https://p-x402.com/logo.png",
+    "sameAs": [
+      "https://github.com/IagoDantas/p-x402"
+    ]
   }
 }
 </script>
@@ -123,7 +139,7 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "Prepaid credit: one Pix deposit, many paid API calls",
+      "name": "Prepaid credit: one Pix deposit, many API calls",
       "item": "https://p-x402.com/docs/prepaid-credit/"
     }
   ]
@@ -144,6 +160,7 @@
 <p class="agents">For AI agents: the index of everything is at <a href="/llms.txt">/llms.txt</a>, the full text at <a href="/llms-full.txt">/llms-full.txt</a>, and this page as <a href="/docs/prepaid-credit.md">Markdown</a>.</p>
 <article>
 <h1 id="prepaid-credit-scheme-credit-on-pixbr">Prepaid credit: scheme <code>credit</code> on <code>pix:br</code></h1>
+<p class="about"><strong>p-x402</strong> is x402 v2 with Pix: APIs charge per call in Brazilian reais and AI agents pay with Pix, no sign-up or API key. Open source, with TypeScript and Python SDKs. Start with the <a href="/docs/for-agents/">guide for AI agents</a>.</p>
 <p>One Pix deposit to one seller, then many calls debited from a ledger at the facilitator, each with a signed voucher and no new Pix. It exists because a Pix costs the seller a fixed fee (AbacatePay: R$ 0,80, minimum charge R$ 1,00), so per-call Pix does not work for calls of a few centavos.</p>
 <p>This file is in English because it is the build contract: code comments, tests and the test vectors cite its numbered sections (3.3, 3.4, 3.5, 5, 10, 13, 14). The first part is the guide; sections 1 to 17 are the contract. For the per-call protocol, see <a href="/docs/protocolo/"><code>protocolo.md</code></a>; for the facilitator, <a href="/docs/facilitator/"><code>facilitator.md</code></a>.</p>
 <ul>

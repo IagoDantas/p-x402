@@ -1,5 +1,7 @@
 # p-x402 — HTTP 402 pago com Pix
 
+> **p-x402** é a implementação open source do protocolo x402 v2 com Pix: APIs cobram em reais por chamada e agentes de IA pagam com Pix, sem cadastro nem chave de API. SDKs em TypeScript e Python. Comece pelo [início rápido](https://p-x402.com/docs/inicio-rapido/).
+
 > Uma API responde `402 Payment Required` com uma cobrança Pix. O cliente, que pode ser um agente de IA, paga e recebe o recurso. Não precisa de cadastro nem de chave de API.
 
 **Status:** entrega final do **Hack Brasil 2026**, trilha *Pagamentos & finanças*. Tudo roda em sandbox, com dados fictícios. Demo ao vivo: https://p-x402-demo.fly.dev. O que está pronto e como rodar: [README principal](https://github.com/IagoDantas/p-x402/blob/main/README.md).

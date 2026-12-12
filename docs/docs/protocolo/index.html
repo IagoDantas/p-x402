@@ -68,6 +68,7 @@
   th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
   th { font-weight: 600; border-bottom: 2px solid var(--print); }
   .note { font: 13px var(--mono); color: var(--print-2); margin-bottom: 6px; }
+  .about { font-size: 18px; color: var(--print); border-left: 3px solid var(--cyan); padding: 2px 0 2px 16px; margin: 0 0 28px; }
   .meta { font: 13px var(--mono); color: var(--print-2); border-top: 1px solid var(--line); padding-top: 18px; margin-top: 56px; }
   .meta a { color: inherit; }
   .index { list-style: none; padding: 0; margin: 32px 0 0; border-top: 1px solid var(--line); }
@@ -98,8 +99,23 @@
   },
   "author": {
     "@type": "Organization",
+    "@id": "https://p-x402.com/#org",
     "name": "p-x402",
-    "url": "https://p-x402.com/"
+    "url": "https://p-x402.com/",
+    "logo": "https://p-x402.com/logo.png",
+    "sameAs": [
+      "https://github.com/IagoDantas/p-x402"
+    ]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://p-x402.com/#org",
+    "name": "p-x402",
+    "url": "https://p-x402.com/",
+    "logo": "https://p-x402.com/logo.png",
+    "sameAs": [
+      "https://github.com/IagoDantas/p-x402"
+    ]
   }
 }
 </script>
@@ -144,6 +160,7 @@
 <p class="agents">Para agentes de IA: o índice de tudo está em <a href="/llms.txt">/llms.txt</a>, o texto completo em <a href="/llms-full.txt">/llms-full.txt</a> e esta página em <a href="/docs/protocolo.md">Markdown</a>.</p>
 <article>
 <h1 id="referência-do-protocolo">Referência do protocolo</h1>
+<p class="about"><strong>p-x402</strong> é a implementação open source do protocolo x402 v2 com Pix: APIs cobram em reais por chamada e agentes de IA pagam com Pix, sem cadastro nem chave de API. SDKs em TypeScript e Python. Comece pelo <a href="/docs/inicio-rapido/">início rápido</a>.</p>
 <p>Como o p-x402 fala x402 v2 com Pix: os três headers, cada campo, os endpoints do facilitator, os códigos de erro e as regras do fluxo. Tudo aqui vem do código (<code>packages/core</code>, <code>packages/server</code>, <code>packages/client</code>, <code>apps/facilitator</code>) e dos vetores em <a href="/docs/test-vectors/"><code>spec/test-vectors/</code></a>. Quando este texto e os vetores discordarem, valem os vetores.</p>
 <p>Este documento cobre o fluxo por chamada (scheme <code>exact</code>). O crédito pré-pago (scheme <code>credit</code>) tem o próprio contrato em <a href="/docs/prepaid-credit/"><code>prepaid-credit.md</code></a>.</p>
 <p>Sumário:</p>

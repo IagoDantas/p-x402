@@ -1,5 +1,7 @@
 # Prepaid credit: scheme `credit` on `pix:br`
 
+> **p-x402** is x402 v2 with Pix: APIs charge per call in Brazilian reais and AI agents pay with Pix, no sign-up or API key. Open source, with TypeScript and Python SDKs. Start with the [guide for AI agents](https://p-x402.com/docs/for-agents/).
+
 One Pix deposit to one seller, then many calls debited from a ledger at the facilitator, each with a signed voucher and no new Pix. It exists because a Pix costs the seller a fixed fee (AbacatePay: R$ 0,80, minimum charge R$ 1,00), so per-call Pix does not work for calls of a few centavos.
 
 This file is in English because it is the build contract: code comments, tests and the test vectors cite its numbered sections (3.3, 3.4, 3.5, 5, 10, 13, 14). The first part is the guide; sections 1 to 17 are the contract. For the per-call protocol, see [`protocolo.md`](https://p-x402.com/docs/protocolo.md); for the facilitator, [`facilitator.md`](https://p-x402.com/docs/facilitator.md).

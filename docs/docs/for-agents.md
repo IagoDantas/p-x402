@@ -1,5 +1,7 @@
 # p-x402 for agents
 
+> **p-x402** is x402 v2 with Pix: APIs charge per call in Brazilian reais and AI agents pay with Pix, no sign-up or API key. Open source, with TypeScript and Python SDKs. Start with the [quickstart (in Portuguese)](https://p-x402.com/docs/inicio-rapido/).
+
 How an AI agent pays an API that uses p-x402, and how to sell through it. This page is self-contained. The full reference (in Portuguese) is [`protocolo.md`](https://p-x402.com/docs/protocolo.md); when they disagree, the test vectors in [`spec/test-vectors/`](https://p-x402.com/docs/test-vectors.md) win.
 
 ## In one paragraph

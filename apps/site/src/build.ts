@@ -12,7 +12,16 @@
 // (or the root llms.txt) and commit the output. Never edit the generated files by hand.
 
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { dirname, join, posix, resolve } from "node:path"
 
 // Bun.markdown arrived in Bun 1.3.8. Without it the build would fail halfway; stop before writing.
@@ -86,7 +95,7 @@ const PAGES: Page[] = [
     slug: "prepaid-credit",
     src: "docs/prepaid-credit.md",
     lang: "en",
-    title: "Prepaid credit: one Pix deposit, many paid API calls",
+    title: "Prepaid credit: one Pix deposit, many API calls",
     description:
       "One Pix deposit to one seller, then many calls debited from a ledger at the facilitator, each with a signed Ed25519 voucher. Guide, status and full contract.",
   },
@@ -170,8 +179,21 @@ function flush(): void {
       mkdirSync(dirname(file), { recursive: true })
       writeFileSync(file, content)
     }
-    if (existsSync(OUT_DOCS)) renameSync(OUT_DOCS, previous)
-    renameSync(staging, OUT_DOCS)
+    try {
+      if (existsSync(OUT_DOCS)) renameSync(OUT_DOCS, previous)
+      renameSync(staging, OUT_DOCS)
+    } catch (error) {
+      // Windows refuses to rename a directory that a file watcher (an editor, a terminal) holds
+      // open. The staging copy is complete by now, so replace the contents in place instead.
+      const code = (error as NodeJS.ErrnoException).code
+      if (code !== "EPERM" && code !== "EBUSY") throw error
+      if (existsSync(previous) && !existsSync(OUT_DOCS)) renameSync(previous, OUT_DOCS)
+      for (const entry of readdirSync(OUT_DOCS)) {
+        rmSync(join(OUT_DOCS, entry), { recursive: true, force: true })
+      }
+      cpSync(staging, OUT_DOCS, { recursive: true })
+      rmSync(staging, { recursive: true, force: true })
+    }
   } catch (error) {
     if (!existsSync(OUT_DOCS) && existsSync(previous)) renameSync(previous, OUT_DOCS)
     rmSync(staging, { recursive: true, force: true })
@@ -312,6 +334,55 @@ function renderHtml(md: string, lang: Lang): string {
   return html
 }
 
+const ORGANIZATION = {
+  "@type": "Organization",
+  "@id": `${SITE}/#org`,
+  name: "p-x402",
+  url: `${SITE}/`,
+  logo: `${SITE}/logo.png`,
+  sameAs: ["https://github.com/IagoDantas/p-x402"],
+}
+
+// One definition, worded the same everywhere (GitHub description, README, landing, llms.txt),
+// so that a page an AI reads on its own still says what p-x402 is and where to start.
+function about(page: Page): { html: string; md: string } {
+  if (page.lang === "en") {
+    const next =
+      page.slug === "for-agents"
+        ? { url: "/docs/inicio-rapido/", text: "quickstart (in Portuguese)" }
+        : { url: "/docs/for-agents/", text: "guide for AI agents" }
+    const lead =
+      "is x402 v2 with Pix: APIs charge per call in Brazilian reais and AI agents pay with Pix, no sign-up or API key. Open source, with TypeScript and Python SDKs."
+    return {
+      html: `<p class="about"><strong>p-x402</strong> ${lead} Start with the <a href="${next.url}">${next.text}</a>.</p>`,
+      md: `> **p-x402** ${lead} Start with the [${next.text}](${SITE}${next.url}).`,
+    }
+  }
+  const next =
+    page.slug === "inicio-rapido"
+      ? { url: "/docs/protocolo/", text: "referência do protocolo" }
+      : { url: "/docs/inicio-rapido/", text: "início rápido" }
+  const lead =
+    "é a implementação open source do protocolo x402 v2 com Pix: APIs cobram em reais por chamada e agentes de IA pagam com Pix, sem cadastro nem chave de API. SDKs em TypeScript e Python."
+  const verb = page.slug === "inicio-rapido" ? "Depois, veja a" : "Comece pelo"
+  return {
+    html: `<p class="about"><strong>p-x402</strong> ${lead} ${verb} <a href="${next.url}">${next.text}</a>.</p>`,
+    md: `> **p-x402** ${lead} ${verb} [${next.text}](${SITE}${next.url}).`,
+  }
+}
+
+/** Puts the definition right after the page's h1. */
+function withAboutHtml(html: string, page: Page): string {
+  const i = html.indexOf("</h1>")
+  if (i < 0) throw new Error(`${page.src} renders no h1`)
+  return `${html.slice(0, i + 5)}\n${about(page).html}${html.slice(i + 5)}`
+}
+
+/** Puts the definition right after the document's "# " title. */
+function withAboutMd(md: string, page: Page): string {
+  return md.replace(/^# .+$/m, (h1) => `${h1}\n\n${about(page).md}`)
+}
+
 function jsonLd(data: unknown): string {
   return `<script type="application/ld+json">\n${JSON.stringify(data, null, 2).replace(/</g, "\\u003c")}\n</script>`
 }
@@ -360,6 +431,7 @@ const STYLE = `
   th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
   th { font-weight: 600; border-bottom: 2px solid var(--print); }
   .note { font: 13px var(--mono); color: var(--print-2); margin-bottom: 6px; }
+  .about { font-size: 18px; color: var(--print); border-left: 3px solid var(--cyan); padding: 2px 0 2px 16px; margin: 0 0 28px; }
   .meta { font: 13px var(--mono); color: var(--print-2); border-top: 1px solid var(--line); padding-top: 18px; margin-top: 56px; }
   .meta a { color: inherit; }
   .index { list-style: none; padding: 0; margin: 32px 0 0; border-top: 1px solid var(--line); }
@@ -468,11 +540,11 @@ function buildPage(page: Page): Built {
   const htmlUrl = `${SITE}/docs/${page.slug}/`
   const mdUrl = `/docs/${page.slug}.md`
 
-  const mdForSite = rewriteLinks(source, page, "md")
+  const mdForSite = withAboutMd(rewriteLinks(source, page, "md"), page)
   const body = `<p class="crumbs"><a href="/">${ui.home}</a> / <a href="/docs/">${ui.docs}</a></p>
 <p class="agents">${ui.agents(mdUrl)}</p>
 <article>
-${renderHtml(rewriteLinks(source, page, "html"), page.lang)}
+${withAboutHtml(renderHtml(rewriteLinks(source, page, "html"), page.lang), page)}
 <p class="meta">${ui.updated} ${lastmod} · <a href="${REPO_BLOB}${page.src}">${ui.source}</a> · <a href="${mdUrl}">Markdown</a></p>
 </article>`
 
@@ -495,7 +567,8 @@ ${renderHtml(rewriteLinks(source, page, "html"), page.lang)}
           dateModified: lastmod,
           isPartOf: { "@id": `${SITE}/#website` },
           about: { "@id": `${SITE}/#software` },
-          author: { "@type": "Organization", name: "p-x402", url: `${SITE}/` },
+          author: ORGANIZATION,
+          publisher: ORGANIZATION,
         },
         breadcrumbs([
           { name: "p-x402", url: `${SITE}/` },

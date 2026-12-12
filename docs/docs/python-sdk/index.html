@@ -68,6 +68,7 @@
   th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
   th { font-weight: 600; border-bottom: 2px solid var(--print); }
   .note { font: 13px var(--mono); color: var(--print-2); margin-bottom: 6px; }
+  .about { font-size: 18px; color: var(--print); border-left: 3px solid var(--cyan); padding: 2px 0 2px 16px; margin: 0 0 28px; }
   .meta { font: 13px var(--mono); color: var(--print-2); border-top: 1px solid var(--line); padding-top: 18px; margin-top: 56px; }
   .meta a { color: inherit; }
   .index { list-style: none; padding: 0; margin: 32px 0 0; border-top: 1px solid var(--line); }
@@ -98,8 +99,23 @@
   },
   "author": {
     "@type": "Organization",
+    "@id": "https://p-x402.com/#org",
     "name": "p-x402",
-    "url": "https://p-x402.com/"
+    "url": "https://p-x402.com/",
+    "logo": "https://p-x402.com/logo.png",
+    "sameAs": [
+      "https://github.com/IagoDantas/p-x402"
+    ]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://p-x402.com/#org",
+    "name": "p-x402",
+    "url": "https://p-x402.com/",
+    "logo": "https://p-x402.com/logo.png",
+    "sameAs": [
+      "https://github.com/IagoDantas/p-x402"
+    ]
   }
 }
 </script>
@@ -144,6 +160,7 @@
 <p class="agents">For AI agents: the index of everything is at <a href="/llms.txt">/llms.txt</a>, the full text at <a href="/llms-full.txt">/llms-full.txt</a>, and this page as <a href="/docs/python-sdk.md">Markdown</a>.</p>
 <article>
 <h1 id="p-x402-for-python">p-x402 for Python</h1>
+<p class="about"><strong>p-x402</strong> is x402 v2 with Pix: APIs charge per call in Brazilian reais and AI agents pay with Pix, no sign-up or API key. Open source, with TypeScript and Python SDKs. Start with the <a href="/docs/for-agents/">guide for AI agents</a>.</p>
 <p>Python SDK for <a href="https://github.com/IagoDantas/p-x402/blob/main/README.md">p-x402</a>, both sides of the protocol:</p>
 <ul>
 <li><strong>client</strong>: call an API that answers <code>402 Payment Required</code> with a Pix charge and let the SDK pay

@@ -1,5 +1,7 @@
 # p-x402 for Python
 
+> **p-x402** is x402 v2 with Pix: APIs charge per call in Brazilian reais and AI agents pay with Pix, no sign-up or API key. Open source, with TypeScript and Python SDKs. Start with the [guide for AI agents](https://p-x402.com/docs/for-agents/).
+
 Python SDK for [p-x402](https://github.com/IagoDantas/p-x402/blob/main/README.md), both sides of the protocol:
 
 - **client**: call an API that answers `402 Payment Required` with a Pix charge and let the SDK pay

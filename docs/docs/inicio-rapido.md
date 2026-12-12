@@ -1,5 +1,7 @@
 # Início rápido
 
+> **p-x402** é a implementação open source do protocolo x402 v2 com Pix: APIs cobram em reais por chamada e agentes de IA pagam com Pix, sem cadastro nem chave de API. SDKs em TypeScript e Python. Depois, veja a [referência do protocolo](https://p-x402.com/docs/protocolo/).
+
 Como cobrar por uma rota e como pagar por ela, em TypeScript e em Python. Tudo roda na sua máquina com o PSP mock: nenhuma conta, nenhuma chave, nenhum dinheiro real.
 
 O que cada header e cada código significa está na [referência do protocolo](https://p-x402.com/docs/protocolo.md). Variáveis e opções do facilitator estão em [Operar um facilitator](https://p-x402.com/docs/facilitator.md).

@@ -1,5 +1,7 @@
 # Arquitetura
 
+> **p-x402** é a implementação open source do protocolo x402 v2 com Pix: APIs cobram em reais por chamada e agentes de IA pagam com Pix, sem cadastro nem chave de API. SDKs em TypeScript e Python. Comece pelo [início rápido](https://p-x402.com/docs/inicio-rapido/).
+
 As peças do p-x402, como se ligam e a sequência de cada fluxo. Campos e códigos estão na [referência do protocolo](https://p-x402.com/docs/protocolo.md); configuração do facilitator, em [Operar um facilitator](https://p-x402.com/docs/facilitator.md).
 
 ## As peças

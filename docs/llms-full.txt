@@ -10,6 +10,8 @@ Source: https://p-x402.com/docs/for-agents/ (language: en)
 
 # p-x402 for agents
 
+> **p-x402** is x402 v2 with Pix: APIs charge per call in Brazilian reais and AI agents pay with Pix, no sign-up or API key. Open source, with TypeScript and Python SDKs. Start with the [quickstart (in Portuguese)](https://p-x402.com/docs/inicio-rapido/).
+
 How an AI agent pays an API that uses p-x402, and how to sell through it. This page is self-contained. The full reference (in Portuguese) is [`protocolo.md`](https://p-x402.com/docs/protocolo.md); when they disagree, the test vectors in [`spec/test-vectors/`](https://p-x402.com/docs/test-vectors.md) win.
 
 ## In one paragraph
@@ -368,6 +370,8 @@ Source: https://p-x402.com/docs/inicio-rapido/ (language: pt-BR)
 
 # Início rápido
 
+> **p-x402** é a implementação open source do protocolo x402 v2 com Pix: APIs cobram em reais por chamada e agentes de IA pagam com Pix, sem cadastro nem chave de API. SDKs em TypeScript e Python. Depois, veja a [referência do protocolo](https://p-x402.com/docs/protocolo/).
+
 Como cobrar por uma rota e como pagar por ela, em TypeScript e em Python. Tudo roda na sua máquina com o PSP mock: nenhuma conta, nenhuma chave, nenhum dinheiro real.
 
 O que cada header e cada código significa está na [referência do protocolo](https://p-x402.com/docs/protocolo.md). Variáveis e opções do facilitator estão em [Operar um facilitator](https://p-x402.com/docs/facilitator.md).
@@ -662,6 +666,8 @@ Mais exemplos: [`sdks/python/README.md`](https://p-x402.com/docs/python-sdk.md) 
 Source: https://p-x402.com/docs/protocolo/ (language: pt-BR)
 
 # Referência do protocolo
+
+> **p-x402** é a implementação open source do protocolo x402 v2 com Pix: APIs cobram em reais por chamada e agentes de IA pagam com Pix, sem cadastro nem chave de API. SDKs em TypeScript e Python. Comece pelo [início rápido](https://p-x402.com/docs/inicio-rapido/).
 
 Como o p-x402 fala x402 v2 com Pix: os três headers, cada campo, os endpoints do facilitator, os códigos de erro e as regras do fluxo. Tudo aqui vem do código (`packages/core`, `packages/server`, `packages/client`, `apps/facilitator`) e dos vetores em [`spec/test-vectors/`](https://p-x402.com/docs/test-vectors.md). Quando este texto e os vetores discordarem, valem os vetores.
 
@@ -1180,6 +1186,8 @@ Source: https://p-x402.com/docs/arquitetura/ (language: pt-BR)
 
 # Arquitetura
 
+> **p-x402** é a implementação open source do protocolo x402 v2 com Pix: APIs cobram em reais por chamada e agentes de IA pagam com Pix, sem cadastro nem chave de API. SDKs em TypeScript e Python. Comece pelo [início rápido](https://p-x402.com/docs/inicio-rapido/).
+
 As peças do p-x402, como se ligam e a sequência de cada fluxo. Campos e códigos estão na [referência do protocolo](https://p-x402.com/docs/protocolo.md); configuração do facilitator, em [Operar um facilitator](https://p-x402.com/docs/facilitator.md).
 
 ## As peças
@@ -1360,6 +1368,8 @@ sequenceDiagram
 Source: https://p-x402.com/docs/facilitator/ (language: pt-BR)
 
 # Operar um facilitator
+
+> **p-x402** é a implementação open source do protocolo x402 v2 com Pix: APIs cobram em reais por chamada e agentes de IA pagam com Pix, sem cadastro nem chave de API. SDKs em TypeScript e Python. Comece pelo [início rápido](https://p-x402.com/docs/inicio-rapido/).
 
 O facilitator é o único serviço que tem a chave do PSP. Ele cria as cobranças Pix, confere os pagamentos, impede que um pagamento seja usado duas vezes e recebe os webhooks. No p-x402 quem vende roda o próprio facilitator, com a própria conta no PSP: o Pix cai direto na conta dele.
 
@@ -1566,6 +1576,8 @@ O p-x402 não guarda dado de quem paga.
 Source: https://p-x402.com/docs/prepaid-credit/ (language: en)
 
 # Prepaid credit: scheme `credit` on `pix:br`
+
+> **p-x402** is x402 v2 with Pix: APIs charge per call in Brazilian reais and AI agents pay with Pix, no sign-up or API key. Open source, with TypeScript and Python SDKs. Start with the [guide for AI agents](https://p-x402.com/docs/for-agents/).
 
 One Pix deposit to one seller, then many calls debited from a ledger at the facilitator, each with a signed voucher and no new Pix. It exists because a Pix costs the seller a fixed fee (AbacatePay: R$ 0,80, minimum charge R$ 1,00), so per-call Pix does not work for calls of a few centavos.
 
@@ -2934,6 +2946,8 @@ Source: https://p-x402.com/docs/python-sdk/ (language: en)
 
 # p-x402 for Python
 
+> **p-x402** is x402 v2 with Pix: APIs charge per call in Brazilian reais and AI agents pay with Pix, no sign-up or API key. Open source, with TypeScript and Python SDKs. Start with the [guide for AI agents](https://p-x402.com/docs/for-agents/).
+
 Python SDK for [p-x402](https://github.com/IagoDantas/p-x402/blob/main/README.md), both sides of the protocol:
 
 - **client**: call an API that answers `402 Payment Required` with a Pix charge and let the SDK pay
@@ -3152,6 +3166,8 @@ Source: https://p-x402.com/docs/test-vectors/ (language: en)
 
 # p-x402 test vectors
 
+> **p-x402** is x402 v2 with Pix: APIs charge per call in Brazilian reais and AI agents pay with Pix, no sign-up or API key. Open source, with TypeScript and Python SDKs. Start with the [guide for AI agents](https://p-x402.com/docs/for-agents/).
+
 Language-neutral cases that pin down the p-x402 wire protocol (x402 v2, scheme `exact`, network
 `pix:br`, asset `BRL`). They are generated from the TypeScript reference implementation, so an SDK
 in another language that passes them speaks the same protocol as `packages/core`,
@@ -3369,6 +3385,8 @@ of their own.
 Source: https://p-x402.com/docs/problema/ (language: pt-BR)
 
 # p-x402 — HTTP 402 pago com Pix
+
+> **p-x402** é a implementação open source do protocolo x402 v2 com Pix: APIs cobram em reais por chamada e agentes de IA pagam com Pix, sem cadastro nem chave de API. SDKs em TypeScript e Python. Comece pelo [início rápido](https://p-x402.com/docs/inicio-rapido/).
 
 > Uma API responde `402 Payment Required` com uma cobrança Pix. O cliente, que pode ser um agente de IA, paga e recebe o recurso. Não precisa de cadastro nem de chave de API.
 

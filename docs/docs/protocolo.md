@@ -1,5 +1,7 @@
 # Referência do protocolo
 
+> **p-x402** é a implementação open source do protocolo x402 v2 com Pix: APIs cobram em reais por chamada e agentes de IA pagam com Pix, sem cadastro nem chave de API. SDKs em TypeScript e Python. Comece pelo [início rápido](https://p-x402.com/docs/inicio-rapido/).
+
 Como o p-x402 fala x402 v2 com Pix: os três headers, cada campo, os endpoints do facilitator, os códigos de erro e as regras do fluxo. Tudo aqui vem do código (`packages/core`, `packages/server`, `packages/client`, `apps/facilitator`) e dos vetores em [`spec/test-vectors/`](https://p-x402.com/docs/test-vectors.md). Quando este texto e os vetores discordarem, valem os vetores.
 
 Este documento cobre o fluxo por chamada (scheme `exact`). O crédito pré-pago (scheme `credit`) tem o próprio contrato em [`prepaid-credit.md`](https://p-x402.com/docs/prepaid-credit.md).
