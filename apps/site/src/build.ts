@@ -33,21 +33,78 @@ interface Page {
 
 // Order is the order of the documentation index and of llms-full.txt.
 const PAGES: Page[] = [
-  { slug: "for-agents", src: "docs/for-agents.md", lang: "en" },
-  { slug: "inicio-rapido", src: "docs/inicio-rapido.md", lang: "pt-BR" },
-  { slug: "protocolo", src: "docs/protocolo.md", lang: "pt-BR" },
-  { slug: "arquitetura", src: "docs/arquitetura.md", lang: "pt-BR" },
-  { slug: "facilitator", src: "docs/facilitator.md", lang: "pt-BR" },
-  { slug: "prepaid-credit", src: "docs/prepaid-credit.md", lang: "en" },
+  {
+    slug: "for-agents",
+    src: "docs/for-agents.md",
+    lang: "en",
+    title: "p-x402 for AI agents: pay an API with Pix",
+    description:
+      "How an AI agent pays an API that uses p-x402, and how to sell through one: the 402 with a Pix charge, the retry with PAYMENT-SIGNATURE, receipts, error codes.",
+  },
+  {
+    slug: "inicio-rapido",
+    src: "docs/inicio-rapido.md",
+    lang: "pt-BR",
+    title: "Início rápido: cobrar e pagar com Pix via x402",
+    description:
+      "Cobre por uma rota e pague por ela em TypeScript e em Python, na sua máquina, com o PSP mock: sem conta, sem chave e sem dinheiro.",
+  },
+  {
+    slug: "protocolo",
+    src: "docs/protocolo.md",
+    lang: "pt-BR",
+    title: "Referência do protocolo x402 com Pix",
+    description:
+      "Os headers PAYMENT-REQUIRED, PAYMENT-SIGNATURE e PAYMENT-RESPONSE, cada campo, os endpoints do facilitator, os códigos de erro e as regras do fluxo do p-x402.",
+  },
+  {
+    slug: "arquitetura",
+    src: "docs/arquitetura.md",
+    lang: "pt-BR",
+    title: "Arquitetura do p-x402",
+    description:
+      "As peças do p-x402 e um diagrama de sequência por fluxo: compra por chamada, falha do handler, reuso do pagamento, webhook e estorno, crédito pré-pago.",
+  },
+  {
+    slug: "facilitator",
+    src: "docs/facilitator.md",
+    lang: "pt-BR",
+    title: "Operar um facilitator Pix do p-x402",
+    description:
+      "Variáveis de ambiente, stores em memória e SQLite, AbacatePay e o webhook, limites e quais dados pessoais o facilitator guarda e não guarda.",
+  },
+  {
+    slug: "prepaid-credit",
+    src: "docs/prepaid-credit.md",
+    lang: "en",
+    title: "Prepaid credit: one Pix deposit, many paid API calls",
+    description:
+      "One Pix deposit to one seller, then many calls debited from a ledger at the facilitator, each with a signed Ed25519 voucher. Guide, status and full contract.",
+  },
   {
     slug: "python-sdk",
     src: "sdks/python/README.md",
     lang: "en",
+    title: "p-x402 Python SDK: client and FastAPI paywall",
     description:
       "Python SDK for p-x402: an httpx client that pays 402 responses with Pix under a spending policy, and a FastAPI/Starlette paywall for sellers.",
   },
-  { slug: "test-vectors", src: "spec/test-vectors/README.md", lang: "en" },
-  { slug: "problema", src: "docs/README.MD", lang: "pt-BR", title: "Problema e motivação" },
+  {
+    slug: "test-vectors",
+    src: "spec/test-vectors/README.md",
+    lang: "en",
+    title: "p-x402 test vectors for other SDKs",
+    description:
+      "Language-neutral test vectors for the p-x402 wire protocol (x402 v2, pix:br, BRL), generated from the TypeScript code, to build an SDK in another language.",
+  },
+  {
+    slug: "problema",
+    src: "docs/README.MD",
+    lang: "pt-BR",
+    title: "Por que Pix no x402: problema e motivação",
+    description:
+      "O problema de cobrar APIs por chamada no Brasil, a solução do p-x402 com Pix no x402, os princípios de desenho e o escopo no Hack Brasil 2026.",
+  },
 ]
 
 const BY_SRC = new Map(PAGES.map((p) => [p.src, p]))
@@ -381,7 +438,7 @@ ${renderHtml(rewriteLinks(source, page, "html"), page.lang)}
     `docs/docs/${page.slug}/index.html`,
     shell({
       lang: page.lang,
-      title: `${title} · p-x402`,
+      title: title.includes("p-x402") ? title : `${title} · p-x402`,
       description,
       canonical: htmlUrl,
       markdown: mdUrl,

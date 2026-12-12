@@ -94,47 +94,47 @@
   "hasPart": [
     {
       "@type": "TechArticle",
-      "headline": "p-x402 for agents",
+      "headline": "p-x402 for AI agents: pay an API with Pix",
       "url": "https://p-x402.com/docs/for-agents/"
     },
     {
       "@type": "TechArticle",
-      "headline": "Início rápido",
+      "headline": "Início rápido: cobrar e pagar com Pix via x402",
       "url": "https://p-x402.com/docs/inicio-rapido/"
     },
     {
       "@type": "TechArticle",
-      "headline": "Referência do protocolo",
+      "headline": "Referência do protocolo x402 com Pix",
       "url": "https://p-x402.com/docs/protocolo/"
     },
     {
       "@type": "TechArticle",
-      "headline": "Arquitetura",
+      "headline": "Arquitetura do p-x402",
       "url": "https://p-x402.com/docs/arquitetura/"
     },
     {
       "@type": "TechArticle",
-      "headline": "Operar um facilitator",
+      "headline": "Operar um facilitator Pix do p-x402",
       "url": "https://p-x402.com/docs/facilitator/"
     },
     {
       "@type": "TechArticle",
-      "headline": "Prepaid credit: scheme credit on pix:br",
+      "headline": "Prepaid credit: one Pix deposit, many paid API calls",
       "url": "https://p-x402.com/docs/prepaid-credit/"
     },
     {
       "@type": "TechArticle",
-      "headline": "p-x402 for Python",
+      "headline": "p-x402 Python SDK: client and FastAPI paywall",
       "url": "https://p-x402.com/docs/python-sdk/"
     },
     {
       "@type": "TechArticle",
-      "headline": "p-x402 test vectors",
+      "headline": "p-x402 test vectors for other SDKs",
       "url": "https://p-x402.com/docs/test-vectors/"
     },
     {
       "@type": "TechArticle",
-      "headline": "Problema e motivação",
+      "headline": "Por que Pix no x402: problema e motivação",
       "url": "https://p-x402.com/docs/problema/"
     }
   ]
@@ -177,15 +177,15 @@
 <h1>Documentação</h1>
 <p>O p-x402 implementa o protocolo x402 v2 com o Pix: uma API responde <code>402 Payment Required</code> com uma cobrança Pix, o cliente paga, repete o pedido e recebe <code>200</code> com o recurso e um recibo. Cada documento também existe em Markdown: troque a barra final por <code>.md</code>.</p>
 <ul class="index">
-  <li><a href="/docs/for-agents/" hreflang="en">p-x402 for agents</a><span class="tag">em inglês</span><p>How an AI agent pays an API that uses p-x402, and how to sell through it. This page is self-contained. The full reference (in Portuguese) is protocolo.md;…</p></li>
-  <li><a href="/docs/inicio-rapido/" hreflang="pt-BR">Início rápido</a><p>Como cobrar por uma rota e como pagar por ela, em TypeScript e em Python. Tudo roda na sua máquina com o PSP mock: nenhuma conta, nenhuma chave, nenhum…</p></li>
-  <li><a href="/docs/protocolo/" hreflang="pt-BR">Referência do protocolo</a><p>Como o p-x402 fala x402 v2 com Pix: os três headers, cada campo, os endpoints do facilitator, os códigos de erro e as regras do fluxo. Tudo aqui vem do…</p></li>
-  <li><a href="/docs/arquitetura/" hreflang="pt-BR">Arquitetura</a><p>As peças do p-x402, como se ligam e a sequência de cada fluxo. Campos e códigos estão na referência do protocolo; configuração do facilitator, em Operar…</p></li>
-  <li><a href="/docs/facilitator/" hreflang="pt-BR">Operar um facilitator</a><p>O facilitator é o único serviço que tem a chave do PSP. Ele cria as cobranças Pix, confere os pagamentos, impede que um pagamento seja usado duas vezes e…</p></li>
-  <li><a href="/docs/prepaid-credit/" hreflang="en">Prepaid credit: scheme credit on pix:br</a><span class="tag">em inglês</span><p>One Pix deposit to one seller, then many calls debited from a ledger at the facilitator, each with a signed voucher and no new Pix. It exists because a…</p></li>
-  <li><a href="/docs/python-sdk/" hreflang="en">p-x402 for Python</a><span class="tag">em inglês</span><p>Python SDK for p-x402: an httpx client that pays 402 responses with Pix under a spending policy, and a FastAPI/Starlette paywall for sellers.</p></li>
-  <li><a href="/docs/test-vectors/" hreflang="en">p-x402 test vectors</a><span class="tag">em inglês</span><p>Language-neutral cases that pin down the p-x402 wire protocol (x402 v2, scheme exact, network pix:br, asset BRL). They are generated from the TypeScript…</p></li>
-  <li><a href="/docs/problema/" hreflang="pt-BR">Problema e motivação</a><p>Uma API responde 402 Payment Required com uma cobrança Pix. O cliente, que pode ser um agente de IA, paga e recebe o recurso. Não precisa de cadastro nem…</p></li>
+  <li><a href="/docs/for-agents/" hreflang="en">p-x402 for AI agents: pay an API with Pix</a><span class="tag">em inglês</span><p>How an AI agent pays an API that uses p-x402, and how to sell through one: the 402 with a Pix charge, the retry with PAYMENT-SIGNATURE, receipts, error codes.</p></li>
+  <li><a href="/docs/inicio-rapido/" hreflang="pt-BR">Início rápido: cobrar e pagar com Pix via x402</a><p>Cobre por uma rota e pague por ela em TypeScript e em Python, na sua máquina, com o PSP mock: sem conta, sem chave e sem dinheiro.</p></li>
+  <li><a href="/docs/protocolo/" hreflang="pt-BR">Referência do protocolo x402 com Pix</a><p>Os headers PAYMENT-REQUIRED, PAYMENT-SIGNATURE e PAYMENT-RESPONSE, cada campo, os endpoints do facilitator, os códigos de erro e as regras do fluxo do p-x402.</p></li>
+  <li><a href="/docs/arquitetura/" hreflang="pt-BR">Arquitetura do p-x402</a><p>As peças do p-x402 e um diagrama de sequência por fluxo: compra por chamada, falha do handler, reuso do pagamento, webhook e estorno, crédito pré-pago.</p></li>
+  <li><a href="/docs/facilitator/" hreflang="pt-BR">Operar um facilitator Pix do p-x402</a><p>Variáveis de ambiente, stores em memória e SQLite, AbacatePay e o webhook, limites e quais dados pessoais o facilitator guarda e não guarda.</p></li>
+  <li><a href="/docs/prepaid-credit/" hreflang="en">Prepaid credit: one Pix deposit, many paid API calls</a><span class="tag">em inglês</span><p>One Pix deposit to one seller, then many calls debited from a ledger at the facilitator, each with a signed Ed25519 voucher. Guide, status and full contract.</p></li>
+  <li><a href="/docs/python-sdk/" hreflang="en">p-x402 Python SDK: client and FastAPI paywall</a><span class="tag">em inglês</span><p>Python SDK for p-x402: an httpx client that pays 402 responses with Pix under a spending policy, and a FastAPI/Starlette paywall for sellers.</p></li>
+  <li><a href="/docs/test-vectors/" hreflang="en">p-x402 test vectors for other SDKs</a><span class="tag">em inglês</span><p>Language-neutral test vectors for the p-x402 wire protocol (x402 v2, pix:br, BRL), generated from the TypeScript code, to build an SDK in another language.</p></li>
+  <li><a href="/docs/problema/" hreflang="pt-BR">Por que Pix no x402: problema e motivação</a><p>O problema de cobrar APIs por chamada no Brasil, a solução do p-x402 com Pix no x402, os princípios de desenho e o escopo no Hack Brasil 2026.</p></li>
 </ul>
 </article>
 </main>
