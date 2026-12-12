@@ -686,6 +686,28 @@ details.more summary { cursor: pointer; min-height: 44px; display: flex; align-i
 .c-ask-t { font-size: 15.5px; }
 .c-ask .replay-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .c-ask .hint { margin-top: 8px; font-size: 13px; color: var(--print-2); }
+/* Scenarios: three ready-made requests side by side. */
+.c-scenarios { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; }
+/* Tool calls: what the agent did, from the real protocol events. */
+.c-msg.tool { align-self: flex-start; max-width: 100%; background: transparent; color: var(--on-field); border-left: 3px solid var(--cyan); padding: 6px 12px; font: 13.5px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+.c-msg.tool .c-who { color: var(--cyan); }
+.c-msg.tool .c-text { overflow-wrap: anywhere; }
+.c-msg.tool .t-due { color: #ff9b8a; font-weight: 600; }
+.c-msg.tool .t-ok { color: var(--cyan); font-weight: 600; }
+.c-typing::after { content: "▍"; margin-left: 2px; animation: c-blink 0.8s steps(1) infinite; }
+@keyframes c-blink { 50% { opacity: 0; } }
+/* The Pix payment panel. */
+.c-pay .c-who { margin: 0 0 4px; }
+.c-pay-body { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; margin-top: 12px; align-items: start; }
+.c-pay-body .qr { width: 132px; border: 1px solid var(--paper-2); }
+.c-pay-info { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.c-pay-copy { display: flex; gap: 8px; }
+.c-pay-copy input { flex: 1; min-width: 0; font: 12px var(--mono); padding: 8px; border: 1px solid var(--paper-2); background: #fff; color: var(--print-2); }
+.c-pay-status { margin-top: 12px; font: 600 14px var(--mono); color: var(--print-2); }
+.c-pay-status[data-tone="sent"] { color: var(--print); }
+.c-pay-status[data-tone="check"] { color: var(--print); }
+.c-pay-status[data-tone="ok"] { color: var(--paid); }
+.c-pay-sandbox { margin-top: 10px; padding: 8px 10px; font-size: 13px; line-height: 1.45; background: var(--paper-2); color: var(--print-2); }
 .c-msg.ai .btn { border: 1.5px solid var(--print); color: var(--print); }
 .c-msg.ai .btn-primary { background: var(--field); border-color: var(--field); color: var(--on-field); }
 .c-msg.ai :focus-visible { outline-color: var(--print); }
@@ -728,6 +750,7 @@ details.more summary { cursor: pointer; min-height: 44px; display: flex; align-i
   .tabs { margin-top: 20px; }
   .tab { flex: 1 1 50%; padding: 8px 6px; font-size: 13px; }
   .credit-choice { grid-template-columns: minmax(0, 1fr); }
+  .c-pay-body { grid-template-columns: minmax(0, 1fr); }
   .c-ask .replay-actions .btn { flex: 1 1 100%; }
   .c-connect { padding: 14px 14px 2px; }
   .c-chat { padding: 14px 12px 16px; }

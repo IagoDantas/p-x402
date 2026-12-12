@@ -1702,7 +1702,27 @@ interface CreditView {
   deposited: number
   shownCalls: number
   waitingUntil?: number
+  /** The ready-made request of this run. */
+  scenario: Scenario
+  /** The deposit charge the agent is waiting on (from the last 402 credit offer). */
+  offer?: { amount: number; brCode: string; expiresAt: string; chargeId: string; topUp: boolean }
 }
+
+type Scenario = "acompanhar" | "carteira" | "comparar"
+const SCENARIO_ASK: Record<Scenario, string> = {
+  acompanhar: "Acompanhe a PETR4 pra mim e me avise quando ela passar de R$ 36,50.",
+  carteira: "Monitore minha carteira o dia todo: PETR4, VALE3, ITUB4, BBDC4 e WEGE3.",
+  comparar: "Compare PETR4, VALE3 e ITUB4 agora. Qual está mais cara?",
+}
+const SCENARIO_PLAN: Record<Scenario, string> = {
+  acompanhar:
+    "Combinado. Vou consultar a PETR4 na API de cotações e te aviso quando passar de R$ 36,50.",
+  carteira:
+    "Combinado. Vou consultar as 5 ações em sequência, o dia todo, e só gasto o que você aprovar.",
+  comparar: "Vou consultar as três agora e já te digo.",
+}
+/** The price the "acompanhar" request watches, in reais. */
+const WATCH_TARGET = 36.5
 
 const credit: CreditView = {
   enabled: false,
@@ -1718,6 +1738,7 @@ const credit: CreditView = {
   deposits: 0,
   deposited: 0,
   shownCalls: 0,
+  scenario: "acompanhar",
 }
 
 function creditRefusal(code: string, retryAfter: number | undefined): string | undefined {
@@ -1743,8 +1764,9 @@ function creditRefusal(code: string, retryAfter: number | undefined): string | u
 }
 
 const CREDIT_ENDS: Record<string, string> = {
-  limite: "A IA parou: a próxima recarga passaria do limite que você escolheu.",
-  recusada: "A IA parou: você não aprovou a recarga.",
+  concluida: "A IA terminou o pedido. O saldo que sobrou fica na API para a próxima vez.",
+  limite: "A IA parou: a próxima recarga passaria do limite de gasto.",
+  recusada: "A IA parou: você não pagou o Pix que ela pediu.",
   expirada: "A IA parou: a recarga esperou aprovação e o tempo acabou.",
   parada: "Você parou a IA.",
   reiniciada: "A demo foi reiniciada e a IA parou.",
@@ -1755,7 +1777,7 @@ const CREDIT_ENDS: Record<string, string> = {
 
 const PER_CALL_TITLE = $("titulo").innerHTML
 const CREDIT_TITLE =
-  'Sua IA paga as APIs que usa <span class="pix">por&nbsp;Pix,</span> sozinha, dentro do limite que você define.'
+  'Sua IA paga as APIs que usa <span class="pix">por&nbsp;Pix,</span> dentro do limite que você define e com a sua aprovação.'
 
 function tabFromHash(): "compra" | "credito" {
   return location.hash === "#chamada" ? "compra" : "credito"
@@ -1806,6 +1828,7 @@ function onCreditSnapshot(ev: Ev) {
   credit.approvalSeconds = Number(info.aprovacaoSegundos ?? credit.approvalSeconds)
   const live = info.execucao as Record<string, unknown> | null
   if (live) {
+    if (isScenario(live.cenario)) credit.scenario = live.cenario
     if (credit.runId !== String(live.runId)) {
       $("c-log").replaceChildren()
       $("c-end").hidden = true
@@ -1845,12 +1868,17 @@ function clearCredit() {
   credit.deposited = 0
   credit.shownCalls = 0
   credit.waitingUntil = undefined
+  credit.offer = undefined
   $("c-log").replaceChildren()
   $("c-end").hidden = true
-  $("c-ask").hidden = true
+  hideApproval()
   clearChat()
-  setCreditNow("Escolha como sua IA recarrega e clique em <b>Conectar</b>.", "idle")
+  setCreditNow("Escolha um pedido e clique em <b>Pedir à IA</b>.", "idle")
   renderCredit()
+}
+
+function isScenario(value: unknown): value is Scenario {
+  return value === "acompanhar" || value === "carteira" || value === "comparar"
 }
 
 function setCreditNow(markup: string, tone: string) {
@@ -1872,57 +1900,138 @@ function creditLog(line: string, details: HeaderDetail[] = []) {
 // ---------- the scripted AI conversation (illustrative: no model, every number from the events) ----------
 
 interface ChatState {
-  /** The first quote of the run: the reference the visitor asked to watch. */
-  reference?: number
-  /** Which side of the reference the last quote that differed from it was on. */
-  side?: 1 | -1
-  /** Crossings of the reference in this run, and the bubble that reports them. */
+  /** "acompanhar": which side of the target the last quote was on. */
+  above?: boolean
+  /** Times the watched price went past the target in this run, and the bubble that reports them. */
   alerts: number
   alert?: HTMLElement
+  /** The last quote of each ticker (the portfolio and the comparison). */
+  last: Map<string, number>
+  /** The tool line that counts the paid calls since the last deposit. */
+  calls?: HTMLElement
 }
-const chat: ChatState = { alerts: 0 }
+const chat: ChatState = { alerts: 0, last: new Map() }
 
-function say(who: "voce" | "ia", markup: string, polite = who === "ia"): HTMLElement {
+/**
+ * Lines appear one after the other, as an agent would write them: each waits for the one before
+ * to finish typing. Tool lines (real protocol events) appear at once, in order.
+ */
+let chatQueue: Promise<void> = Promise.resolve()
+
+function chatList(): HTMLElement {
+  return $("c-msgs")
+}
+
+/** Shows a queued line and keeps the box on the newest line, unless the visitor scrolled up. */
+function reveal(item: HTMLElement) {
+  const list = chatList()
+  const follow = list.scrollHeight - list.scrollTop - list.clientHeight < 64
+  item.hidden = false
+  if (follow) list.scrollTop = list.scrollHeight
+}
+
+function plainText(markup: string): string {
+  const scratch = document.createElement("span")
+  scratch.innerHTML = markup
+  return scratch.textContent ?? ""
+}
+
+function typeInto(item: HTMLElement, node: HTMLElement, markup: string, polite: boolean) {
+  chatQueue = chatQueue.then(
+    () =>
+      new Promise<void>((resolve) => {
+        if (!item.isConnected) return resolve()
+        reveal(item)
+        const done = () => {
+          node.innerHTML = markup
+          node.classList.remove("c-typing")
+          item.dataset.done = "1"
+          if (polite) announce(`Sua IA: ${node.textContent ?? ""}`)
+          chatList().scrollTop = chatList().scrollHeight
+          resolve()
+        }
+        if (reducedMotion()) return done()
+        const plain = plainText(markup)
+        // About 40 frames per line, whatever its length: fast enough to keep up with the run.
+        const stride = Math.max(1, Math.ceil(plain.length / 40))
+        let shown = 0
+        node.classList.add("c-typing")
+        const tick = () => {
+          if (!item.isConnected) return resolve()
+          shown = Math.min(plain.length, shown + stride)
+          node.textContent = plain.slice(0, shown)
+          if (shown < plain.length) setTimeout(tick, 16)
+          else done()
+        }
+        tick()
+      }),
+  )
+}
+
+function appendLine(item: HTMLElement) {
   $("c-empty").hidden = true
-  const item = el("li", { class: `c-msg ${who === "ia" ? "ai" : "me"}` })
-  const name = el("span", { class: "c-who" }, who === "ia" ? "Sua IA" : "Você")
-  const text = el("span", { class: "c-text" })
-  text.innerHTML = markup
-  item.append(name, text)
-  const list = $("c-msgs")
-  // The box has a fixed height: follow the newest line unless the visitor scrolled up to read.
-  const follow = list.scrollHeight - list.scrollTop - list.clientHeight < 48
+  item.hidden = true
+  const list = chatList()
   list.append(item)
   // Long runs: the oldest lines go, the conversation stays readable.
   while (list.children.length > 40) list.children[1]?.remove()
-  if (follow) list.scrollTop = list.scrollHeight
-  if (polite) announce(`Sua IA: ${text.textContent ?? ""}`)
+}
+
+function say(who: "voce" | "ia", markup: string, polite = who === "ia"): HTMLElement {
+  const item = el("li", { class: `c-msg ${who === "ia" ? "ai" : "me"}` })
+  const name = el("span", { class: "c-who" }, who === "ia" ? "Sua IA" : "Você")
+  const text = el("span", { class: "c-text" })
+  item.append(name, text)
+  appendLine(item)
+  typeInto(item, text, markup, polite)
+  return item
+}
+
+/** A tool call the agent made, drawn from a real protocol event. */
+function tool(markup: string): HTMLElement {
+  const item = el("li", { class: "c-msg tool" })
+  const name = el("span", { class: "c-who" }, "Ferramenta · p-x402")
+  const text = el("span", { class: "c-text" })
+  text.innerHTML = markup
+  item.append(name, text)
+  appendLine(item)
+  chatQueue = chatQueue.then(() => {
+    if (item.isConnected) reveal(item)
+  })
   return item
 }
 
 function clearChat() {
-  chat.reference = undefined
-  chat.side = undefined
+  chat.above = undefined
   chat.alerts = 0
   chat.alert = undefined
+  chat.last = new Map()
+  chat.calls = undefined
+  chatQueue = Promise.resolve()
   const empty = $("c-empty")
   empty.hidden = false
-  $("c-msgs").replaceChildren(empty)
+  chatList().replaceChildren(empty)
   $("c-live").hidden = true
 }
 
 function openingLines(resumed: boolean) {
-  say(
-    "voce",
-    "Acompanhe a PETR4 pra mim na API de cotações, dentro do limite que eu defini. Me avise toda vez que ela cruzar o preço de agora, pra cima ou pra baixo.",
-    false,
-  )
+  say("voce", SCENARIO_ASK[credit.scenario], false)
   say(
     "ia",
     resumed
-      ? "A página recarregou. Sigo na mesma tarefa, com o mesmo saldo na API."
-      : `Combinado. Essa API cobra ${brl(credit.price)} por consulta, então vou pagar do saldo que você me deu.`,
+      ? "A página recarregou. Sigo no mesmo pedido, com o mesmo saldo na API."
+      : SCENARIO_PLAN[credit.scenario],
   )
+  if (!resumed) {
+    tool(
+      `consultar_cotacao → <b>GET /consulta?ativo=${credit.scenario === "acompanhar" ? "PETR4" : "…"}</b> (sem saldo ainda)`,
+    )
+  }
+}
+
+/** Reais, for a quote ("36,51"). */
+function quoteBrl(preco: number): string {
+  return brl(Math.round(preco * 100))
 }
 
 function quoteOf(ev: Ev): { ativo: string; preco: number } | undefined {
@@ -1937,54 +2046,64 @@ function chatOnReceipt(ev: Ev) {
     say(
       "ia",
       Number(ev.depositos) === 1
-        ? `Pix de ${brl(ev.deposito)} confirmado (simulado). Agora cada consulta só desconta ${brl(credit.price)} do saldo, sem Pix novo.`
-        : `Recarga confirmada: já depositei ${brl(ev.depositado)} de ${brl(credit.limit)}. Sigo acompanhando.`,
+        ? `Depósito de ${brl(ev.deposito)} confirmado pelo PSP. Agora cada consulta só desconta ${brl(credit.price)} do saldo, <b>sem Pix novo</b>.`
+        : `Recarga confirmada: já depositei ${brl(ev.depositado)} de ${brl(credit.limit)}. Sigo trabalhando.`,
     )
+    // A new tool line counts the calls paid from this deposit.
+    chat.calls = undefined
   }
   const quote = quoteOf(ev)
-  if (quote) {
-    const price = brl(Math.round(quote.preco * 100))
-    const name = escapeHtml(quote.ativo)
-    if (chat.reference === undefined) {
-      chat.reference = quote.preco
+  if (!quote) return
+  const price = quoteBrl(quote.preco)
+  const name = escapeHtml(quote.ativo)
+  chat.last.set(quote.ativo, quote.preco)
+  if (credit.scenario === "acompanhar") {
+    const above = quote.preco > WATCH_TARGET
+    if (chat.above === undefined) {
       say(
         "ia",
-        `${name} agora: <b>${price}</b>. Esse é o preço de referência: te aviso toda vez que ela cruzar esse valor.`,
+        `${name} agora: <b>${price}</b>. ${above ? "Já está acima" : "Ainda abaixo"} de ${quoteBrl(WATCH_TARGET)}; sigo consultando.`,
       )
-    } else if (quote.preco !== chat.reference) {
-      const ref = chat.reference
-      const side = quote.preco > ref ? 1 : -1
-      const crossed = chat.side !== undefined && side !== chat.side
-      const up = side === 1
-      chat.side = side
-      if (crossed) {
-        chat.alerts += 1
-        const text = `${name} ${up ? "subiu acima" : "caiu abaixo"} de ${brl(Math.round(ref * 100))}: está em <b>${price}</b>. ${
-          chat.alerts > 1 ? `Já são ${chat.alerts} cruzamentos; continuo` : "Continuo"
-        } acompanhando, como você pediu.`
-        // Nothing said since the last alert: update it instead of stacking copies.
-        const last = chat.alert
-        if (last && last === $("c-msgs").lastElementChild) {
-          const node = last.querySelector(".c-text")
-          if (node) node.innerHTML = text
-          announce(`Sua IA: ${node?.textContent ?? ""}`)
-        } else {
-          chat.alert = say("ia", text)
-        }
+    } else if (above && !chat.above) {
+      chat.alerts += 1
+      const text = `Aviso: a ${name} passou de ${quoteBrl(WATCH_TARGET)}, está em <b>${price}</b>.${
+        chat.alerts > 1 ? ` É a ${chat.alerts}ª vez hoje.` : ""
+      } Continuo acompanhando.`
+      // Nothing said since the last alert: update it instead of stacking copies.
+      const last = chat.alert
+      const node = last?.querySelector<HTMLElement>(".c-text")
+      if (last && node && last.dataset.done === "1" && last === chatList().lastElementChild) {
+        node.innerHTML = text
+        announce(`Sua IA: ${node.textContent ?? ""}`)
+      } else {
+        chat.alert = say("ia", text)
       }
     }
-    const live = $("c-live")
-    live.hidden = false
-    live.innerHTML = `<span class="c-who">Sua IA · acompanhando</span><span class="c-text">${escapeHtml(quote.ativo)} <b>${price}</b> · consulta ${Number(ev.n)} · saldo ${brl(ev.saldo)}</span>`
+    chat.above = above
+  }
+  // One tool line per deposit, updated on every paid call.
+  const line = `consultar_cotacao → <b>GET /consulta?ativo=${name}</b> · <span class="t-ok">200</span> ${name} ${price} · voucher assinado · −${brl(credit.price)} · saldo <b>${brl(ev.saldo)}</b>`
+  // The comparison shows each of its few calls on its own line.
+  const calls =
+    credit.scenario === "comparar" ? undefined : chat.calls?.querySelector<HTMLElement>(".c-text")
+  if (calls) {
+    calls.innerHTML = `${line} · <b>${plural(Number(ev.n), "consulta", "consultas")}</b>`
+  } else {
+    chat.calls = tool(`${line} · <b>${plural(Number(ev.n), "consulta", "consultas")}</b>`)
   }
 }
 
 function chatOnOffer(ev: Ev) {
   const topUp = ev.motivo === "credit_insufficient"
+  tool(
+    `consultar_cotacao → <b>GET /consulta</b> · <span class="t-due">402 Payment Required</span> · ${
+      topUp ? "saldo acabou" : `${brl(credit.price)} por consulta`
+    } · depósito de ${brl(ev.amount)} por Pix`,
+  )
   if (!topUp) {
     say(
       "ia",
-      `A API respondeu <b>402</b>: pede um depósito de ${brl(ev.amount)} por Pix, que vira saldo para as consultas. Cabe no seu limite, vou pagar.`,
+      `A API cobra ${brl(credit.price)} por consulta, e um Pix de ${brl(credit.price)} não existe (a tarifa do Pix custa mais que isso). Ela pede um depósito de ${brl(ev.amount)} que vira saldo. Preciso que você pague esse Pix.`,
     )
   } else if (ev.cabeNoLimite === false) {
     // The closing summary says why it stopped.
@@ -1993,8 +2112,12 @@ function chatOnOffer(ev: Ev) {
       "ia",
       `O saldo acabou. Você deixou eu recarregar sozinha até ${brl(credit.limit)}, então vou fazer outro Pix de ${brl(ev.amount)}.`,
     )
+  } else {
+    say(
+      "ia",
+      `O saldo acabou depois de ${plural(Number(ev.n) - 1, "consulta", "consultas")}. Posso recarregar ${brl(ev.amount)}? Sem o seu Pix, eu paro.`,
+    )
   }
-  // Approval mode: the question is the approval box, shown on credito.aguardando.
 }
 
 function chatOnEnd(
@@ -2002,9 +2125,19 @@ function chatOnEnd(
   n: { deposits: number; deposited: number; calls: number; debited: number; balance: number },
 ) {
   $("c-live").hidden = true
+  if (ev.status === "concluida" && credit.scenario === "comparar") {
+    const quotes = [...chat.last.entries()].sort((a, b) => b[1] - a[1])
+    const top = quotes[0]
+    return `${quotes.map(([t, p]) => `${escapeHtml(t)} <b>${quoteBrl(p)}</b>`).join(" · ")}. ${
+      top ? `A mais cara é a ${escapeHtml(top[0])}. ` : ""
+    }Gastei <b>${brl(n.debited)}</b> em ${plural(n.calls, "consulta", "consultas")} e sobrou <b>${brl(n.balance)}</b> de saldo na API para a próxima vez.`
+  }
   const stops: Record<string, string> = {
-    limite: `Terminei: o saldo acabou e mais uma recarga passaria do seu limite de ${brl(credit.limit)}.`,
-    recusada: "Terminei: o saldo acabou e você não aprovou a recarga.",
+    limite: `Terminei: o saldo acabou e mais uma recarga passaria do limite de ${brl(credit.limit)}.`,
+    recusada:
+      n.deposits === 0
+        ? "Não comecei: você não pagou o depósito."
+        : "Parei: o saldo acabou e você não aprovou a recarga. Sem o seu Pix, eu não gasto.",
     expirada: "Terminei: o saldo acabou e a sua aprovação não chegou a tempo.",
     parada: "Parei, como você pediu.",
     reiniciada: "Parei porque a demo foi reiniciada.",
@@ -2015,7 +2148,7 @@ function chatOnEnd(
   return n.calls > 0
     ? `${why} Fiz <b>${plural(n.calls, "consulta", "consultas")}</b>${
         chat.alerts > 0
-          ? `, vi ${plural(chat.alerts, "cruzamento", "cruzamentos")} do preço de referência`
+          ? `, avisei ${plural(chat.alerts, "vez", "vezes")} que a PETR4 passou de ${quoteBrl(WATCH_TARGET)}`
           : ""
       } e gastei <b>${brl(n.debited)}</b>, com <b>${plural(n.deposits, "Pix", "Pix")}</b> de ${brl(credit.deposit)}. Sobrou ${brl(n.balance)} de saldo na API.`
     : `${why} Não fiz nenhuma consulta paga.`
@@ -2028,6 +2161,7 @@ function onCreditEvent(ev: Ev) {
     credit.running = true
     credit.topUp = ev.recarga === "auto" ? "auto" : "aprovar"
     credit.limit = Number(ev.limite)
+    if (isScenario(ev.cenario)) credit.scenario = ev.cenario
     setCreditNow("A IA chama <code>GET /consulta</code> sem saldo.", "running")
     openingLines(false)
     renderCredit()
@@ -2038,6 +2172,13 @@ function onCreditEvent(ev: Ev) {
     case "credito.oferta": {
       chatOnOffer(ev)
       const topUp = ev.motivo === "credit_insufficient"
+      credit.offer = {
+        amount: Number(ev.amount),
+        brCode: typeof ev.brCode === "string" ? ev.brCode : "",
+        expiresAt: typeof ev.expiresAt === "string" ? ev.expiresAt : "",
+        chargeId: typeof ev.chargeId === "string" ? ev.chargeId : "",
+        topUp,
+      }
       creditLog(
         `<span class="c-st due">402</span> chamada ${Number(ev.n)}: ${
           topUp ? "crédito acabou, a API pede recarga" : "sem crédito, a API pede um depósito"
@@ -2070,7 +2211,8 @@ function onCreditEvent(ev: Ev) {
       showApproval(Date.parse(String(ev.expiraEm)), true)
       break
     case "credito.pix_enviado":
-      hideApproval()
+      // The payment panel stays up to show the PSP check; it closes once the Pix is confirmed.
+      if (!pay.active) hideApproval()
       creditLog(
         `<span class="c-st sim">Pix simulado</span> a IA paga ${brl(ev.amount)} da conta fictícia`,
       )
@@ -2083,6 +2225,8 @@ function onCreditEvent(ev: Ev) {
       void coin.offsetWidth
       coin.classList.add("fly")
       creditLog(`<span class="c-st paid">PSP</span> Pix de ${brl(ev.amount)} confirmado`)
+      pay.confirmed = true
+      pay.onConfirmed?.()
       break
     }
     case "credito.pedido": {
@@ -2142,25 +2286,95 @@ function plural(n: number, one: string, many: string) {
   return `${n} ${n === 1 ? one : many}`
 }
 
+/**
+ * The payment panel after "Já paguei": sent, checking with the PSP, confirmed. Each state stays on
+ * screen at least PAY_STEP_MS so it can be read; "confirmed" waits for the real PSP confirmation
+ * (credito.pix_confirmado), never for a timer alone.
+ */
+const PAY_STEP_MS = 800
+const pay: {
+  active: boolean
+  confirmed: boolean
+  onConfirmed?: () => void
+  /** Settles when the panel has closed (the chat and the end summary wait for it). */
+  done: Promise<void>
+} = { active: false, confirmed: false, done: Promise.resolve() }
+
+function payStatus(text: string, tone: string) {
+  const node = $("c-pay-status")
+  node.textContent = text
+  node.dataset.tone = tone
+}
+
+function sleep(ms: number) {
+  return new Promise<void>((resolve) => setTimeout(resolve, reducedMotion() ? 0 : ms))
+}
+
+function startPayFlow() {
+  pay.active = true
+  pay.confirmed = false
+  const confirmed = new Promise<void>((resolve) => {
+    pay.onConfirmed = resolve
+  })
+  pay.done = (async () => {
+    payStatus("Pagamento enviado (simulado no sandbox)…", "sent")
+    await sleep(PAY_STEP_MS)
+    payStatus("Verificando com o PSP se o Pix caiu…", "check")
+    await Promise.all([pay.confirmed ? undefined : confirmed, sleep(PAY_STEP_MS)])
+    payStatus("✓ Pix confirmado pelo PSP", "ok")
+    await sleep(PAY_STEP_MS * 1.5)
+  })()
+    .catch(() => undefined)
+    .finally(() => {
+      pay.active = false
+      pay.onConfirmed = undefined
+      hideApproval()
+    })
+  // The agent's next lines come after the panel closes, so the story reads in order.
+  const closed = pay.done
+  chatQueue = chatQueue.then(() => closed)
+}
+
 function hideApproval() {
   credit.waitingUntil = undefined
   $("c-ask").hidden = true
   $("c-ask-time").textContent = ""
+  const exp = document.getElementById("c-pay-exp")
+  if (exp) exp.textContent = ""
 }
 
-/** The agent waits for the visitor to approve a top-up. */
+/** The agent waits for the visitor to pay a deposit: the Pix payment panel. */
 function showApproval(until: number, focus: boolean) {
   credit.waitingUntil = until
+  const offer = credit.offer
+  const amount = offer?.amount ?? credit.deposit
   $("c-ask-time").textContent = ""
+  $("c-ask-t").innerHTML = offer?.topUp
+    ? `O saldo acabou. Para continuar, pague a recarga de <b>${brl(amount)}</b>.`
+    : `A API de cotações pede um depósito de <b>${brl(amount)}</b>. Ele vira saldo para as consultas.`
+  $("c-pay-qr").innerHTML = offer?.brCode ? qrSvg(offer.brCode) : ""
+  $("c-pay-qr").hidden = !offer?.brCode
+  const code = $<HTMLInputElement>("c-pay-code")
+  code.value = offer?.brCode ?? ""
+  const exp = el("p", { class: "hint", id: "c-pay-exp" })
+  $("c-pay-kv").replaceChildren(
+    kv([
+      ["Valor", brl(amount)],
+      ["Para", "API de cotações"],
+      ["Cobrança", offer?.chargeId || "—"],
+    ]),
+    exp,
+  )
+  payStatus("Aguardando pagamento…", "wait")
+  for (const id of ["c-approve", "c-refuse"]) $<HTMLButtonElement>(id).disabled = false
+  $("c-approve").textContent = "Já paguei"
   $("c-ask").hidden = false
-  $("c-ask-t").textContent =
-    `Seu saldo com a API de cotações acabou. Posso recarregar ${brl(credit.deposit)} por Pix?`
-  $("c-approve").textContent = `Sim, recarregar ${brl(credit.deposit)}`
-  setCreditNow(`<b>Esperando você:</b> aprovar a recarga de ${brl(credit.deposit)}?`, "running")
+  setCreditNow(`<b>Esperando você:</b> pagar o Pix de ${brl(amount)}.`, "running")
   if (!focus) return
   selectTab("credito")
-  announce("Sua IA pergunta: o saldo acabou, posso recarregar? Aprove ou recuse.")
-  requestAnimationFrame(() => {
+  announce(`Pagamento Pix de ${brl(amount)} para a API de cotações. Pague ou recuse.`)
+  // After the agent's line that asks for it has been written.
+  chatQueue = chatQueue.then(() => {
     $("c-approve").focus({ preventScroll: true })
     $("c-ask").scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" })
   })
@@ -2169,7 +2383,15 @@ function showApproval(until: number, focus: boolean) {
 function onCreditEnd(ev: Ev) {
   credit.running = false
   credit.waitingUntil = undefined
-  $("c-ask").hidden = true
+  // The summary comes after the payment panel and the agent's last lines.
+  const runId = credit.runId
+  void Promise.all([pay.done, chatQueue]).then(() => {
+    if (credit.runId === runId) renderCreditEnd(ev)
+  })
+}
+
+function renderCreditEnd(ev: Ev) {
+  hideApproval()
   const statement = record(ev.extrato)
   const has = Object.keys(statement).length > 0
   const deposits = Number(has ? statement.depositos : ev.depositos)
@@ -2182,7 +2404,10 @@ function onCreditEnd(ev: Ev) {
   credit.deposits = deposits
   credit.deposited = deposited
   const why = CREDIT_ENDS[String(ev.status)] ?? CREDIT_ENDS.erro
-  const tone = ev.status === "limite" || ev.status === "recusada" ? "ok" : "expired"
+  const tone =
+    ev.status === "limite" || ev.status === "recusada" || ev.status === "concluida"
+      ? "ok"
+      : "expired"
   setCreditNow(`<b>Fim.</b> ${why}`, tone)
   const end = $("c-end")
   const summary = el("p", { class: "c-text" })
@@ -2198,11 +2423,15 @@ function onCreditEnd(ev: Ev) {
       ["Saldo na API", brl(balance)],
     ]),
   )
-  if (deposits > 0 && calls > 0) {
-    const point = el("p", { class: "c-point" })
+  const point = el("p", { class: "c-point" })
+  if (credit.scenario === "comparar" && calls > 0) {
+    point.innerHTML = `<b>Pagou ${brl(debited)} pelo que usou.</b> Sem cadastro, sem plano e sem franquia mínima: os ${brl(balance)} que sobraram ficam de saldo nesta API.`
+  } else if (credit.scenario === "carteira" && ev.status === "recusada" && deposits > 0) {
+    point.innerHTML = `<b>Você recusou, e a IA parou.</b> O limite de gasto está no SDK do comprador, não na boa vontade da IA: sem o seu Pix, ela não gasta nada além de ${brl(deposited)}.`
+  } else if (deposits > 0 && calls > 0) {
     point.innerHTML = `<b>${plural(deposits, "taxa", "taxas")} de Pix</b> para ${plural(calls, "consulta", "consultas")}. Cobrando um Pix por consulta, ${calls === 1 ? "seria 1 taxa" : `seriam ${calls} taxas`}.`
-    end.append(point)
   }
+  if (point.innerHTML) end.append(point)
   if (has) end.append(el("p", { class: "hint" }, "Números do extrato do facilitador."))
   end.hidden = false
   announce(`Sua IA: ${summary.textContent ?? ""}`)
@@ -2223,19 +2452,14 @@ function renderCredit() {
   start.hidden = credit.running
   stop.hidden = !credit.running
   $<HTMLFieldSetElement>("credit-choice").disabled = credit.running
-  const limit = credit.running ? credit.limit : creditLimitChoice()
+  const limit = credit.running ? credit.limit : SCENARIO_LIMIT[scenarioChoice()]
   $("credit-hint").textContent = !state.ready
     ? "Conectando à demo…"
     : credit.running
-      ? credit.topUp === "auto"
-        ? `Recarga automática até ${brl(credit.limit)}.`
-        : "Recarga só com a sua aprovação."
-      : `Depósito de ${brl(credit.deposit)} por vez, ${brl(credit.price)} por chamada. O Pix é simulado.`
-  const mode = credit.running ? credit.topUp : creditTopUpChoice()
+      ? "Cada depósito só acontece quando você paga o Pix."
+      : `Depósito de ${brl(credit.deposit)} por vez, ${brl(credit.price)} por consulta. O Pix é de teste (sandbox).`
   $("c-limits").innerHTML =
-    mode === "auto"
-      ? `Primeiro depósito: ${brl(credit.deposit)} por Pix (simulado). Quando o saldo acabar, ela recarrega ${brl(credit.deposit)} sozinha, até <b>${brl(limit)}</b> no total. Cada consulta custa ${brl(credit.price)}.`
-      : `Primeiro depósito: ${brl(credit.deposit)} por Pix (simulado). Quando o saldo acabar, ela pergunta antes de recarregar, até <b>${brl(limit)}</b> no total. Cada consulta custa ${brl(credit.price)}.`
+    `Cada depósito é um Pix de ${brl(credit.deposit)} que você paga. A IA nunca passa de <b>${brl(limit)}</b> neste pedido. Cada consulta custa ${brl(credit.price)}.`
   $("c-calls").textContent = String(credit.calls)
   $("c-balance").textContent = brl(credit.balance)
   const bar = $("c-balance-bar")
@@ -2253,15 +2477,16 @@ function renderCredit() {
   $("c-merchant-balance").textContent = brl(state.balances.recebedor)
 }
 
-function creditLimitChoice(): number {
-  if (creditTopUpChoice() === "aprovar") return credit.maxLimit
-  const picked = document.querySelector<HTMLInputElement>('input[name="limite"]:checked')
-  return Number(picked?.value) || credit.maxLimit
+/** Each request's spending limit, as the server sets it (agent.ts CREDIT_SCENARIOS). */
+const SCENARIO_LIMIT: Record<Scenario, number> = {
+  acompanhar: 1000,
+  carteira: 1000,
+  comparar: 500,
 }
 
-function creditTopUpChoice(): "aprovar" | "auto" {
-  const checked = document.querySelector<HTMLInputElement>('input[name="recarga"]:checked')
-  return checked?.value === "auto" ? "auto" : "aprovar"
+function scenarioChoice(): Scenario {
+  const checked = document.querySelector<HTMLInputElement>('input[name="cenario"]:checked')
+  return isScenario(checked?.value) ? checked.value : "acompanhar"
 }
 
 async function creditCommand(path: string, body: unknown) {
@@ -2295,13 +2520,9 @@ $("tabs").addEventListener("keydown", (event) => {
 })
 let creditStarting = false
 $("credit-start").addEventListener("click", () => {
-  const recarga = creditTopUpChoice()
   creditStarting = true
   renderCredit()
-  void creditCommand("/api/credito", {
-    recarga,
-    ...(recarga === "auto" ? { limite: creditLimitChoice() } : {}),
-  }).then((ok) => {
+  void creditCommand("/api/credito", { cenario: scenarioChoice() }).then((ok) => {
     creditStarting = false
     renderCredit()
     if (!ok) return
@@ -2321,31 +2542,50 @@ $("credit-stop").addEventListener("click", () => void creditCommand("/api/credit
 // Same action as the footer's "Começar de novo", next to the controls a visitor is playing with.
 $("credit-reset").addEventListener("click", () => $("reset").click())
 $("c-approve").addEventListener("click", () => {
-  hideApproval()
-  $("credit-stop").focus({ preventScroll: true })
+  for (const id of ["c-approve", "c-refuse"]) $<HTMLButtonElement>(id).disabled = true
+  credit.waitingUntil = undefined
+  $("c-ask-time").textContent = ""
+  // Started before the request: the Pix events may arrive before its answer.
+  startPayFlow()
   void creditCommand("/api/credito/aprovar", {}).then((ok) => {
-    if (ok) say("voce", "Sim, pode recarregar.", false)
+    if (ok) {
+      say("voce", "Paguei.", false)
+      return
+    }
+    pay.onConfirmed?.()
+    hideApproval()
   })
 })
 $("c-refuse").addEventListener("click", () => {
   hideApproval()
   void creditCommand("/api/credito/recusar", {}).then((ok) => {
-    if (ok) say("voce", "Não, pode parar.", false)
+    if (ok) say("voce", "Não vou pagar. Pode parar.", false)
   })
 })
-document.querySelectorAll<HTMLInputElement>('input[name="recarga"]').forEach((input) => {
+document.querySelectorAll<HTMLInputElement>('input[name="cenario"]').forEach((input) => {
   input.addEventListener("change", renderCredit)
 })
-$("credit-limit").addEventListener("change", () => {
-  // Picking a limit means the automatic mode.
-  const auto = document.querySelector<HTMLInputElement>('input[name="recarga"][value="auto"]')
-  if (auto) auto.checked = true
-  renderCredit()
+$("c-pay-copy").addEventListener("click", () => {
+  const code = $<HTMLInputElement>("c-pay-code").value
+  if (!code) return
+  void navigator.clipboard
+    .writeText(code)
+    .then(() => {
+      $("c-pay-copy").textContent = "Copiado"
+      setTimeout(() => {
+        $("c-pay-copy").textContent = "Copiar"
+      }, 1500)
+    })
+    .catch(() => undefined)
 })
 
 setInterval(() => {
-  if (credit.waitingUntil === undefined) return
-  $("c-ask-time").textContent = `Sem resposta, eu paro em ${countdown(credit.waitingUntil)}.`
+  const exp = document.getElementById("c-pay-exp")
+  const expiresAt = credit.offer?.expiresAt ? Date.parse(credit.offer.expiresAt) : Number.NaN
+  if (exp && !$("c-ask").hidden && !pay.active && Number.isFinite(expiresAt)) {
+    exp.textContent = `Cobrança Pix de teste · vence em ${countdown(expiresAt)}`
+  }
+  // No "the agent stops in…" countdown: a ready-made request waits long enough to narrate.
 }, 250)
 
 renderSpent()

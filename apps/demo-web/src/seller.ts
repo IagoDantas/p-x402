@@ -58,7 +58,15 @@ export function createDemoSeller(options: DemoSellerOptions) {
 
   const credit = options.credit
   if (credit) {
-    let calls = 0
+    // Example quotes (not market data): a base price per ticker plus a slow sawtooth per call.
+    const bases: Record<string, number> = {
+      PETR4: 36,
+      VALE3: 61,
+      ITUB4: 34,
+      BBDC4: 15,
+      WEGE3: 52,
+    }
+    const calls = new Map<string, number>()
     app.get(
       "/consulta",
       pix({
@@ -68,10 +76,13 @@ export function createDemoSeller(options: DemoSellerOptions) {
         credit: { deposit: credit.deposit, description: "Crédito pré-pago na API de cotações" },
       }),
       (c) => {
-        calls += 1
+        const asked = (c.req.query("ativo") ?? "").toUpperCase()
+        const ativo = asked in bases ? asked : "PETR4"
+        const n = (calls.get(ativo) ?? 0) + 1
+        calls.set(ativo, n)
         return c.json({
-          ativo: "PETR4",
-          preco: (36 + (calls % 100) / 100).toFixed(2),
+          ativo,
+          preco: ((bases[ativo] ?? 36) + (n % 100) / 100).toFixed(2),
           debito: c.get("px402").chargeId,
         })
       },

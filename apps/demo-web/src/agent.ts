@@ -79,6 +79,8 @@ export interface CreditDemoOptions {
   runsPerIpPerHour?: number
   /** A paused approval run ends after this long. Default 60000. */
   approvalTimeoutMs?: number
+  /** The same wait in a ready-made request (cenario), recorded with narration. Default 180000. */
+  scenarioApprovalTimeoutMs?: number
   /** Minimum time per call, so a visitor can watch. Default 110. */
   callIntervalMs?: number
   /** The facilitator's statement for a credit (GET /credit/:creditId), read with the merchant token. */
@@ -90,9 +92,25 @@ export interface CreditStatementView {
   entries: { kind: string; amount: string }[]
 }
 
+/**
+ * A ready-made request the visitor picks (the video demo). Each one is approval mode, and every
+ * deposit, the first one included, waits for the visitor's "Já paguei" click.
+ */
+export type CreditScenario = "acompanhar" | "carteira" | "comparar"
+
+export const CREDIT_SCENARIOS: Record<
+  CreditScenario,
+  { tickers: string[]; limit: number; maxCalls?: number }
+> = {
+  acompanhar: { tickers: ["PETR4"], limit: 1000 },
+  carteira: { tickers: ["PETR4", "VALE3", "ITUB4", "BBDC4", "WEGE3"], limit: 1000 },
+  comparar: { tickers: ["PETR4", "VALE3", "ITUB4"], limit: 500, maxCalls: 3 },
+}
+
 /** What a credit run counts, all from receipts the facilitator signed off on. */
 interface CreditRunState {
   topUp: TopUpMode
+  scenario?: CreditScenario
   /** Centavos the agent may deposit in this run. */
   limit: number
   calls: number
@@ -310,6 +328,7 @@ export function createDemoAgent(options: DemoAgentOptions) {
           : {
               runId: run.id,
               recarga: run.credit.topUp,
+              cenario: run.credit.scenario ?? null,
               limite: run.credit.limit,
               chamadas: run.credit.calls,
               depositos: run.credit.deposits,
@@ -697,6 +716,7 @@ export function createDemoAgent(options: DemoAgentOptions) {
     ip: string,
     topUp: TopUpMode,
     limit: number,
+    scenario?: CreditScenario,
   ): StartResult {
     const cfg = creditOptions
     if (!cfg) return { ok: false, status: 400, error: "credito_desligado" }
@@ -731,8 +751,16 @@ export function createDemoAgent(options: DemoAgentOptions) {
       slow: false,
       retryGatePassed: true,
       credit: {
-        topUp,
-        limit: Math.min(topUp === "aprovar" ? cfg.maxLimit : limit, left),
+        topUp: scenario ? "aprovar" : topUp,
+        ...(scenario ? { scenario } : {}),
+        limit: Math.min(
+          scenario
+            ? Math.min(CREDIT_SCENARIOS[scenario].limit, cfg.maxLimit)
+            : topUp === "aprovar"
+              ? cfg.maxLimit
+              : limit,
+          left,
+        ),
         calls: 0,
         debited: 0,
         deposits: 0,
@@ -746,7 +774,8 @@ export function createDemoAgent(options: DemoAgentOptions) {
     send(s, {
       type: "credito.inicio",
       runId: run.id,
-      recarga: topUp,
+      recarga: run.credit?.topUp,
+      cenario: scenario ?? null,
       limite: run.credit?.limit,
       preco: cfg.price,
       deposito: cfg.deposit,
@@ -859,9 +888,21 @@ export function createDemoAgent(options: DemoAgentOptions) {
         })
         if (c.offers > maxOffers) throw new CreditCap("cobrancas")
         // Approval mode: a top-up waits for the visitor's click. The first deposit was the click
-        // that started the run; a top-up past the limit is refused by the policy without asking.
-        if (c.topUp === "aprovar" && c.deposits > 0 && c.deposited + amount <= c.limit) {
-          await waitFor(run, "recarregar", cfg.approvalTimeoutMs ?? 60_000)
+        // that started the run, except in a scenario, where every deposit waits for "Já paguei";
+        // a top-up past the limit is refused by the policy without asking.
+        if (
+          c.topUp === "aprovar" &&
+          (c.deposits > 0 || c.scenario !== undefined) &&
+          c.deposited + amount <= c.limit
+        ) {
+          // A ready-made request is recorded with narration: it waits longer, with no visible countdown.
+          await waitFor(
+            run,
+            "recarregar",
+            c.scenario
+              ? (cfg.scenarioApprovalTimeoutMs ?? 180_000)
+              : (cfg.approvalTimeoutMs ?? 60_000),
+          )
         }
       } else if (show) {
         send(s, {
@@ -942,15 +983,23 @@ export function createDemoAgent(options: DemoAgentOptions) {
     const interval = cfg.callIntervalMs ?? 110
     // A full run at the largest limit is limit / price calls; this bounds a run whatever happens.
     const maxCalls = Math.floor(c.limit / cfg.price) + 5
+    const plan = c.scenario ? CREDIT_SCENARIOS[c.scenario] : undefined
     const paid = creditFetch(run, c, cfg)
     let end = "erro"
     let error: Record<string, unknown> | undefined
     try {
       for (;;) {
         if (run.cancelled) throw run.cancelled
+        // A scenario with a fixed number of calls (the comparison) ends here, with balance left.
+        if (plan?.maxCalls !== undefined && c.calls >= plan.maxCalls) {
+          end = "concluida"
+          break
+        }
         if (c.calls >= maxCalls) throw new CreditCap("chamadas")
         const started = now()
-        const response = await paid(cfg.resourceUrl)
+        const url = new URL(cfg.resourceUrl)
+        if (plan) url.searchParams.set("ativo", plan.tickers[c.calls % plan.tickers.length] ?? "")
+        const response = await paid(url.toString())
         await response.body?.cancel().catch(() => undefined)
         if (!response.ok) {
           error = { code: `http_${response.status}` }
@@ -1007,6 +1056,7 @@ export function createDemoAgent(options: DemoAgentOptions) {
         runId: run.id,
         status: end,
         recarga: c.topUp,
+        cenario: c.scenario ?? null,
         limite: c.limit,
         chamadas: c.calls,
         depositos: c.deposits,

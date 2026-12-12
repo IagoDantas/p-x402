@@ -98,32 +98,29 @@
   </main>
 
   <section id="credito" class="stage credit" role="tabpanel" aria-labelledby="tab-credito" tabindex="-1" hidden>
-    <h2 class="credit-h">Conecte sua IA a um saldo Pix. Ela paga a API sozinha.</h2>
+    <h2 class="credit-h">Peça algo à sua IA. Ela paga a API de dados por Pix, dentro do limite e com a sua aprovação.</h2>
     <p class="credit-lede">Um Pix de R$&nbsp;5,00 vira saldo numa API de cotações. Cada consulta custa R$&nbsp;0,05 e só desconta do saldo, sem um Pix novo.</p>
 
     <div class="c-connect">
-      <h3 class="c-step"><span class="c-step-n" aria-hidden="true">1</span>Conectar sua IA ao p-x402</h3>
-      <fieldset class="credit-choice" id="credit-choice">
-        <legend>Quando o saldo acabar, sua IA…</legend>
+      <h3 class="c-step"><span class="c-step-n" aria-hidden="true">1</span>Escolha o que pedir à sua IA</h3>
+      <fieldset class="credit-choice c-scenarios" id="credit-choice">
+        <legend>Três pedidos, três motivos para usar o p-x402</legend>
         <label class="opt">
-          <input type="radio" name="recarga" value="aprovar" checked>
-          <span><b>Pede aprovação</b><span class="opt-d">Pergunta a você antes de cada recarga.</span></span>
+          <input type="radio" name="cenario" value="acompanhar" checked>
+          <span><b>“Acompanhe a PETR4 e me avise quando passar de R$&nbsp;36,50.”</b><span class="opt-d">Centenas de consultas de R$&nbsp;0,05 com só 2 Pix.</span></span>
         </label>
-        <div class="opt opt-auto">
-          <label class="opt-main">
-            <input type="radio" name="recarga" value="auto">
-            <span><b>Recarrega sozinha até um limite</b><span class="opt-d">R$&nbsp;5,00 por vez, até:</span></span>
-          </label>
-          <div class="seg" id="credit-limit" role="radiogroup" aria-label="Limite total de depósitos">
-            <label><input type="radio" name="limite" value="1000"><span>R$ 10,00</span></label>
-            <label><input type="radio" name="limite" value="2000" checked><span>R$ 20,00</span></label>
-            <label><input type="radio" name="limite" value="5000"><span>R$ 50,00</span></label>
-          </div>
-        </div>
+        <label class="opt">
+          <input type="radio" name="cenario" value="carteira">
+          <span><b>“Monitore minha carteira de 5 ações o dia todo.”</b><span class="opt-d">Quando o saldo acaba, ela pede. Você recusa e ela para.</span></span>
+        </label>
+        <label class="opt">
+          <input type="radio" name="cenario" value="comparar">
+          <span><b>“Compare PETR4, VALE3 e ITUB4 agora.”</b><span class="opt-d">3 consultas, R$&nbsp;0,15. Sem plano, sem franquia: o resto fica de saldo.</span></span>
+        </label>
       </fieldset>
-      <p class="c-limits" id="c-limits">Primeiro depósito: R$&nbsp;5,00 por Pix (simulado).</p>
+      <p class="c-limits" id="c-limits">Cada depósito é um Pix de R$&nbsp;5,00 que você confirma.</p>
       <div class="cta credit-cta">
-        <button class="btn btn-primary" id="credit-start" type="button" disabled>Conectar e pedir a tarefa</button>
+        <button class="btn btn-primary" id="credit-start" type="button" disabled>Pedir à IA</button>
         <button class="btn btn-ghost" id="credit-stop" type="button" hidden>Parar</button>
         <button class="btn btn-ghost" id="credit-reset" type="button">Começar de novo</button>
       </div>
@@ -133,18 +130,31 @@
     <div class="c-grid">
       <section class="c-chat" id="c-chat" aria-labelledby="c-chat-title" tabindex="-1">
         <h3 class="c-step" id="c-chat-title"><span class="c-step-n" aria-hidden="true">2</span>Pedir e deixar pagar</h3>
-        <p class="c-chat-tag">Conversa ilustrativa · sem IA de verdade</p>
-        <p class="c-context">A tarefa: acompanhar a cotação da PETR4 numa API que cobra R$&nbsp;0,05 por consulta. As falas são roteirizadas; os pagamentos em "O que aconteceu por baixo" são operações reais, em modo de teste.</p>
+        <p class="c-chat-tag">Falas da IA ilustrativas · chamadas, cobranças e recibos reais (sandbox)</p>
+        <p class="c-context">As falas são roteirizadas. Cada linha de ferramenta e cada pagamento vêm das operações reais do protocolo, em modo de teste.</p>
         <ol class="c-msgs" id="c-msgs" aria-label="Conversa com a IA (ilustrativa)" tabindex="0">
-          <li class="c-empty" id="c-empty">Conecte acima e a conversa começa aqui.</li>
+          <li class="c-empty" id="c-empty">Escolha um pedido acima e a conversa começa aqui.</li>
         </ol>
-        <p class="c-msg ai c-live" id="c-live" hidden></p>
-        <div class="c-msg ai c-ask" id="c-ask" hidden>
-          <p class="c-ask-t" id="c-ask-t">Seu saldo com a API de cotações acabou. Posso recarregar R$&nbsp;5,00 por Pix?</p>
-          <div class="replay-actions">
-            <button class="btn btn-primary" id="c-approve" type="button">Sim, recarregar R$ 5,00</button>
-            <button class="btn btn-ghost" id="c-refuse" type="button">Não</button>
+        <p class="c-msg tool c-live" id="c-live" hidden></p>
+        <div class="c-msg ai c-ask c-pay" id="c-ask" hidden>
+          <p class="c-who">Pagamento Pix</p>
+          <p class="c-ask-t" id="c-ask-t">A API de cotações pede um depósito de R$&nbsp;5,00.</p>
+          <div class="c-pay-body">
+            <div class="qr" id="c-pay-qr" aria-hidden="true"></div>
+            <div class="c-pay-info">
+              <div id="c-pay-kv"></div>
+              <div class="c-pay-copy">
+                <input class="mono" id="c-pay-code" type="text" readonly aria-label="Pix copia e cola" value="">
+                <button class="btn btn-ghost" id="c-pay-copy" type="button">Copiar</button>
+              </div>
+            </div>
           </div>
+          <p class="c-pay-status" id="c-pay-status" role="status">Aguardando pagamento…</p>
+          <div class="replay-actions">
+            <button class="btn btn-primary" id="c-approve" type="button">Já paguei</button>
+            <button class="btn btn-ghost" id="c-refuse" type="button">Recusar</button>
+          </div>
+          <p class="c-pay-sandbox"><b>Sandbox:</b> “Já paguei” simula o pagamento no modo de teste do PSP; nenhum dinheiro se move. Em produção, você paga no app do seu banco e o facilitador confirma com o PSP do mesmo jeito.</p>
           <p class="hint" id="c-ask-time"></p>
         </div>
         <div class="c-msg ai c-end" id="c-end" hidden></div>
@@ -152,7 +162,7 @@
 
       <div class="tape c-under">
         <h3 class="c-under-h">O que aconteceu por baixo</h3>
-        <div class="now" id="c-now" aria-hidden="true">Escolha como sua IA recarrega e clique em <b>Conectar</b>.</div>
+        <div class="now" id="c-now" aria-hidden="true">Escolha um pedido e clique em <b>Pedir à IA</b>.</div>
         <div class="c-count">
           <p class="c-big"><span id="c-calls">0</span> <span class="c-unit">consultas pagas</span></p>
           <p class="c-bal">Saldo na API: <b id="c-balance">R$ 0,00</b></p>

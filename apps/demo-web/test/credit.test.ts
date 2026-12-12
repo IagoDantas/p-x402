@@ -507,3 +507,75 @@ describe("review regressions", () => {
     await events.close()
   })
 })
+
+describe("ready-made requests (cenario)", () => {
+  test("comparar: the first deposit waits for the click, 3 calls, balance left", async () => {
+    const { fetch, post } = setup(credit)
+    const sid = sessionId()
+    const events = await openEvents(fetch, sid)
+    await events.until(has("estado"))
+    expect((await post("/api/credito", sid, { cenario: "comparar" })).status).toBe(202)
+    // Nothing is paid before the visitor's click.
+    const waiting = await events.until(has("credito.aguardando"), 10_000)
+    expect(waiting.filter((m) => m.event === "credito.pix_enviado")).toHaveLength(0)
+    expect(waiting.find((m) => m.event === "credito.oferta")?.data).toMatchObject({
+      amount: "500",
+    })
+    expect((await post("/api/credito/aprovar", sid)).status).toBe(202)
+    const all = await events.until(fim, 10_000)
+    const quotes = all
+      .filter((m) => m.event === "credito.recibo")
+      .map((m) => record(m.data.cotacao).ativo)
+    expect(quotes).toEqual(["PETR4", "VALE3", "ITUB4"])
+    expect(endOf(all)).toMatchObject({
+      status: "concluida",
+      cenario: "comparar",
+      chamadas: 3,
+      depositos: 1,
+      saldo: 485,
+      extrato: { depositos: 1, debitos: 3, saldo: 485 },
+    })
+    await events.close()
+  })
+
+  test("carteira: refusing the first deposit ends the run with no payment", async () => {
+    const { fetch, post } = setup(credit)
+    const sid = sessionId()
+    const events = await openEvents(fetch, sid)
+    await events.until(has("estado"))
+    await post("/api/credito", sid, { cenario: "carteira" })
+    await events.until(has("credito.aguardando"), 10_000)
+    expect((await post("/api/credito/recusar", sid)).status).toBe(202)
+    const all = await events.until(fim, 10_000)
+    expect(all.filter((m) => m.event === "credito.pix_enviado")).toHaveLength(0)
+    expect(endOf(all)).toMatchObject({ status: "recusada", chamadas: 0, depositos: 0 })
+    await events.close()
+  })
+
+  test("acompanhar: two paid deposits, then the R$ 10,00 limit stops it", async () => {
+    const { fetch, post } = setup(credit)
+    const sid = sessionId()
+    const events = await openEvents(fetch, sid)
+    await events.until(has("estado"))
+    await post("/api/credito", sid, { cenario: "acompanhar" })
+    await events.until(has("credito.aguardando"), 10_000)
+    await post("/api/credito/aprovar", sid)
+    await events.until(count("credito.aguardando", 2), 10_000)
+    await post("/api/credito/aprovar", sid)
+    expect(endOf(await events.until(fim, 10_000))).toMatchObject({
+      status: "limite",
+      limite: 1000,
+      chamadas: 200,
+      depositos: 2,
+      saldo: 0,
+    })
+    await events.close()
+  })
+
+  test("an unknown request is refused", async () => {
+    const { post } = setup(credit)
+    const response = await post("/api/credito", sessionId(), { cenario: "tudo" })
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ erro: "cenario_invalido" })
+  })
+})

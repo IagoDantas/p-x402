@@ -6,7 +6,13 @@ import { defaultClientIp } from "@p-x402/server/hono"
 import { type Context, Hono } from "hono"
 import { cors } from "hono/cors"
 import { streamSSE } from "hono/streaming"
-import { createDemoAgent, type DemoAgent, type SessionEvent } from "./agent"
+import {
+  CREDIT_SCENARIOS,
+  type CreditScenario,
+  createDemoAgent,
+  type DemoAgent,
+  type SessionEvent,
+} from "./agent"
 import { clock, createHub, type DemoHub } from "./hub"
 import { observedFetch, observedStore } from "./observe"
 import { createDemoSeller } from "./seller"
@@ -271,6 +277,23 @@ export function createDemoWeb(options: DemoWebOptions): DemoWeb {
     // Prepaid credit mode. Off: these routes do not exist (404 like any unknown path).
     app.post("/api/credito", async (c) => {
       const body = await readBody(c)
+      // A ready-made request (the video demo): approval mode with the scenario's own limit.
+      const scenario = body.cenario
+      if (scenario !== undefined) {
+        if (typeof scenario !== "string" || !Object.hasOwn(CREDIT_SCENARIOS, scenario)) {
+          return c.json({ erro: "cenario_invalido" }, 400)
+        }
+        return startAnswer(
+          c,
+          agent.startCredit(
+            sessionOf(c),
+            clientIp(c),
+            "aprovar",
+            CREDIT_MAX_LIMIT,
+            scenario as CreditScenario,
+          ),
+        )
+      }
       const topUp = body.recarga
       if (topUp !== "aprovar" && topUp !== "auto") return c.json({ erro: "recarga_invalida" }, 400)
       const limit = body.limite === undefined ? CREDIT_MAX_LIMIT : body.limite
