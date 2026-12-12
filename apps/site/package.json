@@ -1,0 +1,8 @@
+{
+  "name": "@p-x402/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun src/build.ts"
+  }
+}

@@ -7,6 +7,7 @@
 <meta name="description" content="Protocolo x402 v2 com Pix: a API responde 402 Payment Required com uma cobrança Pix, o agente de IA paga e recebe o recurso, sem cadastro nem chave de API.">
 <link rel="canonical" href="https://p-x402.com/">
 <link rel="alternate" hreflang="pt-BR" href="https://p-x402.com/">
+<link rel="alternate" hreflang="en" href="https://p-x402.com/en/">
 <link rel="alternate" hreflang="x-default" href="https://p-x402.com/">
 <link rel="alternate" type="text/plain" title="llms.txt" href="https://p-x402.com/llms.txt">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -14,6 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="p-x402">
 <meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="https://p-x402.com/">
 <meta property="og:title" content="p-x402 — x402 com Pix: agentes de IA pagam APIs em reais">
 <meta property="og:description" content="A API responde 402 Payment Required com uma cobrança Pix. O agente de IA paga e recebe o recurso, sem cadastro nem chave de API.">
@@ -355,6 +357,7 @@
   .final h2 { margin-bottom: 40px; }
   footer { background: var(--field-2); padding: 28px 0 44px; font: 12.5px/1.7 var(--mono); color: var(--on-field-2); }
   footer b { color: var(--on-field); font-weight: 600; }
+  footer a { color: inherit; text-underline-offset: 4px; }
   footer .wrap { display: flex; justify-content: space-between; gap: 16px 40px; flex-wrap: wrap; }
 
   /* Itens de grid nunca alargam a página */
@@ -480,6 +483,9 @@
       <a href="#conta">A conta</a>
       <a href="#seguranca">Segurança</a>
       <a href="#time">Time</a>
+      <a href="#perguntas">Perguntas</a>
+      <a href="/docs/">Docs</a>
+      <a href="/en/" hreflang="en" lang="en">EN</a>
     </div>
     <a class="nav-gh" href="https://github.com/IagoDantas/p-x402">GitHub</a>
     <a class="nav-cta" href="https://p-x402-demo.fly.dev">Ver demo ao vivo</a>
@@ -492,7 +498,7 @@
     <div class="hero-copy">
       <h1>O HTTP 402 finalmente tem um significado. <span class="pix">É&nbsp;Pix.</span></h1>
       <p class="def"><b>p-x402 é um kit open source (TypeScript e Python) que implementa o protocolo x402 com o Pix:</b> sua API cobra em reais por chamada, e quem chama, gente ou agente de IA, paga com Pix sem criar conta.</p>
-      <p class="sub"><b>Agentes de IA pagam APIs brasileiras em reais</b>, sem cadastro nem chave de API. A cada chamada paga, a API responde 402 com o preço e uma cobrança Pix: o agente paga e recebe o recurso.</p>
+      <p class="sub"><b>Como funciona:</b> a cada chamada paga, a API responde 402 com o preço e uma cobrança Pix. O agente paga, repete o pedido e recebe o recurso.</p>
       <div class="ctas">
         <a class="btn primary" href="https://p-x402-demo.fly.dev">Ver demo ao vivo <span class="st" aria-hidden="true">200 OK</span></a>
         <a class="btn" href="#como">Como funciona <span class="arr" aria-hidden="true"></span></a>
@@ -735,7 +741,7 @@ app.get(<span class="s">"/relatorio"</span>,
     <h2>Perguntas frequentes</h2>
     <p class="lede">O que dá para conferir hoje, sem acreditar na nossa palavra:</p>
     <ul class="proof">
-      <li><b>1.088 testes</b>883 em TypeScript e 205 em Python, todos passando, incluindo vetores de teste compartilhados entre as duas linguagens.</li>
+      <li><b>+1.000 testes</b>Em TypeScript e Python, incluindo vetores de teste compartilhados entre as duas linguagens.</li>
       <li><b>Apache 2.0</b>Código aberto, com <a href="https://github.com/IagoDantas/p-x402">o repositório</a> inteiro no GitHub.</li>
       <li><b>Demo pública</b>Cada 402 cria uma cobrança Pix de verdade no AbacatePay, em <a href="https://p-x402-demo.fly.dev">modo de teste</a>. Nenhum dinheiro se move.</li>
     </ul>
@@ -839,6 +845,7 @@ app.get(<span class="s">"/relatorio"</span>,
 <footer>
   <div class="wrap">
     <span><b>p-x402</b> · Hack Brasil 2026 · Iago Dantas, Rafael Marcondes e Henrique Sanches</span>
+    <span><a href="/docs/">Documentação</a> · <a href="#perguntas">Perguntas</a> · <a href="/llms.txt">llms.txt</a> · <a href="/en/" hreflang="en" lang="en">English</a></span>
     <span>Demonstração em sandbox, com dados fictícios. Pix é marca do Banco Central do Brasil.</span>
   </div>
 </footer>

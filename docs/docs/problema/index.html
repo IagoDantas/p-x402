@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problema e motivação · p-x402</title>
+<meta name="description" content="Uma API responde 402 Payment Required com uma cobrança Pix. O cliente, que pode ser um agente de IA, paga e recebe o recurso. Não precisa de cadastro nem…">
+<link rel="canonical" href="https://p-x402.com/docs/problema/">
+<link rel="alternate" type="text/markdown" href="/docs/problema.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://p-x402.com/llms.txt">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#072a2e">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="p-x402">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://p-x402.com/docs/problema/">
+<meta property="og:title" content="Problema e motivação · p-x402">
+<meta property="og:description" content="Uma API responde 402 Payment Required com uma cobrança Pix. O cliente, que pode ser um agente de IA, paga e recebe o recurso. Não precisa de cadastro nem…">
+<meta property="og:image" content="https://p-x402.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/SchibstedGrotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Big Shoulders Display"; src: url("/fonts/BigShouldersDisplay-latin-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Schibsted Grotesk"; src: url("/fonts/SchibstedGrotesk-latin-var.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-latin-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-latin-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+  :root {
+    --field: #072a2e; --field-2: #041c1f; --paper: #eef4f1; --paper-2: #dce7e3;
+    --print: #1b2f31; --print-2: #3a5250; --cyan: #5eebd6; --on-field: #e7f1ee; --on-field-2: #a9c9c4;
+    --paid-text: #0a6b61; --line: rgba(27,47,49,.18);
+    --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+    --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 80px; }
+  body { margin: 0; background: var(--paper); color: var(--print); font: 17px/1.65 var(--sans); }
+  a { color: var(--paid-text); text-underline-offset: 3px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  nav { position: sticky; top: 0; z-index: 10; background: var(--field); color: var(--on-field); }
+  nav .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+  nav a { color: var(--on-field-2); text-decoration: none; font-size: 14.5px; }
+  nav a:hover { color: var(--on-field); }
+  .logo { display: flex; align-items: center; gap: 10px; font: 600 16px var(--mono); color: var(--on-field); margin-right: auto; }
+  .logo b { font: 900 22px/1 var(--display); background: var(--paper); color: var(--field); padding: 3px 6px 2px; }
+  .crumbs { font: 13px var(--mono); color: var(--print-2); margin: 36px 0 0; }
+  .crumbs a { color: inherit; }
+  .agents { font: 13px/1.6 var(--mono); color: var(--print-2); background: var(--paper-2); padding: 10px 14px; margin: 18px 0 0; }
+  .agents a { color: inherit; }
+  article { max-width: 780px; padding: 8px 0 72px; }
+  article h1 { font: 800 clamp(40px, 6vw, 72px)/.95 var(--display); text-transform: uppercase; margin: 28px 0 24px; }
+  article h2 { font: 800 clamp(28px, 3.4vw, 40px)/1 var(--display); text-transform: uppercase; margin: 56px 0 16px; }
+  article h3 { font: 600 21px/1.3 var(--sans); margin: 36px 0 10px; }
+  article h4 { font: 600 17px/1.3 var(--sans); margin: 28px 0 8px; }
+  .anchor { color: var(--print-2); text-decoration: none; opacity: 0; font-weight: 400; }
+  h2:hover .anchor, h3:hover .anchor, h4:hover .anchor, .anchor:focus { opacity: 1; }
+  code { font: .86em var(--mono); background: var(--paper-2); padding: 1px 5px; }
+  pre { background: var(--field-2); color: var(--on-field); padding: 18px 20px; overflow-x: auto; font-size: 14px; line-height: 1.55; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  blockquote { margin: 20px 0; padding: 4px 18px; border-left: 3px solid var(--paid-text); color: var(--print-2); }
+  .table { overflow-x: auto; margin: 20px 0; }
+  table { border-collapse: collapse; font-size: 15px; min-width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; border-bottom: 2px solid var(--print); }
+  .note { font: 13px var(--mono); color: var(--print-2); margin-bottom: 6px; }
+  .meta { font: 13px var(--mono); color: var(--print-2); border-top: 1px solid var(--line); padding-top: 18px; margin-top: 56px; }
+  .meta a { color: inherit; }
+  .index { list-style: none; padding: 0; margin: 32px 0 0; border-top: 1px solid var(--line); }
+  .index li { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .index a { font: 600 20px/1.3 var(--sans); color: var(--print); }
+  .index p { margin: 6px 0 0; color: var(--print-2); }
+  .tag { font: 12px var(--mono); background: var(--paper-2); padding: 1px 6px; margin-left: 8px; vertical-align: middle; }
+  footer { background: var(--field-2); color: var(--on-field-2); font: 12.5px/1.7 var(--mono); padding: 28px 0 44px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 40px; }
+  footer a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--paid-text); outline-offset: 2px; }
+  @media (max-width: 720px) { .wrap { padding: 0 20px; } nav .hide-sm { display: none; } body { font-size: 16px; } }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Problema e motivação",
+  "description": "Uma API responde 402 Payment Required com uma cobrança Pix. O cliente, que pode ser um agente de IA, paga e recebe o recurso. Não precisa de cadastro nem…",
+  "inLanguage": "pt-BR",
+  "url": "https://p-x402.com/docs/problema/",
+  "dateModified": "2026-11-30",
+  "isPartOf": {
+    "@id": "https://p-x402.com/#website"
+  },
+  "about": {
+    "@id": "https://p-x402.com/#software"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "p-x402",
+    "url": "https://p-x402.com/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "p-x402",
+      "item": "https://p-x402.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentação",
+      "item": "https://p-x402.com/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Problema e motivação",
+      "item": "https://p-x402.com/docs/problema/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<nav aria-label="Principal">
+  <div class="wrap">
+    <a class="logo" href="/"><b>402</b>p-x402</a>
+    <a href="/docs/">Documentação</a>
+    <a class="hide-sm" href="https://github.com/IagoDantas/p-x402">GitHub</a>
+    <a class="hide-sm" href="https://p-x402-demo.fly.dev">Demo</a>
+  </div>
+</nav>
+<main class="wrap">
+<p class="crumbs"><a href="/">Início</a> / <a href="/docs/">Documentação</a></p>
+<p class="agents">Para agentes de IA: o índice de tudo está em <a href="/llms.txt">/llms.txt</a>, o texto completo em <a href="/llms-full.txt">/llms-full.txt</a> e esta página em <a href="/docs/problema.md">Markdown</a>.</p>
+<article>
+<h1 id="p-x402--http-402-pago-com-pix">p-x402 — HTTP 402 pago com Pix</h1>
+<blockquote>
+<p>Uma API responde <code>402 Payment Required</code> com uma cobrança Pix. O cliente, que pode ser um agente de IA, paga e recebe o recurso. Não precisa de cadastro nem de chave de API.</p>
+</blockquote>
+<p><strong>Status:</strong> entrega final do <strong>Hack Brasil 2026</strong>, trilha <em>Pagamentos &amp; finanças</em>. Tudo roda em sandbox, com dados fictícios. Demo ao vivo: https://p-x402-demo.fly.dev. O que está pronto e como rodar: <a href="https://github.com/IagoDantas/p-x402/blob/main/README.md">README principal</a>.</p>
+<p><strong>Vídeo da entrega final (30/11):</strong> https://youtu.be/RXWZk_abAOA · vídeo da entrega do rascunho (29/11): https://youtu.be/HQqExYAyf_4</p>
+<hr />
+<h2 id="o-problema">O problema <a class="anchor" href="#o-problema" aria-hidden="true">#</a></h2>
+<p>O status HTTP <code>402 Payment Required</code> existe desde a primeira versão do HTTP e até hoje não tem significado padronizado: a RFC 9110 diz apenas que ele é <em>&quot;reserved for future use&quot;</em>.</p>
+<p>Enquanto isso, cobrar por uso já é normal no Brasil. Consultas de CNPJ, CEP, certidões e dados fiscais custam centavos por chamada. Só que toda API paga exige o mesmo ritual antes da primeira chamada: <strong>abrir conta, aceitar contrato, gerar chave de API e recarregar saldo num painel.</strong></p>
+<p>Um humano faz isso uma vez. Um <strong>agente de IA</strong> que precisa de cinco fontes pagas numa tarde não consegue fazer sozinho. E as poucas APIs brasileiras que já aceitam agentes via <a href="https://www.x402.org/">x402</a> cobram em <strong>USDC (cripto)</strong>, não em reais.</p>
+<h2 id="a-solução">A solução <a class="anchor" href="#a-solução" aria-hidden="true">#</a></h2>
+<p>O <strong>p-x402</strong> dá ao 402 um significado brasileiro: <strong>a resposta 402 carrega uma cobrança Pix.</strong></p>
+<p class="note">Diagrama em Mermaid (código-fonte):</p><pre><code class="language-mermaid">sequenceDiagram
+    autonumber
+    participant C as Cliente / agente
+    participant S as API do vendedor
+    participant F as Facilitador
+    participant P as PSP (AbacatePay)
+    C-&gt;&gt;S: GET /relatorio
+    S-&gt;&gt;F: cria cobrança (recurso, valor, recebedor)
+    F-&gt;&gt;P: cria cobrança Pix
+    P--&gt;&gt;F: brCode + id
+    S--&gt;&gt;C: 402 + cobrança Pix (BR Code, id, valor, validade)
+    C-&gt;&gt;C: confere a política de gasto e paga o Pix
+    P--&gt;&gt;F: webhook: pago
+    C-&gt;&gt;S: GET /relatorio + credencial do pagamento
+    S-&gt;&gt;F: settle
+    F-&gt;&gt;P: reconfirma o pagamento
+    F--&gt;&gt;S: ok (pagamento consumido)
+    S--&gt;&gt;C: 200 + conteúdo + recibo
+</code></pre>
+<ol>
+<li>O cliente pede um recurso pago.</li>
+<li>O servidor responde <strong>402</strong> com uma cobrança Pix nova: o BR Code &quot;copia e cola&quot;, o identificador da cobrança, o valor e a validade.</li>
+<li>O cliente paga.</li>
+<li>O PSP do vendedor confirma o pagamento por webhook.</li>
+<li>O cliente repete a requisição com uma credencial que referencia o pagamento e recebe o recurso junto com um recibo.</li>
+</ol>
+<p>Para quem consome, é um <code>fetch</code> que entende 402. Para quem vende, é um middleware e um preço por rota.</p>
+<h2 id="como-isso-se-encaixa-no-x402">Como isso se encaixa no x402 <a class="anchor" href="#como-isso-se-encaixa-no-x402" aria-hidden="true">#</a></h2>
+<p>O <a href="https://www.x402.org/">x402</a> é o protocolo aberto de pagamentos sobre HTTP 402, hoje mantido pela x402 Foundation na Linux Foundation. Ele já prevê redes que não são blockchain e um fluxo chamado <code>upfront</code>, em que se liquida antes de servir. O p-x402 <strong>não cria um protocolo novo</strong>: ele define como o Pix cabe dentro do x402 v2.</p>
+<div class="table"><table>
+<thead>
+<tr><th>Campo x402 v2</th><th>No p-x402</th></tr>
+</thead>
+<tbody>
+<tr><td><code>scheme</code></td><td><code>exact</code></td></tr>
+<tr><td><code>network</code></td><td><code>pix:br</code></td></tr>
+<tr><td><code>asset</code></td><td><code>BRL</code></td></tr>
+<tr><td><code>amount</code></td><td>centavos, como string (ex.: <code>&quot;500&quot;</code>)</td></tr>
+<tr><td><code>extra.paymentFlow</code></td><td><code>upfront</code>: o Pix é <em>push</em> e não tem &quot;autorizar agora, capturar depois&quot;</td></tr>
+<tr><td><code>extra</code></td><td><code>brCode</code> e <code>chargeId</code> da cobrança gerada para aquele 402</td></tr>
+</tbody>
+</table></div>
+<p><strong>A diferença central em relação ao x402 com cripto:</strong> lá, o pedido de pagamento é estático (endereço, valor, token). No Pix, <strong>cada 402 precisa de uma cobrança nova</strong>, com BR Code e id próprios. Por isso o facilitador ganha uma extensão para criar e consultar cobranças (<code>POST /pix/charges</code> e <code>GET /pix/charges/:id</code>), além dos endpoints padrão <code>verify</code>, <code>settle</code> e <code>supported</code>.</p>
+<h2 id="princípios-de-desenho">Princípios de desenho <a class="anchor" href="#princípios-de-desenho" aria-hidden="true">#</a></h2>
+<ul>
+<li><strong>O dinheiro nunca passa por nós.</strong> O Pix cai direto na conta do vendedor no PSP dele. O p-x402 só cria a cobrança, verifica e entrega o acesso.</li>
+<li><strong>Só o facilitador conhece o PSP.</strong> O servidor que vende o recurso só precisa saber a URL do facilitador. A chave do AbacatePay fica num lugar só.</li>
+<li><strong>PSP trocável.</strong> O AbacatePay fica isolado atrás de uma interface (<code>PixProvider</code>). Existe um PSP em memória (mock) para desenvolver e testar sem chave nenhuma.</li>
+<li><strong>O webhook sozinho não basta.</strong> Antes de liberar o recurso, o facilitador reconfirma o pagamento direto no PSP.</li>
+<li><strong>Nenhum dado pessoal por padrão.</strong> O servidor não recebe o CPF do pagador.</li>
+<li><strong>Uma spec, qualquer linguagem.</strong> O facilitador é implementado uma vez só. Os SDKs são finos, e <a href="/docs/test-vectors/">vetores de teste</a> gerados do código garantem que todos falam o mesmo protocolo: o SDK Python passa em todos. Exportar a spec como JSON Schema e OpenAPI é plano.</li>
+</ul>
+<h3 id="regras-do-settle">Regras do <code>/settle</code> <a class="anchor" href="#regras-do-settle" aria-hidden="true">#</a></h3>
+<p>O facilitador só aprova um pagamento se <strong>todas</strong> as condições abaixo forem verdadeiras:</p>
+<ol>
+<li>A cobrança existe e foi criada pelo próprio facilitador.</li>
+<li>O recurso, o valor e o recebedor batem com o que foi gravado quando a cobrança foi criada. Isso impede usar o pagamento de um recurso barato para liberar um caro.</li>
+<li>O PSP confirma que a cobrança está paga.</li>
+<li>O pagamento ainda não foi usado. A marcação de &quot;consumido&quot; é atômica, então o mesmo Pix não libera duas requisições.</li>
+<li>A cobrança não está em disputa (MED) nem foi reembolsada.</li>
+</ol>
+<h2 id="por-que-crédito-pré-pago">Por que crédito pré-pago <a class="anchor" href="#por-que-crédito-pré-pago" aria-hidden="true">#</a></h2>
+<p>Receber um Pix custa uma <strong>tarifa fixa</strong> nos PSPs com foco em desenvolvedor: R$ 0,80 por transação no AbacatePay, com cobrança mínima de R$ 1,00. Já um dado brasileiro típico custa poucos centavos por consulta.</p>
+<div class="table"><table>
+<thead>
+<tr><th>Preço da chamada</th><th>Tarifa com 1 Pix por chamada (AbacatePay)</th></tr>
+</thead>
+<tbody>
+<tr><td>R$ 0,05</td><td>impossível (mínimo de R$ 1,00)</td></tr>
+<tr><td>R$ 1,00</td><td>80%</td></tr>
+<tr><td>R$ 10,00</td><td>8%</td></tr>
+<tr><td><strong>Depósito de R$ 20 em crédito</strong> (400 chamadas de R$ 0,05)</td><td><strong>4%</strong></td></tr>
+</tbody>
+</table></div>
+<p>Por isso o projeto tem duas etapas:</p>
+<ul>
+<li><strong>Pix por chamada:</strong> um Pix por chamada, ideal para recursos de valor mais alto (relatórios, documentos, consultas completas).</li>
+<li><strong>Crédito pré-pago:</strong> um Pix maior abre um saldo que paga muitas chamadas. O Pix continua caindo direto na conta do vendedor, e o crédito só vale naquele vendedor: assim ninguém guarda saldo de terceiros. Já está no SDK TypeScript, desligado por padrão, com demo no terminal (<code>bun run demo:credit</code>) e na aba &quot;Crédito pré-pago&quot; da demo pública; ainda não está no SDK Python, e o saldo não usado não é devolvido. Detalhes em <a href="/docs/prepaid-credit/"><code>prepaid-credit.md</code></a>.</li>
+</ul>
+<h2 id="arquitetura-e-sdk">Arquitetura e SDK <a class="anchor" href="#arquitetura-e-sdk" aria-hidden="true">#</a></h2>
+<p>Os detalhes técnicos ficam na <a href="/docs/protocolo/">referência do protocolo</a> (cada header decodificado) e na <a href="/docs/arquitetura/">arquitetura</a> (as peças e os fluxos). Em resumo:</p>
+<div class="table"><table>
+<thead>
+<tr><th>Peça</th><th>Papel</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Facilitador</strong></td><td>Serviço HTTP implementado uma vez só, em TypeScript. Cria as cobranças, recebe os webhooks e aplica as regras do <code>/settle</code>. É o único que tem a chave do PSP.</td></tr>
+<tr><td><strong>SDK de quem vende</strong> (<code>@p-x402/server</code>)</td><td>Protege rotas com 402 e Pix. Não conhece o PSP e não tem banco de dados. Núcleo sem framework e adapter para Hono. Em Python, adapter para FastAPI/Starlette.</td></tr>
+<tr><td><strong>SDK de quem compra</strong> (<code>@p-x402/client</code>)</td><td>Um <code>fetch</code> que recebe o 402, aplica a política de gasto, paga e repete a chamada.</td></tr>
+<tr><td><strong>PSP</strong> (<code>@p-x402/psp</code>)</td><td>Implementa a interface <code>PixProvider</code>. O primeiro é o AbacatePay; outros entram pela mesma interface.</td></tr>
+</tbody>
+</table></div>
+<p>Stack: Bun, Hono, Zod v4 e Biome.</p>
+<h2 id="exemplo-de-uso">Exemplo de uso <a class="anchor" href="#exemplo-de-uso" aria-hidden="true">#</a></h2>
+<p><strong>Quem vende (Hono):</strong></p>
+<pre><code class="language-ts">import { pixPaywall } from &quot;@p-x402/server/hono&quot;
+
+const pix = pixPaywall({ facilitatorUrl: &quot;http://localhost:4020&quot;, token: process.env.PX402_MERCHANT_TOKEN ?? &quot;&quot; })
+
+app.get(&quot;/relatorio&quot;, pix({ amount: &quot;500&quot;, description: &quot;Relatório PDF&quot; }), (c) =&gt; c.json(gerar())) // R$ 5,00
+</code></pre>
+<p><strong>Quem compra (pessoa ou agente):</strong></p>
+<pre><code class="language-ts">import { simulatePayer, wrapFetch } from &quot;@p-x402/client&quot;
+
+const fetchPago = wrapFetch(fetch, {
+  payer: simulatePayer({ facilitatorUrl: &quot;http://localhost:4020&quot; }), // em dev; terminalPayer({ ask }) mostra o Pix a uma pessoa
+  policy: { maxPerRequest: 1000, maxTotal: 5000 },                     // teto de R$ 10,00 por chamada
+})
+
+const res = await fetchPago(&quot;http://localhost:4021/relatorio&quot;)
+</code></pre>
+<p>O passo a passo completo, em TypeScript e em Python, está no <a href="/docs/inicio-rapido/">início rápido</a>. Tudo roda sem chave nenhuma, com um PSP mock, ou com o AbacatePay em Modo Teste, que simula o pagamento sem dinheiro real.</p>
+<h2 id="escopo-do-hackathon">Escopo do hackathon <a class="anchor" href="#escopo-do-hackathon" aria-hidden="true">#</a></h2>
+<p><strong>Dentro:</strong></p>
+<ul>
+<li>Fluxo completo 402 → Pix → 200 com recibo, no padrão x402 v2.</li>
+<li>Facilitador com AbacatePay em Modo Teste e com PSP mock.</li>
+<li>Regras de segurança do <code>/settle</code>: anti-replay, valor e recurso amarrados ao pagamento, reconfirmação no PSP, disputa.</li>
+<li>Demo de ponta a ponta e testes automatizados.</li>
+<li>Especificação do protocolo, SDK de referência em TypeScript e SDK Python (cliente e servidor), com vetores de teste comuns.</li>
+<li>Crédito pré-pago (scheme <code>credit</code>) no SDK TypeScript: um depósito Pix para um vendedor paga muitas chamadas, com demo no terminal e como primeira aba da demo ao vivo.</li>
+</ul>
+<p><strong>Fora, por enquanto:</strong></p>
+<ul>
+<li>SDKs em outras linguagens além de TypeScript e Python. Ordem prevista: Java (bancos e fintechs), PHP (e-commerce brasileiro), depois Go e C#.</li>
+<li>Facilitador hospedado como serviço. No MVP, o vendedor roda o próprio facilitador.</li>
+<li>Pagamento automático real a partir da conta do agente. Hoje nenhum PSP permite testar isso em sandbox, então na demo o pagamento é <strong>simulado</strong>, e isso fica dito explicitamente.</li>
+<li>Pix Automático, devolução parcial e devolução do saldo de crédito não usado. Crédito pré-pago no SDK Python.</li>
+<li>Múltiplos PSPs em produção e emissão de nota fiscal.</li>
+</ul>
+<h2 id="contexto">Contexto <a class="anchor" href="#contexto" aria-hidden="true">#</a></h2>
+<ul>
+<li><strong>Comércio por agentes ainda é pequeno no mundo</strong>, e o pouco que roda com dinheiro real usa quase só stablecoin. No Brasil, o espaço &quot;agente paga API em reais&quot; está aberto, mas a demanda ainda não foi provada.</li>
+<li><strong>Nenhum PSP brasileiro responde 402.</strong> Os MCPs de PSP que existem servem o lojista (criar e listar cobranças), não o agente que compra.</li>
+<li><strong>Diferencial do p-x402:</strong> um mapeamento aberto do Pix dentro do x402, que qualquer PSP pode implementar, sem custódia e com regras explícitas de verificação.</li>
+</ul>
+<h2 id="time">Time <a class="anchor" href="#time" aria-hidden="true">#</a></h2>
+<ul>
+<li>Iago Dantas</li>
+<li>Rafael Marcondes</li>
+<li>Henrique Sanches</li>
+</ul>
+<p>Todo mundo trabalha um pouco em tudo.</p>
+<h2 id="licença">Licença <a class="anchor" href="#licença" aria-hidden="true">#</a></h2>
+<p><a href="https://github.com/IagoDantas/p-x402/blob/main/LICENSE">Apache-2.0</a>.</p>
+
+<p class="meta">Atualizado em 2026-11-30 · <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/README.MD">Ver a fonte no GitHub</a> · <a href="/docs/problema.md">Markdown</a></p>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span><b>p-x402</b> · <a href="/">p-x402.com</a> · <a href="/docs/">Documentação</a> · <a href="/llms.txt">llms.txt</a></span>
+    <span>Demonstração em sandbox, com dados fictícios. Pix é marca do Banco Central do Brasil.</span>
+  </div>
+</footer>
+</body>
+</html>

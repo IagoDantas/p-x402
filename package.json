@@ -26,7 +26,8 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "deploy:site": "wrangler deploy",
-    "dev:site": "wrangler dev"
+    "dev:site": "wrangler dev",
+    "site": "bun apps/site/src/build.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

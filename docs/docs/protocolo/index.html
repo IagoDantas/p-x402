@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Referência do protocolo · p-x402</title>
+<meta name="description" content="Como o p-x402 fala x402 v2 com Pix: os três headers, cada campo, os endpoints do facilitator, os códigos de erro e as regras do fluxo. Tudo aqui vem do…">
+<link rel="canonical" href="https://p-x402.com/docs/protocolo/">
+<link rel="alternate" type="text/markdown" href="/docs/protocolo.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://p-x402.com/llms.txt">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#072a2e">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="p-x402">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://p-x402.com/docs/protocolo/">
+<meta property="og:title" content="Referência do protocolo · p-x402">
+<meta property="og:description" content="Como o p-x402 fala x402 v2 com Pix: os três headers, cada campo, os endpoints do facilitator, os códigos de erro e as regras do fluxo. Tudo aqui vem do…">
+<meta property="og:image" content="https://p-x402.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/SchibstedGrotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Big Shoulders Display"; src: url("/fonts/BigShouldersDisplay-latin-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Schibsted Grotesk"; src: url("/fonts/SchibstedGrotesk-latin-var.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-latin-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-latin-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+  :root {
+    --field: #072a2e; --field-2: #041c1f; --paper: #eef4f1; --paper-2: #dce7e3;
+    --print: #1b2f31; --print-2: #3a5250; --cyan: #5eebd6; --on-field: #e7f1ee; --on-field-2: #a9c9c4;
+    --paid-text: #0a6b61; --line: rgba(27,47,49,.18);
+    --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+    --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 80px; }
+  body { margin: 0; background: var(--paper); color: var(--print); font: 17px/1.65 var(--sans); }
+  a { color: var(--paid-text); text-underline-offset: 3px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  nav { position: sticky; top: 0; z-index: 10; background: var(--field); color: var(--on-field); }
+  nav .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+  nav a { color: var(--on-field-2); text-decoration: none; font-size: 14.5px; }
+  nav a:hover { color: var(--on-field); }
+  .logo { display: flex; align-items: center; gap: 10px; font: 600 16px var(--mono); color: var(--on-field); margin-right: auto; }
+  .logo b { font: 900 22px/1 var(--display); background: var(--paper); color: var(--field); padding: 3px 6px 2px; }
+  .crumbs { font: 13px var(--mono); color: var(--print-2); margin: 36px 0 0; }
+  .crumbs a { color: inherit; }
+  .agents { font: 13px/1.6 var(--mono); color: var(--print-2); background: var(--paper-2); padding: 10px 14px; margin: 18px 0 0; }
+  .agents a { color: inherit; }
+  article { max-width: 780px; padding: 8px 0 72px; }
+  article h1 { font: 800 clamp(40px, 6vw, 72px)/.95 var(--display); text-transform: uppercase; margin: 28px 0 24px; }
+  article h2 { font: 800 clamp(28px, 3.4vw, 40px)/1 var(--display); text-transform: uppercase; margin: 56px 0 16px; }
+  article h3 { font: 600 21px/1.3 var(--sans); margin: 36px 0 10px; }
+  article h4 { font: 600 17px/1.3 var(--sans); margin: 28px 0 8px; }
+  .anchor { color: var(--print-2); text-decoration: none; opacity: 0; font-weight: 400; }
+  h2:hover .anchor, h3:hover .anchor, h4:hover .anchor, .anchor:focus { opacity: 1; }
+  code { font: .86em var(--mono); background: var(--paper-2); padding: 1px 5px; }
+  pre { background: var(--field-2); color: var(--on-field); padding: 18px 20px; overflow-x: auto; font-size: 14px; line-height: 1.55; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  blockquote { margin: 20px 0; padding: 4px 18px; border-left: 3px solid var(--paid-text); color: var(--print-2); }
+  .table { overflow-x: auto; margin: 20px 0; }
+  table { border-collapse: collapse; font-size: 15px; min-width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; border-bottom: 2px solid var(--print); }
+  .note { font: 13px var(--mono); color: var(--print-2); margin-bottom: 6px; }
+  .meta { font: 13px var(--mono); color: var(--print-2); border-top: 1px solid var(--line); padding-top: 18px; margin-top: 56px; }
+  .meta a { color: inherit; }
+  .index { list-style: none; padding: 0; margin: 32px 0 0; border-top: 1px solid var(--line); }
+  .index li { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .index a { font: 600 20px/1.3 var(--sans); color: var(--print); }
+  .index p { margin: 6px 0 0; color: var(--print-2); }
+  .tag { font: 12px var(--mono); background: var(--paper-2); padding: 1px 6px; margin-left: 8px; vertical-align: middle; }
+  footer { background: var(--field-2); color: var(--on-field-2); font: 12.5px/1.7 var(--mono); padding: 28px 0 44px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 40px; }
+  footer a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--paid-text); outline-offset: 2px; }
+  @media (max-width: 720px) { .wrap { padding: 0 20px; } nav .hide-sm { display: none; } body { font-size: 16px; } }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Referência do protocolo",
+  "description": "Como o p-x402 fala x402 v2 com Pix: os três headers, cada campo, os endpoints do facilitator, os códigos de erro e as regras do fluxo. Tudo aqui vem do…",
+  "inLanguage": "pt-BR",
+  "url": "https://p-x402.com/docs/protocolo/",
+  "dateModified": "2026-11-30",
+  "isPartOf": {
+    "@id": "https://p-x402.com/#website"
+  },
+  "about": {
+    "@id": "https://p-x402.com/#software"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "p-x402",
+    "url": "https://p-x402.com/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "p-x402",
+      "item": "https://p-x402.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentação",
+      "item": "https://p-x402.com/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Referência do protocolo",
+      "item": "https://p-x402.com/docs/protocolo/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<nav aria-label="Principal">
+  <div class="wrap">
+    <a class="logo" href="/"><b>402</b>p-x402</a>
+    <a href="/docs/">Documentação</a>
+    <a class="hide-sm" href="https://github.com/IagoDantas/p-x402">GitHub</a>
+    <a class="hide-sm" href="https://p-x402-demo.fly.dev">Demo</a>
+  </div>
+</nav>
+<main class="wrap">
+<p class="crumbs"><a href="/">Início</a> / <a href="/docs/">Documentação</a></p>
+<p class="agents">Para agentes de IA: o índice de tudo está em <a href="/llms.txt">/llms.txt</a>, o texto completo em <a href="/llms-full.txt">/llms-full.txt</a> e esta página em <a href="/docs/protocolo.md">Markdown</a>.</p>
+<article>
+<h1 id="referência-do-protocolo">Referência do protocolo</h1>
+<p>Como o p-x402 fala x402 v2 com Pix: os três headers, cada campo, os endpoints do facilitator, os códigos de erro e as regras do fluxo. Tudo aqui vem do código (<code>packages/core</code>, <code>packages/server</code>, <code>packages/client</code>, <code>apps/facilitator</code>) e dos vetores em <a href="/docs/test-vectors/"><code>spec/test-vectors/</code></a>. Quando este texto e os vetores discordarem, valem os vetores.</p>
+<p>Este documento cobre o fluxo por chamada (scheme <code>exact</code>). O crédito pré-pago (scheme <code>credit</code>) tem o próprio contrato em <a href="/docs/prepaid-credit/"><code>prepaid-credit.md</code></a>.</p>
+<p>Sumário:</p>
+<ul>
+<li><a href="#valores-fixos">Valores fixos</a></li>
+<li><a href="#os-tr%C3%AAs-headers">Os três headers</a></li>
+<li><a href="#uma-troca-completa">Uma troca completa</a></li>
+<li><a href="#campos">Campos</a></li>
+<li><a href="#respostas-da-api-paga">Respostas da API paga</a></li>
+<li><a href="#endpoints-do-facilitator">Endpoints do facilitator</a></li>
+<li><a href="#c%C3%B3digos-de-erro">Códigos de erro</a></li>
+<li><a href="#regras-do-fluxo">Regras do fluxo</a></li>
+<li><a href="#o-que-o-cliente-confere-antes-de-pagar">O que o cliente confere antes de pagar</a></li>
+</ul>
+<hr />
+<h2 id="valores-fixos">Valores fixos <a class="anchor" href="#valores-fixos" aria-hidden="true">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr><th>Nome</th><th>Valor</th><th>Onde</th></tr>
+</thead>
+<tbody>
+<tr><td><code>x402Version</code></td><td><code>2</code></td><td><code>packages/core/src/constants.ts</code></td></tr>
+<tr><td><code>scheme</code></td><td><code>exact</code> (por chamada) ou <code>credit</code> (crédito pré-pago)</td><td>idem</td></tr>
+<tr><td><code>network</code></td><td><code>pix:br</code></td><td>idem</td></tr>
+<tr><td><code>asset</code></td><td><code>BRL</code></td><td>idem</td></tr>
+<tr><td><code>amount</code></td><td>centavos, inteiro positivo em texto: <code>&quot;500&quot;</code> é R$ 5,00</td><td><code>AtomicAmountSchema</code> em <code>schemas.ts</code></td></tr>
+<tr><td><code>extra.paymentFlow</code></td><td><code>upfront</code>: o Pix é liquidado antes de o recurso ser entregue</td><td><code>constants.ts</code></td></tr>
+<tr><td><code>extra.assetTransferMethod</code></td><td><code>pix-charge</code></td><td>idem</td></tr>
+<tr><td>Validade da cobrança</td><td>300 s por padrão (<code>CHARGE_TTL_SECONDS</code>, também o mínimo do AbacatePay)</td><td>idem</td></tr>
+<tr><td>Prazo de uso de uma cobrança paga</td><td>24 h (<code>PAID_GRACE_SECONDS</code>)</td><td>idem</td></tr>
+<tr><td><code>Retry-After</code> de <code>settlement_pending</code></td><td>2 s por padrão</td><td>idem</td></tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="os-três-headers">Os três headers <a class="anchor" href="#os-três-headers" aria-hidden="true">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr><th>Header</th><th>Quem manda</th><th>Em qual resposta ou requisição</th><th>Conteúdo</th></tr>
+</thead>
+<tbody>
+<tr><td><code>PAYMENT-REQUIRED</code></td><td>API paga</td><td><code>402</code></td><td><code>PaymentRequired</code>: o que pagar</td></tr>
+<tr><td><code>PAYMENT-SIGNATURE</code></td><td>cliente</td><td>a repetição da requisição</td><td><code>PaymentPayload</code>: os requisitos aceitos e o <code>chargeId</code> pago</td></tr>
+<tr><td><code>PAYMENT-RESPONSE</code></td><td>API paga</td><td><code>200</code> (recibo) e respostas de recusa</td><td><code>SettlementResponse</code>: sucesso ou motivo da falha</td></tr>
+</tbody>
+</table></div>
+<p><strong>Codificação.</strong> O valor de cada header é o base64 padrão (RFC 4648 seção 4, alfabeto <code>A-Z a-z 0-9 + /</code>, com <code>=</code>) dos bytes UTF-8 do JSON compacto do objeto. O decodificador:</p>
+<ul>
+<li>aceita espaços em volta e base64 sem <code>=</code>;</li>
+<li>recusa o alfabeto URL-safe, UTF-8 inválido e valores com mais de 16 384 caracteres (<code>MAX_HEADER_BYTES</code> em <code>codec.ts</code>);</li>
+<li>responde <code>invalid_header</code> em qualquer falha.</li>
+</ul>
+<p>Detalhes byte a byte (ordem das chaves, acentos sem <code>\uXXXX</code>) estão em <a href="/docs/test-vectors/#header-codecjson"><code>spec/test-vectors/README.md</code></a>.</p>
+<hr />
+<h2 id="uma-troca-completa">Uma troca completa <a class="anchor" href="#uma-troca-completa" aria-hidden="true">#</a></h2>
+<p>Capturada de uma execução real dos pacotes, com o PSP mock, a API em <code>http://localhost:4021</code> e o facilitator em <code>http://localhost:4020</code>. O BR Code é o do mock: um Pix válido de R$ 5,00, mas fictício. A rota da captura declarava <code>mimeType: &quot;application/json&quot;</code> e o mock foi criado sem prefixo de id. No <a href="/docs/inicio-rapido/">início rápido</a> a troca é a mesma, mas sem <code>mimeType</code> e com ids como <code>pix_char_mock_3b5a7ed5_0001</code>, porque o facilitator pronto põe um prefixo aleatório por processo.</p>
+<p><strong>1. O cliente pede o recurso.</strong></p>
+<pre><code class="language-http">GET /relatorio HTTP/1.1
+Host: localhost:4021
+</code></pre>
+<p><strong>2. A API cria uma cobrança no facilitator</strong> (<code>POST /pix/charges</code>, veja <a href="#endpoints-do-facilitator">Endpoints</a>) <strong>e responde 402.</strong> O mesmo objeto vai no corpo JSON e no header <code>PAYMENT-REQUIRED</code>:</p>
+<pre><code class="language-json">{
+  &quot;x402Version&quot;: 2,
+  &quot;error&quot;: &quot;payment_required&quot;,
+  &quot;resource&quot;: {
+    &quot;url&quot;: &quot;http://localhost:4021/relatorio&quot;,
+    &quot;description&quot;: &quot;Relatório de vendas&quot;,
+    &quot;mimeType&quot;: &quot;application/json&quot;
+  },
+  &quot;accepts&quot;: [
+    {
+      &quot;scheme&quot;: &quot;exact&quot;,
+      &quot;network&quot;: &quot;pix:br&quot;,
+      &quot;amount&quot;: &quot;500&quot;,
+      &quot;asset&quot;: &quot;BRL&quot;,
+      &quot;payTo&quot;: &quot;loja1&quot;,
+      &quot;maxTimeoutSeconds&quot;: 300,
+      &quot;extra&quot;: {
+        &quot;paymentFlow&quot;: &quot;upfront&quot;,
+        &quot;assetTransferMethod&quot;: &quot;pix-charge&quot;,
+        &quot;provider&quot;: &quot;mock&quot;,
+        &quot;resourceUrl&quot;: &quot;http://localhost:4021/relatorio&quot;,
+        &quot;chargeId&quot;: &quot;pix_char_mock_0001&quot;,
+        &quot;brCode&quot;: &quot;00020101021226450014br.gov.bcb.pix0123mock-pix_char_mock_000152040000530398654045.005802BR5911P-X402 MOCK6009SAO PAULO62220518pix_char_mock_0001630481E7&quot;,
+        &quot;expiresAt&quot;: &quot;2026-11-30T17:22:02.264Z&quot;
+      }
+    }
+  ]
+}
+</code></pre>
+<p><strong>3. O cliente paga o Pix</strong> (o <code>brCode</code> é o &quot;copia e cola&quot;) e repete a requisição com <code>PAYMENT-SIGNATURE</code>. Decodificado:</p>
+<pre><code class="language-json">{
+  &quot;x402Version&quot;: 2,
+  &quot;resource&quot;: {
+    &quot;url&quot;: &quot;http://localhost:4021/relatorio&quot;,
+    &quot;description&quot;: &quot;Relatório de vendas&quot;,
+    &quot;mimeType&quot;: &quot;application/json&quot;
+  },
+  &quot;accepted&quot;: {
+    &quot;scheme&quot;: &quot;exact&quot;,
+    &quot;network&quot;: &quot;pix:br&quot;,
+    &quot;amount&quot;: &quot;500&quot;,
+    &quot;asset&quot;: &quot;BRL&quot;,
+    &quot;payTo&quot;: &quot;loja1&quot;,
+    &quot;maxTimeoutSeconds&quot;: 300,
+    &quot;extra&quot;: {
+      &quot;paymentFlow&quot;: &quot;upfront&quot;,
+      &quot;assetTransferMethod&quot;: &quot;pix-charge&quot;,
+      &quot;provider&quot;: &quot;mock&quot;,
+      &quot;resourceUrl&quot;: &quot;http://localhost:4021/relatorio&quot;,
+      &quot;chargeId&quot;: &quot;pix_char_mock_0001&quot;,
+      &quot;brCode&quot;: &quot;00020101021226450014br.gov.bcb.pix0123mock-pix_char_mock_000152040000530398654045.005802BR5911P-X402 MOCK6009SAO PAULO62220518pix_char_mock_0001630481E7&quot;,
+      &quot;expiresAt&quot;: &quot;2026-11-30T17:22:02.264Z&quot;
+    }
+  },
+  &quot;payload&quot;: { &quot;chargeId&quot;: &quot;pix_char_mock_0001&quot; }
+}
+</code></pre>
+<p><code>accepted</code> é a entrada de <code>accepts</code> copiada sem mudança. <code>payload.chargeId</code> é a prova: o Pix não tem assinatura portátil, então a prova é o id da cobrança que o facilitator criou e que o PSP confirma como paga.</p>
+<p><strong>4. Se o PSP ainda não confirmou</strong>, a resposta é <code>402</code> com a <strong>mesma</strong> cobrança, <code>Retry-After: 2</code> e, no <code>PAYMENT-RESPONSE</code>:</p>
+<pre><code class="language-json">{ &quot;success&quot;: false, &quot;errorReason&quot;: &quot;settlement_pending&quot;, &quot;transaction&quot;: &quot;pix_char_mock_0001&quot;, &quot;network&quot;: &quot;pix:br&quot; }
+</code></pre>
+<p>O <code>PAYMENT-REQUIRED</code> dessa resposta repete a cobrança com <code>&quot;error&quot;: &quot;settlement_pending&quot;</code>. O cliente espera e repete o mesmo <code>PAYMENT-SIGNATURE</code>.</p>
+<p><strong>5. Quando o PSP confirma</strong>, a API chama <code>/verify</code>, roda o handler, chama <code>/settle</code> e responde <code>200</code> com o recurso. O header da troca acima, inteiro:</p>
+<pre><code class="language-http">HTTP/1.1 200 OK
+PAYMENT-RESPONSE: eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6InBpeF9jaGFyX21vY2tfMDAwMSIsIm5ldHdvcmsiOiJwaXg6YnIiLCJhbW91bnQiOiI1MDAifQ==
+</code></pre>
+<p>Decodificado:</p>
+<pre><code class="language-json">{ &quot;success&quot;: true, &quot;transaction&quot;: &quot;pix_char_mock_0001&quot;, &quot;network&quot;: &quot;pix:br&quot;, &quot;amount&quot;: &quot;500&quot; }
+</code></pre>
+<p><strong>6. Reenviar o mesmo <code>PAYMENT-SIGNATURE</code></strong> dá <code>402</code> com corpo <code>{&quot;error&quot;:&quot;charge_already_consumed&quot;}</code>, sem <code>PAYMENT-REQUIRED</code>, e:</p>
+<pre><code class="language-json">{ &quot;success&quot;: false, &quot;errorReason&quot;: &quot;charge_already_consumed&quot;, &quot;transaction&quot;: &quot;pix_char_mock_0001&quot;, &quot;network&quot;: &quot;pix:br&quot; }
+</code></pre>
+<hr />
+<h2 id="campos">Campos <a class="anchor" href="#campos" aria-hidden="true">#</a></h2>
+<p>Os schemas estão em <code>packages/core/src/schemas.ts</code> (Zod v4). &quot;Texto&quot; quer dizer string JSON.</p>
+<h3 id="paymentrequired-header-payment-required-e-corpo-do-402"><code>PaymentRequired</code> (header <code>PAYMENT-REQUIRED</code> e corpo do 402) <a class="anchor" href="#paymentrequired-header-payment-required-e-corpo-do-402" aria-hidden="true">#</a></h3>
+<div class="table"><table>
+<thead>
+<tr><th>Campo</th><th>Tipo</th><th>Regra</th></tr>
+</thead>
+<tbody>
+<tr><td><code>x402Version</code></td><td>número</td><td>sempre <code>2</code></td></tr>
+<tr><td><code>error</code></td><td>texto, opcional</td><td><code>payment_required</code> num 402 novo, <code>settlement_pending</code> enquanto o PSP não confirma; no crédito, <code>credit_insufficient</code>, <code>credit_expired</code> ou <code>credit_not_found</code></td></tr>
+<tr><td><code>resource</code></td><td><code>ResourceInfo</code></td><td>o recurso pedido</td></tr>
+<tr><td><code>accepts</code></td><td>lista de requisitos, pelo menos 1</td><td>no fluxo por chamada, uma entrada <code>exact</code>; o cliente usa a primeira entrada Pix válida</td></tr>
+<tr><td><code>extensions</code></td><td>objeto, opcional</td><td>não usado no fluxo por chamada</td></tr>
+</tbody>
+</table></div>
+<h3 id="resourceinfo"><code>ResourceInfo</code> <a class="anchor" href="#resourceinfo" aria-hidden="true">#</a></h3>
+<div class="table"><table>
+<thead>
+<tr><th>Campo</th><th>Tipo</th><th>Regra</th></tr>
+</thead>
+<tbody>
+<tr><td><code>url</code></td><td>texto</td><td>URL absoluta <code>http</code> ou <code>https</code>, sem <code>#fragmento</code>, até 2048 caracteres</td></tr>
+<tr><td><code>description</code></td><td>texto, opcional</td><td>até 500 caracteres (o SDK do vendedor limita a descrição da rota a 140)</td></tr>
+<tr><td><code>mimeType</code></td><td>texto, opcional</td><td>até 200 caracteres</td></tr>
+</tbody>
+</table></div>
+<h3 id="requisitos-de-pagamento-em-pixbr-pixpaymentrequirements">Requisitos de pagamento em <code>pix:br</code> (<code>PixPaymentRequirements</code>) <a class="anchor" href="#requisitos-de-pagamento-em-pixbr-pixpaymentrequirements" aria-hidden="true">#</a></h3>
+<div class="table"><table>
+<thead>
+<tr><th>Campo</th><th>Tipo</th><th>Regra</th></tr>
+</thead>
+<tbody>
+<tr><td><code>scheme</code></td><td>texto</td><td><code>exact</code></td></tr>
+<tr><td><code>network</code></td><td>texto</td><td><code>pix:br</code></td></tr>
+<tr><td><code>amount</code></td><td>texto</td><td>centavos, <code>^[1-9][0-9]{0,15}$</code>. O facilitator só cria cobranças entre o mínimo do PSP (100, R$ 1,00, no AbacatePay e no mock) e 100 000 (R$ 1.000,00)</td></tr>
+<tr><td><code>asset</code></td><td>texto</td><td><code>BRL</code></td></tr>
+<tr><td><code>payTo</code></td><td>texto</td><td>1 a 128 caracteres. O <code>payTo</code> da loja no facilitator (por padrão, o id da loja)</td></tr>
+<tr><td><code>maxTimeoutSeconds</code></td><td>inteiro positivo</td><td>a validade da cobrança em segundos; o facilitator exige o valor que ele mesmo usa</td></tr>
+<tr><td><code>extra.paymentFlow</code></td><td>texto</td><td><code>upfront</code></td></tr>
+<tr><td><code>extra.assetTransferMethod</code></td><td>texto</td><td><code>pix-charge</code>; se faltar, vale <code>pix-charge</code></td></tr>
+<tr><td><code>extra.provider</code></td><td>texto</td><td>nome do PSP: <code>abacatepay</code> ou <code>mock</code></td></tr>
+<tr><td><code>extra.resourceUrl</code></td><td>texto</td><td>a URL que a cobrança paga, igual a <code>resource.url</code></td></tr>
+<tr><td><code>extra.chargeId</code></td><td>texto</td><td>id da cobrança no PSP, até 128 caracteres (<code>pix_char_…</code>)</td></tr>
+<tr><td><code>extra.brCode</code></td><td>texto</td><td>o Pix &quot;copia e cola&quot; (EMV), até 1024 caracteres</td></tr>
+<tr><td><code>extra.brCodeBase64</code></td><td>texto, opcional</td><td>imagem do QR. O facilitator nunca o envia, para o header não crescer</td></tr>
+<tr><td><code>extra.expiresAt</code></td><td>texto</td><td>data ISO 8601 com fuso; a cobrança vence nesse instante se não for paga</td></tr>
+</tbody>
+</table></div>
+<h3 id="paymentpayload-header-payment-signature"><code>PaymentPayload</code> (header <code>PAYMENT-SIGNATURE</code>) <a class="anchor" href="#paymentpayload-header-payment-signature" aria-hidden="true">#</a></h3>
+<div class="table"><table>
+<thead>
+<tr><th>Campo</th><th>Tipo</th><th>Regra</th></tr>
+</thead>
+<tbody>
+<tr><td><code>x402Version</code></td><td>número</td><td><code>2</code></td></tr>
+<tr><td><code>resource</code></td><td><code>ResourceInfo</code>, opcional</td><td>o cliente TypeScript copia o do 402</td></tr>
+<tr><td><code>accepted</code></td><td>requisitos</td><td>a entrada de <code>accepts</code> escolhida, sem mudança</td></tr>
+<tr><td><code>payload.chargeId</code></td><td>texto</td><td>1 a 128 caracteres; igual a <code>accepted.extra.chargeId</code></td></tr>
+<tr><td><code>extensions</code></td><td>objeto, opcional</td><td>não usado no fluxo por chamada</td></tr>
+</tbody>
+</table></div>
+<h3 id="settlementresponse-header-payment-response"><code>SettlementResponse</code> (header <code>PAYMENT-RESPONSE</code>) <a class="anchor" href="#settlementresponse-header-payment-response" aria-hidden="true">#</a></h3>
+<div class="table"><table>
+<thead>
+<tr><th>Campo</th><th>Tipo</th><th>Regra</th></tr>
+</thead>
+<tbody>
+<tr><td><code>success</code></td><td>booleano</td><td><code>true</code> só no <code>200</code> que entregou o recurso</td></tr>
+<tr><td><code>errorReason</code></td><td>texto, opcional</td><td>um <a href="#c%C3%B3digos-de-erro">código de erro</a> quando <code>success</code> é <code>false</code></td></tr>
+<tr><td><code>transaction</code></td><td>texto</td><td>o <code>chargeId</code>; <code>&quot;&quot;</code> quando não há cobrança legível</td></tr>
+<tr><td><code>network</code></td><td>texto</td><td><code>pix:br</code></td></tr>
+<tr><td><code>amount</code></td><td>texto, opcional</td><td>centavos liquidados, no sucesso</td></tr>
+<tr><td><code>payer</code></td><td>texto, opcional</td><td>existe no x402, mas o p-x402 nunca preenche (LGPD)</td></tr>
+<tr><td><code>extensions</code></td><td>objeto, opcional</td><td>usado só pelo crédito pré-pago</td></tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="respostas-da-api-paga">Respostas da API paga <a class="anchor" href="#respostas-da-api-paga" aria-hidden="true">#</a></h2>
+<p>O que o SDK do vendedor em TypeScript (<code>packages/server</code>) responde. Os códigos do corpo são da <a href="#c%C3%B3digos-de-erro">tabela de erros</a>. O SDK Python (<code>px402.server</code>) responde igual, com duas diferenças: não tem a resposta <code>414</code>, e uma resposta 3xx do handler é liquidada e entregue em vez de virar <code>500</code>.</p>
+<div class="table"><table>
+<thead>
+<tr><th>Status</th><th>Quando</th><th>Headers</th><th>Corpo</th></tr>
+</thead>
+<tbody>
+<tr><td><code>200</code></td><td>pagamento válido, handler respondeu 2xx, settle aceito</td><td><code>PAYMENT-RESPONSE</code> (sucesso)</td><td>o do handler</td></tr>
+<tr><td><code>402</code></td><td>requisição sem <code>PAYMENT-SIGNATURE</code></td><td><code>PAYMENT-REQUIRED</code></td><td>o mesmo <code>PaymentRequired</code></td></tr>
+<tr><td><code>402</code></td><td>pagamento ainda não confirmado (<code>settlement_pending</code>), ou outra requisição com a mesma cobrança está em andamento</td><td><code>PAYMENT-REQUIRED</code> (mesma cobrança), <code>PAYMENT-RESPONSE</code>, <code>Retry-After</code></td><td><code>PaymentRequired</code> com <code>error: &quot;settlement_pending&quot;</code></td></tr>
+<tr><td><code>402</code></td><td>pagamento recusado (cobrança usada, vencida, de outro valor, em disputa…)</td><td>só <code>PAYMENT-RESPONSE</code></td><td><code>{&quot;error&quot;: &quot;&lt;código&gt;&quot;}</code>. Nenhuma cobrança nova é oferecida: para pagar de novo, faça a requisição sem <code>PAYMENT-SIGNATURE</code></td></tr>
+<tr><td><code>402</code></td><td><code>HEAD</code> ou <code>OPTIONS</code> numa rota paga</td><td>nenhum</td><td><code>{&quot;error&quot;: &quot;method_not_payable&quot;}</code>; nenhuma cobrança é criada. O framework pode responder <code>OPTIONS</code> antes (o Hono dá <code>404</code> numa rota só <code>GET</code>)</td></tr>
+<tr><td><code>400</code></td><td><code>PAYMENT-SIGNATURE</code> ilegível (<code>invalid_header</code>) ou não é um pagamento Pix do p-x402 (<code>invalid_payload</code>)</td><td><code>PAYMENT-RESPONSE</code></td><td><code>{&quot;error&quot;: &quot;&lt;código&gt;&quot;}</code></td></tr>
+<tr><td><code>414</code></td><td>a URL pedida não cabe num <code>ResourceInfo</code> (mais de 2048 caracteres, por exemplo)</td><td>nenhum</td><td><code>{&quot;error&quot;: &quot;invalid_request&quot;}</code></td></tr>
+<tr><td><code>429</code></td><td>limite de cobranças por IP (10 por minuto por padrão) ou por loja no facilitator (60 por minuto)</td><td><code>Retry-After</code></td><td><code>{&quot;error&quot;: &quot;rate_limited&quot;}</code></td></tr>
+<tr><td><code>500</code></td><td>o facilitator recusou o token da loja</td><td>nenhum</td><td><code>{&quot;error&quot;: &quot;unauthorized&quot;}</code></td></tr>
+<tr><td><code>500</code></td><td>o facilitator recusou o pedido de cobrança (valor fora dos limites, por exemplo)</td><td>nenhum</td><td><code>{&quot;error&quot;: &quot;invalid_request&quot;}</code></td></tr>
+<tr><td><code>500</code></td><td>o handler pago respondeu 3xx (não é liquidado e o <code>Location</code> não sai)</td><td>nenhum</td><td><code>{&quot;error&quot;: &quot;unexpected_error&quot;}</code></td></tr>
+<tr><td><code>502</code></td><td>o facilitator não respondeu ou respondeu algo inutilizável</td><td><code>PAYMENT-RESPONSE</code> quando já havia um pagamento</td><td><code>{&quot;error&quot;: &quot;facilitator_error&quot;}</code></td></tr>
+<tr><td>4xx/5xx do handler</td><td>o handler falhou depois de um pagamento válido</td><td>os do handler</td><td>o do handler. Nada é liquidado: o mesmo <code>PAYMENT-SIGNATURE</code> funciona de novo</td></tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="endpoints-do-facilitator">Endpoints do facilitator <a class="anchor" href="#endpoints-do-facilitator" aria-hidden="true">#</a></h2>
+<p>Código: <code>apps/facilitator/src/app.ts</code>. Todos os corpos são JSON. Corpos acima de 64 KB recebem <code>413 {&quot;error&quot;:&quot;invalid_request&quot;,&quot;message&quot;:&quot;body too large&quot;}</code>.</p>
+<p><strong>Autenticação.</strong> As rotas marcadas com &quot;token&quot; exigem <code>Authorization: Bearer &lt;token da loja&gt;</code>. Sem token válido: <code>401 {&quot;error&quot;:&quot;unauthorized&quot;}</code>. O token é comparado em tempo constante com o de cada loja configurada.</p>
+<div class="table"><table>
+<thead>
+<tr><th>Rota</th><th>Auth</th><th>Para quê</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET /supported</code></td><td>não</td><td>o que o facilitator aceita</td></tr>
+<tr><td><code>POST /pix/charges</code></td><td>token</td><td>cria uma cobrança Pix para um recurso</td></tr>
+<tr><td><code>POST /verify</code></td><td>token</td><td>confere um pagamento sem gravar nada</td></tr>
+<tr><td><code>POST /settle</code></td><td>token</td><td>confere de novo e marca a cobrança como consumida</td></tr>
+<tr><td><code>POST /webhooks/pix</code></td><td>segredo do webhook</td><td>avisos do PSP. Com o AbacatePay, só existe com <code>ABACATEPAY_WEBHOOK_SECRET</code> (senão <code>404</code>); com o mock, existe sempre e recusa entregas sem o segredo do mock</td></tr>
+<tr><td><code>POST /dev/charges/:id/simulate-payment</code></td><td>não</td><td>marca a cobrança como paga no modo de teste; só existe com <code>PX402_DEV_SIMULATE=1</code> e um PSP que simula (senão <code>404</code>)</td></tr>
+<tr><td><code>POST /credit/settle</code>, <code>POST /credit/reverse</code>, <code>GET /credit/:creditId</code></td><td>token</td><td>crédito pré-pago, só com <code>PX402_CREDIT=1</code>; veja <a href="/docs/prepaid-credit/#5-facilitator-endpoints"><code>prepaid-credit.md</code></a></td></tr>
+</tbody>
+</table></div>
+<h3 id="get-supported"><code>GET /supported</code> <a class="anchor" href="#get-supported" aria-hidden="true">#</a></h3>
+<pre><code class="language-json">{&quot;kinds&quot;:[{&quot;x402Version&quot;:2,&quot;scheme&quot;:&quot;exact&quot;,&quot;network&quot;:&quot;pix:br&quot;,&quot;extra&quot;:{&quot;paymentFlow&quot;:&quot;upfront&quot;,&quot;assetTransferMethod&quot;:&quot;pix-charge&quot;,&quot;provider&quot;:&quot;mock&quot;}}],&quot;extensions&quot;:[],&quot;signers&quot;:{}}
+</code></pre>
+<p>Com crédito ligado, <code>kinds</code> ganha <code>{&quot;x402Version&quot;:2,&quot;scheme&quot;:&quot;credit&quot;,&quot;network&quot;:&quot;pix:br&quot;,&quot;extra&quot;:{&quot;paymentFlow&quot;:&quot;upfront&quot;,&quot;proofWindowSeconds&quot;:60}}</code>.</p>
+<h3 id="post-pixcharges"><code>POST /pix/charges</code> <a class="anchor" href="#post-pixcharges" aria-hidden="true">#</a></h3>
+<p>Requisição (o SDK do vendedor monta):</p>
+<pre><code class="language-json">{ &quot;resource&quot;: { &quot;url&quot;: &quot;http://localhost:4021/relatorio&quot;, &quot;description&quot;: &quot;Relatório de vendas&quot;, &quot;mimeType&quot;: &quot;application/json&quot; }, &quot;amount&quot;: &quot;500&quot;, &quot;description&quot;: &quot;Relatório de vendas&quot; }
+</code></pre>
+<p><code>description</code> é opcional, até 140 caracteres; sem ela, vale <code>resource.description</code>. Ela vai para o PSP como descrição da cobrança.</p>
+<div class="table"><table>
+<thead>
+<tr><th>Status</th><th>Corpo</th></tr>
+</thead>
+<tbody>
+<tr><td><code>200</code></td><td><code>{&quot;paymentRequirements&quot;: &lt;requisitos Pix&gt;}</code>, com <code>payTo</code> e validade definidos pelo facilitator</td></tr>
+<tr><td><code>400</code></td><td><code>{&quot;error&quot;:&quot;invalid_request&quot;,&quot;message&quot;:…}</code>: JSON inválido, schema, ou valor fora de [mínimo do PSP, 100 000]</td></tr>
+<tr><td><code>429</code></td><td><code>{&quot;error&quot;:&quot;rate_limited&quot;}</code> com <code>Retry-After</code>: mais de 60 cobranças por minuto para essa loja</td></tr>
+<tr><td><code>502</code></td><td><code>{&quot;error&quot;:&quot;psp_error&quot;}</code>: o PSP falhou ou devolveu uma cobrança inutilizável</td></tr>
+<tr><td><code>500</code></td><td><code>{&quot;error&quot;:&quot;unexpected_error&quot;}</code>: a cobrança foi criada no PSP mas não pôde ser gravada</td></tr>
+</tbody>
+</table></div>
+<p>O facilitator grava a cobrança com a loja, o <code>payTo</code>, o valor, a URL do recurso, o PSP, o BR Code e o vencimento. É contra esse registro que <code>/verify</code> e <code>/settle</code> conferem.</p>
+<h3 id="post-verify-e-post-settle"><code>POST /verify</code> e <code>POST /settle</code> <a class="anchor" href="#post-verify-e-post-settle" aria-hidden="true">#</a></h3>
+<p>Mesmo corpo nos dois:</p>
+<pre><code class="language-json">{ &quot;x402Version&quot;: 2, &quot;paymentPayload&quot;: &lt;PaymentPayload do cliente&gt;, &quot;paymentRequirements&quot;: &lt;requisitos que o vendedor exige agora&gt; }
+</code></pre>
+<p>O SDK do vendedor monta <code>paymentRequirements</code> com o valor da rota e a URL do pedido, e copia do <code>accepted</code> do cliente só os campos que mudam por cobrança (<code>payTo</code>, <code>provider</code>, <code>maxTimeoutSeconds</code>, <code>chargeId</code>, <code>brCode</code>, <code>expiresAt</code>); o facilitator confere todos contra o registro.</p>
+<p><code>/verify</code> responde <code>200 {&quot;isValid&quot;:true}</code> ou <code>{&quot;isValid&quot;:false,&quot;invalidReason&quot;:&quot;&lt;código&gt;&quot;}</code>. Não grava nada, nem o horário do pagamento.</p>
+<p><code>/settle</code> responde:</p>
+<pre><code class="language-json">{ &quot;success&quot;: true, &quot;transaction&quot;: &quot;pix_char_mock_0001&quot;, &quot;network&quot;: &quot;pix:br&quot;, &quot;amount&quot;: &quot;500&quot; }
+</code></pre>
+<p>ou <code>{&quot;success&quot;:false,&quot;errorReason&quot;:&quot;&lt;código&gt;&quot;,&quot;transaction&quot;:&quot;&lt;chargeId&gt;&quot;,&quot;network&quot;:&quot;pix:br&quot;}</code>.</p>
+<ul>
+<li>Recusas são <code>200</code>. Só um envelope ilegível (sem <code>x402Version</code>, <code>paymentPayload</code> ou <code>paymentRequirements</code>) dá <code>400</code> com <code>invalid_payload</code>.</li>
+<li><code>/settle</code> aceita o header opcional <code>Idempotency-Key</code> (<code>^[A-Za-z0-9_-]{1,128}$</code>; fora disso, <code>400</code> com <code>{&quot;success&quot;:false,&quot;errorReason&quot;:&quot;invalid_request&quot;,&quot;transaction&quot;:&quot;&quot;,&quot;network&quot;:&quot;pix:br&quot;}</code>). Repetir o settle que consumiu a cobrança, com a mesma chave, devolve o mesmo sucesso. Com outra chave, <code>charge_already_consumed</code>.</li>
+</ul>
+<p>As verificações, na ordem em que rodam (<code>apps/facilitator/src/checks.ts</code>); a primeira que falha responde:</p>
+<ol>
+<li><code>x402Version</code> é 2 no corpo e no <code>paymentPayload</code> (<code>invalid_x402_version</code>).</li>
+<li>O corpo tem o formato x402 (<code>invalid_payload</code>, status 400).</li>
+<li>Os dois lados são <code>exact</code> em <code>pix:br</code> (<code>unsupported_scheme</code>, <code>unsupported_network</code>) e seguem o perfil Pix (<code>invalid_payment_requirements</code>).</li>
+<li><code>payload.chargeId</code> e <code>accepted.extra.chargeId</code> são o <code>chargeId</code> exigido (<code>requirements_mismatch</code>).</li>
+<li><code>accepted</code> e os requisitos batem campo a campo: valor (<code>amount_mismatch</code>), <code>payTo</code> (<code>pay_to_mismatch</code>), <code>scheme</code>, <code>network</code>, <code>asset</code>, <code>maxTimeoutSeconds</code> (<code>requirements_mismatch</code>), <code>extra.resourceUrl</code> (<code>resource_mismatch</code>) e as demais chaves de <code>extra</code>, exceto <code>chargeId</code>, <code>brCode</code>, <code>brCodeBase64</code> e <code>expiresAt</code>. O PSP tem de ser o do facilitator.</li>
+<li>A cobrança existe no banco (<code>charge_not_found</code>), é da loja do token (<code>merchant_mismatch</code>) e o valor, o <code>payTo</code>, a URL, o BR Code, o vencimento e a validade batem com o registro.</li>
+<li>Não foi consumida (<code>charge_already_consumed</code>), estornada (<code>charge_refunded</code>) nem contestada (<code>charge_disputed</code>).</li>
+<li>Não passou de 24 h depois do vencimento (<code>charge_expired</code>, sem consultar o PSP).</li>
+<li>O PSP, consultado na hora, diz <code>PAID</code> (veja <a href="#regras-do-fluxo">Regras do fluxo</a>).</li>
+</ol>
+<p>No <code>/settle</code>, se tudo passa, a cobrança é marcada como consumida numa escrita atômica (<code>UPDATE … WHERE consumed_at IS NULL</code>). Se duas liquidações chegam juntas, só uma ganha.</p>
+<h3 id="post-webhookspix"><code>POST /webhooks/pix</code> <a class="anchor" href="#post-webhookspix" aria-hidden="true">#</a></h3>
+<p>Recebe os eventos do AbacatePay (<code>transparent.completed</code>, <code>transparent.disputed</code>, <code>transparent.refunded</code>). Conferências e configuração estão em <a href="/docs/facilitator/#webhook-do-abacatepay">Operar um facilitator</a>. Respostas:</p>
+<div class="table"><table>
+<thead>
+<tr><th>Status</th><th>Corpo</th><th>Quando</th></tr>
+</thead>
+<tbody>
+<tr><td><code>200</code></td><td><code>{&quot;ok&quot;:true,&quot;applied&quot;:true}</code></td><td>evento de uma cobrança conhecida; o facilitator consultou o PSP e gravou o estado</td></tr>
+<tr><td><code>200</code></td><td><code>{&quot;ok&quot;:true,&quot;duplicate&quot;:true}</code></td><td>o <code>id</code> do evento já foi processado</td></tr>
+<tr><td><code>200</code></td><td><code>{&quot;ok&quot;:true,&quot;ignored&quot;:true}</code></td><td>evento sem cobrança, ou de uma cobrança desconhecida</td></tr>
+<tr><td><code>401</code></td><td><code>{&quot;error&quot;:&quot;invalid_webhook_secret&quot;}</code></td><td>segredo errado</td></tr>
+<tr><td><code>400</code></td><td><code>{&quot;error&quot;:&quot;invalid_webhook_payload&quot;}</code></td><td>assinatura errada, corpo grande demais ou ilegível</td></tr>
+<tr><td><code>503</code></td><td><code>{&quot;error&quot;:&quot;webhook_retry&quot;}</code></td><td>falhou ao consultar o PSP; o evento não fica gravado, para a nova entrega ser processada</td></tr>
+</tbody>
+</table></div>
+<h3 id="post-devchargesidsimulate-payment"><code>POST /dev/charges/:id/simulate-payment</code> <a class="anchor" href="#post-devchargesidsimulate-payment" aria-hidden="true">#</a></h3>
+<p>Só para desenvolvimento. Responde <code>200 {&quot;ok&quot;:true,&quot;chargeId&quot;:&quot;…&quot;}</code>, <code>404</code> se a rota estiver desligada ou a cobrança não existir, <code>502 {&quot;error&quot;:&quot;psp_error&quot;}</code> se o PSP falhar. Com ela ligada, <strong>qualquer pessoa</strong> marca cobranças como pagas.</p>
+<hr />
+<h2 id="códigos-de-erro">Códigos de erro <a class="anchor" href="#códigos-de-erro" aria-hidden="true">#</a></h2>
+<p>A lista é API pública: um código nunca é renomeado nem reaproveitado (<code>packages/core/src/errors.ts</code>). A fonte de verdade, com o texto em inglês de cada um, é <a href="https://github.com/IagoDantas/p-x402/blob/main/spec/test-vectors/error-codes.json"><code>spec/test-vectors/error-codes.json</code></a>; o SDK Python tem a mesma lista em <code>sdks/python/src/px402/errors.py</code>.</p>
+<p>Onde aparecem: <code>errorReason</code> no <code>PAYMENT-RESPONSE</code>; <code>invalidReason</code> e <code>errorReason</code> nas respostas do facilitator; <code>error</code> nos corpos JSON de erro; e <code>code</code> do <code>Px402Error</code> que o SDK cliente lança. Os códigos do grupo &quot;cliente&quot; nunca vão pela rede. Um cliente que recebe um código que não conhece o trata como <code>payment_rejected</code>.</p>
+<p>&quot;Pagou?&quot; diz se o cliente já pode ter pago quando recebe o código. Se pagou, guarde o <code>PAYMENT-SIGNATURE</code>: com ele dá para retomar sem pagar de novo.</p>
+<h3 id="protocolo-e-entrada">Protocolo e entrada <a class="anchor" href="#protocolo-e-entrada" aria-hidden="true">#</a></h3>
+<div class="table"><table>
+<thead>
+<tr><th>Código</th><th>Significa</th><th>O que o cliente faz</th></tr>
+</thead>
+<tbody>
+<tr><td><code>invalid_header</code></td><td>um header de pagamento não é base64 de JSON UTF-8, ou não segue o schema</td><td>corrigir a codificação; não repetir igual</td></tr>
+<tr><td><code>invalid_payload</code></td><td>o corpo ou o <code>PAYMENT-SIGNATURE</code> é legível, mas não é um pagamento Pix do p-x402</td><td>montar o payload como em <a href="#campos">Campos</a></td></tr>
+<tr><td><code>invalid_payment_requirements</code></td><td>os requisitos são x402 mas quebram o perfil Pix. No cliente: o BR Code não passou na conferência (o <code>reason</code> diz qual)</td><td>não pagar; avisar quem opera a API</td></tr>
+<tr><td><code>invalid_x402_version</code></td><td><code>x402Version</code> não é 2</td><td>usar 2</td></tr>
+<tr><td><code>unsupported_scheme</code></td><td><code>scheme</code> não é <code>exact</code></td><td>usar <code>exact</code> (ou <code>credit</code> numa rota de crédito)</td></tr>
+<tr><td><code>unsupported_network</code></td><td><code>network</code> não é <code>pix:br</code></td><td>usar <code>pix:br</code></td></tr>
+<tr><td><code>invalid_request</code></td><td>pedido malformado ao facilitator ou à rota paga</td><td>corrigir o pedido</td></tr>
+<tr><td><code>method_not_payable</code></td><td><code>HEAD</code> e <code>OPTIONS</code> nunca criam nem liquidam cobrança</td><td>usar <code>GET</code>, <code>POST</code> etc.</td></tr>
+</tbody>
+</table></div>
+<h3 id="verify-e-settle">Verify e settle <a class="anchor" href="#verify-e-settle" aria-hidden="true">#</a></h3>
+<div class="table"><table>
+<thead>
+<tr><th>Código</th><th>Significa</th><th>Pagou?</th><th>O que o cliente faz</th></tr>
+</thead>
+<tbody>
+<tr><td><code>charge_not_found</code></td><td>o facilitator não tem cobrança com esse <code>chargeId</code></td><td>talvez</td><td>conferir se mandou o <code>PAYMENT-SIGNATURE</code> à API certa</td></tr>
+<tr><td><code>merchant_mismatch</code></td><td>a cobrança é de outra loja</td><td>talvez</td><td>idem</td></tr>
+<tr><td><code>amount_mismatch</code></td><td>o valor aceito difere do exigido ou do registro</td><td>talvez</td><td>pedir o recurso de novo, sem <code>PAYMENT-SIGNATURE</code>, e pagar a cobrança nova</td></tr>
+<tr><td><code>pay_to_mismatch</code></td><td>o recebedor difere do exigido ou do registro</td><td>talvez</td><td>idem</td></tr>
+<tr><td><code>resource_mismatch</code></td><td>a URL paga difere da pedida ou do registro (pagou o recurso de R$ 1 e pediu o de R$ 50)</td><td>talvez</td><td>mandar o <code>PAYMENT-SIGNATURE</code> só na URL que ele pagou</td></tr>
+<tr><td><code>requirements_mismatch</code></td><td>outro campo difere (scheme, network, asset, validade, chave de <code>extra</code>, <code>chargeId</code>)</td><td>talvez</td><td>mandar <code>accepted</code> sem mudança</td></tr>
+<tr><td><code>settlement_pending</code></td><td>o Pix ainda não foi confirmado</td><td>sim</td><td>esperar <code>Retry-After</code> e repetir o mesmo <code>PAYMENT-SIGNATURE</code></td></tr>
+<tr><td><code>charge_expired</code></td><td>venceu sem pagamento, ou foi paga há mais de 24 h</td><td>depende</td><td>pedir de novo sem <code>PAYMENT-SIGNATURE</code></td></tr>
+<tr><td><code>charge_failed</code></td><td>o PSP diz que a cobrança foi cancelada ou falhou</td><td>não</td><td>pedir de novo</td></tr>
+<tr><td><code>charge_disputed</code></td><td>o pagamento está em disputa (MED)</td><td>sim</td><td>nada a fazer pelo protocolo</td></tr>
+<tr><td><code>charge_refunded</code></td><td>o pagamento foi estornado</td><td>sim, e voltou</td><td>pedir de novo e pagar</td></tr>
+<tr><td><code>charge_already_consumed</code></td><td>a cobrança paga já liberou uma requisição</td><td>sim</td><td>pedir de novo e pagar; cada Pix libera uma requisição</td></tr>
+</tbody>
+</table></div>
+<h3 id="infraestrutura">Infraestrutura <a class="anchor" href="#infraestrutura" aria-hidden="true">#</a></h3>
+<div class="table"><table>
+<thead>
+<tr><th>Código</th><th>Significa</th><th>O que o cliente faz</th></tr>
+</thead>
+<tbody>
+<tr><td><code>unauthorized</code></td><td>o token da loja que chegou ao facilitator falta ou está errado</td><td>problema do vendedor; a API responde 500</td></tr>
+<tr><td><code>rate_limited</code></td><td>cobranças demais para esse IP ou loja</td><td>esperar <code>Retry-After</code></td></tr>
+<tr><td><code>psp_error</code></td><td>o PSP falhou ou respondeu algo inutilizável</td><td>tentar mais tarde</td></tr>
+<tr><td><code>facilitator_error</code></td><td>a API não conseguiu uma resposta útil do facilitator</td><td>tentar mais tarde; se já pagou, repetir com o mesmo <code>PAYMENT-SIGNATURE</code></td></tr>
+<tr><td><code>unexpected_error</code></td><td>erro interno sem código mais específico</td><td>tentar mais tarde</td></tr>
+</tbody>
+</table></div>
+<h3 id="webhook-entre-o-psp-e-o-facilitator">Webhook (entre o PSP e o facilitator) <a class="anchor" href="#webhook-entre-o-psp-e-o-facilitator" aria-hidden="true">#</a></h3>
+<div class="table"><table>
+<thead>
+<tr><th>Código</th><th>Significa</th></tr>
+</thead>
+<tbody>
+<tr><td><code>invalid_webhook_secret</code></td><td>segredo ou assinatura do webhook errados</td></tr>
+<tr><td><code>invalid_webhook_payload</code></td><td>corpo do webhook ilegível</td></tr>
+<tr><td><code>webhook_retry</code></td><td>o webhook era válido mas não pôde ser processado agora; o PSP deve reenviar</td></tr>
+</tbody>
+</table></div>
+<h3 id="cliente-lançados-pelo-sdk-nunca-pela-rede">Cliente (lançados pelo SDK, nunca pela rede) <a class="anchor" href="#cliente-lançados-pelo-sdk-nunca-pela-rede" aria-hidden="true">#</a></h3>
+<p>No Python as chaves de <code>details</code> usam snake_case: <code>payment_signature</code>, <code>error_reason</code>. Nos dois SDKs, o <code>PAYMENT-SIGNATURE</code> vem em <code>details</code> em qualquer erro depois do pagamento, não só em <code>payer_failed</code>.</p>
+<div class="table"><table>
+<thead>
+<tr><th>Código</th><th>Significa</th><th>O que fazer</th></tr>
+</thead>
+<tbody>
+<tr><td><code>policy_exceeded</code></td><td>a política de gasto ou uma conferência de segurança recusou pagar; <code>details.reason</code> diz qual (<code>max_per_request</code>, <code>max_total</code>, <code>origin_not_allowed</code>, <code>resource_origin_mismatch</code>, <code>redirected</code>; no crédito, <code>max_deposit</code>, <code>max_credit_per_call</code>, <code>resource_url_mismatch</code>)</td><td>nada foi pago; ajustar a política se o valor for esperado</td></tr>
+<tr><td><code>no_supported_requirements</code></td><td>o 402 não oferece nenhuma opção Pix válida</td><td>nada foi pago</td></tr>
+<tr><td><code>payment_timeout</code></td><td>o cliente desistiu de esperar a confirmação</td><td>pagou: repetir depois com <code>details.paymentSignature</code></td></tr>
+<tr><td><code>payer_failed</code></td><td>o pagador lançou exceção</td><td>talvez tenha pago: <code>details.paymentSignature</code> permite retomar</td></tr>
+<tr><td><code>payment_rejected</code></td><td>a API recusou com um motivo que não é um código do p-x402</td><td>ler <code>details.errorReason</code></td></tr>
+</tbody>
+</table></div>
+<h3 id="crédito-pré-pago">Crédito pré-pago <a class="anchor" href="#crédito-pré-pago" aria-hidden="true">#</a></h3>
+<p><code>credit_not_found</code>, <code>credit_insufficient</code>, <code>credit_frozen</code>, <code>credit_expired</code>, <code>credit_proof_invalid</code>, <code>credit_proof_expired</code>, <code>credit_proof_replayed</code>. Significado e tratamento em <a href="/docs/prepaid-credit/#43-new-error-codes"><code>prepaid-credit.md</code></a>.</p>
+<hr />
+<h2 id="regras-do-fluxo">Regras do fluxo <a class="anchor" href="#regras-do-fluxo" aria-hidden="true">#</a></h2>
+<h3 id="verify-handler-settle">Verify, handler, settle <a class="anchor" href="#verify-handler-settle" aria-hidden="true">#</a></h3>
+<p>A API paga faz, nesta ordem:</p>
+<ol>
+<li><code>/verify</code>: todas as verificações, sem gravar nada.</li>
+<li>O handler da rota.</li>
+<li><code>/settle</code>, só se o handler respondeu 2xx.</li>
+</ol>
+<p>Consequências:</p>
+<ul>
+<li><strong>Handler falhou (4xx, 5xx ou exceção):</strong> nada é liquidado. A cobrança continua paga e não usada, e o mesmo <code>PAYMENT-SIGNATURE</code> funciona de novo.</li>
+<li><strong>Handler respondeu 3xx:</strong> não é liquidado, e a API responde <code>500 unexpected_error</code> sem o <code>Location</code>. Senão o redirecionamento entregaria o recurso de graça, uma vez atrás da outra. Rotas pagas entregam com 2xx.</li>
+<li><strong>Resposta em streaming:</strong> o settle acontece quando o handler devolve a <code>Response</code>. Um corpo que falha depois disso já foi liquidado.</li>
+<li><strong>Settle sem resposta:</strong> a API repete o <code>/settle</code> até 2 vezes (erro de rede, timeout ou 5xx) com a mesma <code>Idempotency-Key</code>, e o facilitator devolve o mesmo sucesso. Cada chamada ao facilitator tem 15 s de timeout por padrão.</li>
+</ul>
+<h3 id="settlement_pending"><code>settlement_pending</code> <a class="anchor" href="#settlement_pending" aria-hidden="true">#</a></h3>
+<p>O facilitator só aceita um pagamento quando o PSP, consultado na hora, responde <code>PAID</code>. O webhook só acelera. Respostas do PSP:</p>
+<div class="table"><table>
+<thead>
+<tr><th>Estado no PSP</th><th>Resultado</th></tr>
+</thead>
+<tbody>
+<tr><td><code>PAID</code></td><td>válido, se dentro do prazo de 24 h</td></tr>
+<tr><td><code>PENDING</code> ou desconhecido, antes do vencimento</td><td><code>settlement_pending</code></td></tr>
+<tr><td><code>PENDING</code> ou desconhecido, depois do vencimento</td><td><code>charge_expired</code></td></tr>
+<tr><td><code>EXPIRED</code></td><td><code>charge_expired</code></td></tr>
+<tr><td><code>CANCELLED</code>, <code>FAILED</code></td><td><code>charge_failed</code></td></tr>
+<tr><td><code>UNDER_DISPUTE</code></td><td><code>charge_disputed</code></td></tr>
+<tr><td><code>REFUNDED</code></td><td><code>charge_refunded</code></td></tr>
+<tr><td>erro ao consultar</td><td><code>settlement_pending</code> (um erro nunca conta como pago)</td></tr>
+</tbody>
+</table></div>
+<p>No AbacatePay, só o status <code>PAID</code> conta como pago (<code>packages/psp/src/abacatepay.ts</code>).</p>
+<p>A API também responde <code>settlement_pending</code> quando outra requisição com a mesma cobrança está entre o <code>/verify</code> e o settle: uma trava por cobrança faz o handler rodar uma vez só. A trava vale por processo; com várias instâncias da API, use roteamento fixo por cobrança ou handlers que podem rodar duas vezes.</p>
+<p>O <code>/verify</code> reaproveita por até 1 s uma resposta &quot;não pago&quot; do PSP, para não consultar o PSP a cada repetição.</p>
+<h3 id="replay">Replay <a class="anchor" href="#replay" aria-hidden="true">#</a></h3>
+<p>Cada cobrança libera uma requisição. A marcação de consumo é atômica. Um segundo uso recebe <code>charge_already_consumed</code>. A exceção é o próprio vendedor repetindo o settle com a mesma <code>Idempotency-Key</code>, que recebe o mesmo sucesso, porque a primeira resposta pode ter se perdido.</p>
+<h3 id="validade">Validade <a class="anchor" href="#validade" aria-hidden="true">#</a></h3>
+<ul>
+<li>Uma cobrança vence em <code>maxTimeoutSeconds</code> (300 s por padrão; o facilitator aceita de 1 a 3600 em <code>PX402_CHARGE_TTL_SECONDS</code>, e nunca menos que o mínimo do PSP, 300 no AbacatePay e no mock).</li>
+<li>Não paga até o vencimento: <code>charge_expired</code>. Uma requisição nova gera outra cobrança.</li>
+<li>Paga: pode ser usada até 24 h depois do pagamento, mesmo depois do vencimento. O prazo conta do menor entre o horário de pagamento informado pelo PSP, o horário em que o facilitator viu o pagamento e o vencimento.</li>
+<li>Passadas 24 h do vencimento, o facilitator recusa sem consultar o PSP, para que um <code>PAYMENT-SIGNATURE</code> antigo não o faça chamar o PSP.</li>
+</ul>
+<h3 id="disputa-med-e-estorno">Disputa (MED) e estorno <a class="anchor" href="#disputa-med-e-estorno" aria-hidden="true">#</a></h3>
+<ul>
+<li>O facilitator grava &quot;contestada&quot; ou &quot;estornada&quot; quando o PSP diz <code>UNDER_DISPUTE</code> ou <code>REFUNDED</code>, seja numa consulta, seja depois de um webhook (sempre confirmado com uma consulta nova ao PSP). As marcas nunca são apagadas.</li>
+<li>Uma cobrança contestada ou estornada nunca é consumida: <code>/settle</code> responde <code>charge_disputed</code> ou <code>charge_refunded</code>, mesmo se a marca chegar durante o settle.</li>
+<li>Uma cobrança já consumida que depois é contestada não muda nada: o recurso já foi entregue. O protocolo não devolve dinheiro; estorno é feito no PSP.</li>
+<li>O pagador não é bloqueado.</li>
+</ul>
+<h3 id="limites-de-taxa">Limites de taxa <a class="anchor" href="#limites-de-taxa" aria-hidden="true">#</a></h3>
+<div class="table"><table>
+<thead>
+<tr><th>Onde</th><th>Padrão</th><th>Configuração</th></tr>
+</thead>
+<tbody>
+<tr><td>SDK do vendedor, cobranças por IP do cliente</td><td>10 por minuto (IPv6 contado por /64)</td><td><code>ipRateLimit</code></td></tr>
+<tr><td>Facilitator, cobranças por loja</td><td>60 por minuto</td><td><code>merchantRateLimit</code> em <code>createFacilitator</code></td></tr>
+</tbody>
+</table></div>
+<p>Os dois ficam em memória, por processo. Acima deles, <code>429</code> com <code>Retry-After</code> e nenhuma cobrança criada.</p>
+<hr />
+<h2 id="o-que-o-cliente-confere-antes-de-pagar">O que o cliente confere antes de pagar <a class="anchor" href="#o-que-o-cliente-confere-antes-de-pagar" aria-hidden="true">#</a></h2>
+<p>O <code>wrapFetch</code> (<code>packages/client/src/wrap-fetch.ts</code>) e o cliente Python fazem estas conferências, nesta ordem, antes de chamar o pagador. Qualquer falha lança erro e nada é pago:</p>
+<ol>
+<li>O 402 não veio de um redirecionamento (<code>policy_exceeded</code>, <code>redirected</code>).</li>
+<li>Existe uma entrada Pix válida em <code>accepts</code> (<code>no_supported_requirements</code>).</li>
+<li><code>extra.resourceUrl</code> é igual a <code>resource.url</code> e tem a origem da requisição (<code>policy_exceeded</code>, <code>resource_origin_mismatch</code>).</li>
+<li>A origem está em <code>allowedOrigins</code>, se definido (<code>policy_exceeded</code>, <code>origin_not_allowed</code>).</li>
+<li>O BR Code é válido, não é ambíguo e pede exatamente <code>amount</code> (<code>invalid_payment_requirements</code>). Um BR Code dinâmico (com URL de location) é recusado, a não ser que o pagador declare <code>checksDynamicAmount: true</code>. O <code>simulatePayer</code> pula esta conferência porque nunca paga o BR Code.</li>
+<li><code>amount</code> cabe em <code>maxPerRequest</code> (padrão 1000, R$ 10,00) e <code>spent + amount</code> cabe em <code>maxTotal</code> (padrão 5000, R$ 50,00) (<code>policy_exceeded</code>).</li>
+</ol>
+<p>O valor conta como gasto assim que o pagador é chamado. Depois de pagar:</p>
+<ul>
+<li>o cliente repete com <code>PAYMENT-SIGNATURE</code> e espera <code>max(Retry-After, backoff)</code> a cada <code>settlement_pending</code> (backoff de 0,5 s, dobrando até 5 s);</li>
+<li>nunca segue um redirecionamento com o <code>PAYMENT-SIGNATURE</code>;</li>
+<li>outra recusa lança o código recebido;</li>
+<li>qualquer resposta que não seja 402 (inclusive 5xx) volta para quem chamou.</li>
+</ul>
+<p><strong>Diferenças do Python.</strong> O cliente Python não recusa BR Code dinâmico (o item 5 confere só a validade e o valor da tag 54).</p>
+<p><strong>Quanto tempo espera.</strong> O TypeScript espera até 10 minutos a partir do primeiro envio pago (<code>retry.maxWaitMs</code>), mesmo depois do <code>expiresAt</code>, porque uma cobrança paga vale por 24 h. O Python para no <code>expiresAt</code> da cobrança e lança <code>payment_timeout</code>.</p>
+<p><strong>Retomar.</strong> Mande a mesma requisição com o header <code>PAYMENT-SIGNATURE</code> já preenchido (o do <code>onPayment</code>, ou o <code>details.paymentSignature</code> de um erro). O cliente não paga de novo; só repete.</p>
+
+<p class="meta">Atualizado em 2026-11-30 · <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/protocolo.md">Ver a fonte no GitHub</a> · <a href="/docs/protocolo.md">Markdown</a></p>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span><b>p-x402</b> · <a href="/">p-x402.com</a> · <a href="/docs/">Documentação</a> · <a href="/llms.txt">llms.txt</a></span>
+    <span>Demonstração em sandbox, com dados fictícios. Pix é marca do Banco Central do Brasil.</span>
+  </div>
+</footer>
+</body>
+</html>

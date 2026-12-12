@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Início rápido · p-x402</title>
+<meta name="description" content="Como cobrar por uma rota e como pagar por ela, em TypeScript e em Python. Tudo roda na sua máquina com o PSP mock: nenhuma conta, nenhuma chave, nenhum…">
+<link rel="canonical" href="https://p-x402.com/docs/inicio-rapido/">
+<link rel="alternate" type="text/markdown" href="/docs/inicio-rapido.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://p-x402.com/llms.txt">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#072a2e">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="p-x402">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://p-x402.com/docs/inicio-rapido/">
+<meta property="og:title" content="Início rápido · p-x402">
+<meta property="og:description" content="Como cobrar por uma rota e como pagar por ela, em TypeScript e em Python. Tudo roda na sua máquina com o PSP mock: nenhuma conta, nenhuma chave, nenhum…">
+<meta property="og:image" content="https://p-x402.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/SchibstedGrotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Big Shoulders Display"; src: url("/fonts/BigShouldersDisplay-latin-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Schibsted Grotesk"; src: url("/fonts/SchibstedGrotesk-latin-var.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-latin-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-latin-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+  :root {
+    --field: #072a2e; --field-2: #041c1f; --paper: #eef4f1; --paper-2: #dce7e3;
+    --print: #1b2f31; --print-2: #3a5250; --cyan: #5eebd6; --on-field: #e7f1ee; --on-field-2: #a9c9c4;
+    --paid-text: #0a6b61; --line: rgba(27,47,49,.18);
+    --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+    --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 80px; }
+  body { margin: 0; background: var(--paper); color: var(--print); font: 17px/1.65 var(--sans); }
+  a { color: var(--paid-text); text-underline-offset: 3px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  nav { position: sticky; top: 0; z-index: 10; background: var(--field); color: var(--on-field); }
+  nav .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+  nav a { color: var(--on-field-2); text-decoration: none; font-size: 14.5px; }
+  nav a:hover { color: var(--on-field); }
+  .logo { display: flex; align-items: center; gap: 10px; font: 600 16px var(--mono); color: var(--on-field); margin-right: auto; }
+  .logo b { font: 900 22px/1 var(--display); background: var(--paper); color: var(--field); padding: 3px 6px 2px; }
+  .crumbs { font: 13px var(--mono); color: var(--print-2); margin: 36px 0 0; }
+  .crumbs a { color: inherit; }
+  .agents { font: 13px/1.6 var(--mono); color: var(--print-2); background: var(--paper-2); padding: 10px 14px; margin: 18px 0 0; }
+  .agents a { color: inherit; }
+  article { max-width: 780px; padding: 8px 0 72px; }
+  article h1 { font: 800 clamp(40px, 6vw, 72px)/.95 var(--display); text-transform: uppercase; margin: 28px 0 24px; }
+  article h2 { font: 800 clamp(28px, 3.4vw, 40px)/1 var(--display); text-transform: uppercase; margin: 56px 0 16px; }
+  article h3 { font: 600 21px/1.3 var(--sans); margin: 36px 0 10px; }
+  article h4 { font: 600 17px/1.3 var(--sans); margin: 28px 0 8px; }
+  .anchor { color: var(--print-2); text-decoration: none; opacity: 0; font-weight: 400; }
+  h2:hover .anchor, h3:hover .anchor, h4:hover .anchor, .anchor:focus { opacity: 1; }
+  code { font: .86em var(--mono); background: var(--paper-2); padding: 1px 5px; }
+  pre { background: var(--field-2); color: var(--on-field); padding: 18px 20px; overflow-x: auto; font-size: 14px; line-height: 1.55; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  blockquote { margin: 20px 0; padding: 4px 18px; border-left: 3px solid var(--paid-text); color: var(--print-2); }
+  .table { overflow-x: auto; margin: 20px 0; }
+  table { border-collapse: collapse; font-size: 15px; min-width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; border-bottom: 2px solid var(--print); }
+  .note { font: 13px var(--mono); color: var(--print-2); margin-bottom: 6px; }
+  .meta { font: 13px var(--mono); color: var(--print-2); border-top: 1px solid var(--line); padding-top: 18px; margin-top: 56px; }
+  .meta a { color: inherit; }
+  .index { list-style: none; padding: 0; margin: 32px 0 0; border-top: 1px solid var(--line); }
+  .index li { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .index a { font: 600 20px/1.3 var(--sans); color: var(--print); }
+  .index p { margin: 6px 0 0; color: var(--print-2); }
+  .tag { font: 12px var(--mono); background: var(--paper-2); padding: 1px 6px; margin-left: 8px; vertical-align: middle; }
+  footer { background: var(--field-2); color: var(--on-field-2); font: 12.5px/1.7 var(--mono); padding: 28px 0 44px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 40px; }
+  footer a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--paid-text); outline-offset: 2px; }
+  @media (max-width: 720px) { .wrap { padding: 0 20px; } nav .hide-sm { display: none; } body { font-size: 16px; } }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Início rápido",
+  "description": "Como cobrar por uma rota e como pagar por ela, em TypeScript e em Python. Tudo roda na sua máquina com o PSP mock: nenhuma conta, nenhuma chave, nenhum…",
+  "inLanguage": "pt-BR",
+  "url": "https://p-x402.com/docs/inicio-rapido/",
+  "dateModified": "2026-11-30",
+  "isPartOf": {
+    "@id": "https://p-x402.com/#website"
+  },
+  "about": {
+    "@id": "https://p-x402.com/#software"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "p-x402",
+    "url": "https://p-x402.com/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "p-x402",
+      "item": "https://p-x402.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentação",
+      "item": "https://p-x402.com/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Início rápido",
+      "item": "https://p-x402.com/docs/inicio-rapido/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<nav aria-label="Principal">
+  <div class="wrap">
+    <a class="logo" href="/"><b>402</b>p-x402</a>
+    <a href="/docs/">Documentação</a>
+    <a class="hide-sm" href="https://github.com/IagoDantas/p-x402">GitHub</a>
+    <a class="hide-sm" href="https://p-x402-demo.fly.dev">Demo</a>
+  </div>
+</nav>
+<main class="wrap">
+<p class="crumbs"><a href="/">Início</a> / <a href="/docs/">Documentação</a></p>
+<p class="agents">Para agentes de IA: o índice de tudo está em <a href="/llms.txt">/llms.txt</a>, o texto completo em <a href="/llms-full.txt">/llms-full.txt</a> e esta página em <a href="/docs/inicio-rapido.md">Markdown</a>.</p>
+<article>
+<h1 id="início-rápido">Início rápido</h1>
+<p>Como cobrar por uma rota e como pagar por ela, em TypeScript e em Python. Tudo roda na sua máquina com o PSP mock: nenhuma conta, nenhuma chave, nenhum dinheiro real.</p>
+<p>O que cada header e cada código significa está na <a href="/docs/protocolo/">referência do protocolo</a>. Variáveis e opções do facilitator estão em <a href="/docs/facilitator/">Operar um facilitator</a>.</p>
+<p><strong>Antes de começar</strong></p>
+<ul>
+<li><a href="https://bun.sh">Bun</a> 1.3 ou mais novo.</li>
+<li>Para a parte em Python: Python 3.9 ou mais novo.</li>
+<li>Os pacotes não estão publicados no npm nem no PyPI. Tudo roda a partir de um clone deste repositório:</li>
+</ul>
+<pre><code class="language-bash">git clone https://github.com/IagoDantas/p-x402.git
+</code></pre>
+<pre><code class="language-bash">cd p-x402 &amp;&amp; bun install
+</code></pre>
+<p>As portas usadas abaixo: facilitator em 4020, API em TypeScript em 4021, API em Python em 4022.</p>
+<hr />
+<h2 id="1-suba-um-facilitator-com-o-psp-mock">1. Suba um facilitator com o PSP mock <a class="anchor" href="#1-suba-um-facilitator-com-o-psp-mock" aria-hidden="true">#</a></h2>
+<p>O facilitator é o serviço que fala com o PSP. A API que cobra só conversa com ele. Num terminal:</p>
+<pre><code class="language-bash">PX402_PROVIDER=mock PX402_MERCHANT_TOKEN=tok-local PX402_DEV_SIMULATE=1 PX402_DB_PATH= bun apps/facilitator/src/index.ts
+</code></pre>
+<p>Saída esperada:</p>
+<pre><code>facilitator: PX402_DB_PATH not set; charges are kept in memory only
+facilitator: PX402_DEV_SIMULATE=1, anyone can mark charges as paid
+p-x402 facilitator (mock) on http://localhost:4020
+</code></pre>
+<ul>
+<li><code>PX402_MERCHANT_TOKEN</code> é o segredo que a sua API manda ao facilitator.</li>
+<li><code>PX402_DEV_SIMULATE=1</code> liga a rota que finge um pagamento. Só em desenvolvimento.</li>
+<li>Se você tem um <code>.env</code> na raiz, o Bun o lê; as variáveis da linha de comando valem mais.</li>
+</ul>
+<p>Deixe esse terminal aberto.</p>
+<hr />
+<h2 id="2-vender-em-typescript">2. Vender em TypeScript <a class="anchor" href="#2-vender-em-typescript" aria-hidden="true">#</a></h2>
+<h3 id="proteja-uma-rota">Proteja uma rota <a class="anchor" href="#proteja-uma-rota" aria-hidden="true">#</a></h3>
+<p>Os pacotes resolvem dentro do workspace, então crie o arquivo numa pasta que já depende de <code>@p-x402/server</code> e <code>hono</code>. Salve como <code>apps/demo-server/src/minha-api.ts</code>:</p>
+<pre><code class="language-ts">import { type Px402Variables, pixPaywall } from &quot;@p-x402/server/hono&quot;
+import { Hono } from &quot;hono&quot;
+
+const app = new Hono&lt;{ Variables: Px402Variables }&gt;()
+
+const pix = pixPaywall({
+  facilitatorUrl: process.env.PX402_FACILITATOR_URL ?? &quot;http://localhost:4020&quot;,
+  token: process.env.PX402_MERCHANT_TOKEN ?? &quot;&quot;,
+})
+
+// R$ 5,00 por chamada. O valor é sempre em centavos.
+app.get(&quot;/relatorio&quot;, pix({ amount: &quot;500&quot;, description: &quot;Relatório de vendas&quot; }), (c) =&gt; {
+  const pagamento = c.get(&quot;px402&quot;) // { chargeId, amount }
+  return c.json({ relatorio: &quot;conteúdo pago&quot;, pagoCom: pagamento.chargeId })
+})
+
+export default { port: 4021, fetch: app.fetch }
+</code></pre>
+<p>É um arquivo novo, fora do controle do Git; apague quando terminar. Noutro terminal:</p>
+<pre><code class="language-bash">PX402_MERCHANT_TOKEN=tok-local bun apps/demo-server/src/minha-api.ts
+</code></pre>
+<p>Saída esperada: <code>Started development server: http://localhost:4021</code>.</p>
+<p>Peça a rota sem pagar:</p>
+<pre><code class="language-bash">curl -si localhost:4021/relatorio | head -3
+</code></pre>
+<p>A resposta é <code>HTTP/1.1 402 Payment Required</code> com o header <code>PAYMENT-REQUIRED</code>, que traz a cobrança Pix em base64. Para ver o JSON:</p>
+<pre><code class="language-bash">curl -s localhost:4021/relatorio | bun -e 'console.log(JSON.stringify(JSON.parse(await Bun.stdin.text()), null, 2))'
+</code></pre>
+<p>(O corpo do 402 é o mesmo objeto do header.) O que a rota faz a partir daí:</p>
+<ul>
+<li>sem <code>PAYMENT-SIGNATURE</code>: cria uma cobrança no facilitator e responde <code>402</code>;</li>
+<li>com um <code>PAYMENT-SIGNATURE</code> pago: chama <code>/verify</code>, roda o seu handler e, se ele respondeu 2xx, chama <code>/settle</code> e acrescenta o recibo <code>PAYMENT-RESPONSE</code>;</li>
+<li>se o seu handler falhar, nada é cobrado e o cliente pode repetir com o mesmo pagamento.</li>
+</ul>
+<p>Opções úteis de <code>pixPaywall</code>:</p>
+<div class="table"><table>
+<thead>
+<tr><th>Opção</th><th>Para quê</th></tr>
+</thead>
+<tbody>
+<tr><td><code>publicOrigin</code></td><td>a origem pública (<code>https://api.exemplo.com.br</code>) quando a API está atrás de um proxy; a URL cobrada usa essa origem</td></tr>
+<tr><td><code>getClientIp</code></td><td>como ler o IP do comprador. Fora do Bun, ou atrás de um proxy, é obrigatório para o limite de 10 cobranças por minuto por IP funcionar. Leia só um header que o seu proxy define</td></tr>
+<tr><td><code>ipRateLimit</code></td><td>outro limite por IP</td></tr>
+<tr><td><code>settlementPendingRetryAfterSeconds</code></td><td>o <code>Retry-After</code> de <code>settlement_pending</code> (padrão 2)</td></tr>
+<tr><td><code>facilitatorTimeoutMs</code></td><td>timeout de cada chamada ao facilitator (padrão 15000); um <code>/settle</code> que falha é repetido até 2 vezes</td></tr>
+</tbody>
+</table></div>
+<p>E de cada rota: <code>amount</code> (centavos), <code>description</code> (até 140 caracteres), <code>mimeType</code>, e <code>credit</code> para o <a href="/docs/prepaid-credit/">crédito pré-pago</a>.</p>
+<p><strong>Sem Hono.</strong> O núcleo <code>createPaywall</code> de <code>@p-x402/server</code> recebe um <code>Request</code> e devolve uma resposta pronta ou um resultado &quot;pago&quot; com <code>finalize(response)</code>. O adapter Hono (<code>packages/server/src/hono.ts</code>, cerca de 80 linhas) mostra como ligar a outro framework.</p>
+<h3 id="troque-o-mock-pelo-abacatepay-em-modo-de-teste">Troque o mock pelo AbacatePay em modo de teste <a class="anchor" href="#troque-o-mock-pelo-abacatepay-em-modo-de-teste" aria-hidden="true">#</a></h3>
+<p>Pare o facilitator (Ctrl+C) e suba de novo com a chave de <strong>teste</strong> (<code>abc_dev_…</code>) do AbacatePay. Para a chave não ficar no histórico do shell (zsh):</p>
+<pre><code class="language-bash">read -rs &quot;ABACATEPAY_API_KEY?Chave de teste do AbacatePay: &quot; &amp;&amp; export ABACATEPAY_API_KEY &amp;&amp; echo
+</code></pre>
+<pre><code class="language-bash">PX402_PROVIDER=abacatepay PX402_DEV_SIMULATE=1 PX402_MERCHANT_TOKEN=tok-local PX402_DB_PATH=./p-x402.sqlite bun apps/facilitator/src/index.ts
+</code></pre>
+<p>A API não muda. As cobranças passam a ser criadas no AbacatePay e aparecem no painel em modo de teste. O pagamento continua simulado (<code>simulate-payment</code> do AbacatePay). O cliente vê um ou dois <code>settlement_pending</code>, porque o sandbox leva alguns segundos para marcar <code>PAID</code>. Webhook é opcional: veja <a href="/docs/facilitator/#webhook-do-abacatepay">Operar um facilitator</a>.</p>
+<p>Este passo foi feito pelo time contra o sandbox do AbacatePay e é o modo da demo pública; não foi refeito nesta revisão da documentação.</p>
+<hr />
+<h2 id="3-comprar-em-typescript">3. Comprar em TypeScript <a class="anchor" href="#3-comprar-em-typescript" aria-hidden="true">#</a></h2>
+<p>Salve como <code>apps/demo-client/src/meu-agente.ts</code> (essa pasta já depende de <code>@p-x402/client</code>):</p>
+<pre><code class="language-ts">import { simulatePayer, wrapFetch } from &quot;@p-x402/client&quot;
+
+const pagar = wrapFetch(fetch, {
+  // Em desenvolvimento: pede ao facilitator para marcar a cobrança como paga.
+  payer: simulatePayer({ facilitatorUrl: &quot;http://localhost:4020&quot; }),
+  policy: {
+    maxPerRequest: 1000, // no máximo R$ 10,00 por chamada
+    maxTotal: 5000, // no máximo R$ 50,00 no total
+    allowedOrigins: [&quot;localhost:4021&quot;], // só paga para esta API
+  },
+  onPayment: (e) =&gt; console.log(&quot;pagou&quot;, e.amount, &quot;centavos, cobrança&quot;, e.chargeId),
+})
+
+const resposta = await pagar(&quot;http://localhost:4021/relatorio&quot;)
+console.log(resposta.status, await resposta.json())
+console.log(&quot;recibo:&quot;, resposta.headers.get(&quot;PAYMENT-RESPONSE&quot;))
+console.log(&quot;gasto até agora:&quot;, pagar.spent, &quot;centavos&quot;)
+</code></pre>
+<p>Com o facilitator e a API do passo 2 rodando:</p>
+<pre><code class="language-bash">bun apps/demo-client/src/meu-agente.ts
+</code></pre>
+<p>Saída esperada (o id da cobrança muda):</p>
+<pre><code>pagou 500 centavos, cobrança pix_char_mock_3b5a7ed5_0002
+200 {
+  relatorio: &quot;conteúdo pago&quot;,
+  pagoCom: &quot;pix_char_mock_3b5a7ed5_0002&quot;,
+}
+recibo: eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6InBpeF9jaGFyX21vY2tfM2I1YTdlZDVfMDAwMiIsIm5ldHdvcmsiOiJwaXg6YnIiLCJhbW91bnQiOiI1MDAifQ==
+gasto até agora: 500 centavos
+</code></pre>
+<p><code>pagar</code> é um <code>fetch</code> comum. Quando a resposta é <code>402</code> com uma cobrança Pix, ele confere a política de gasto e o BR Code, chama o pagador, repete a requisição com <code>PAYMENT-SIGNATURE</code> e espera enquanto o PSP não confirma. Quando ele não paga, lança <code>Px402Error</code> com um <code>code</code> estável (por exemplo <code>policy_exceeded</code>, com <code>details.reason</code> igual a <code>max_per_request</code>). A lista completa está na <a href="/docs/protocolo/#c%C3%B3digos-de-erro">referência</a>.</p>
+<p><strong>A política de gasto está sempre ligada.</strong> Sem <code>policy</code>, os limites são R$ 10,00 por chamada e R$ 50,00 no total, para qualquer origem.</p>
+<p><strong>Pagadores.</strong> O pagador é quem move o dinheiro. Existem dois:</p>
+<div class="table"><table>
+<thead>
+<tr><th>Pagador</th><th>O que faz</th></tr>
+</thead>
+<tbody>
+<tr><td><code>simulatePayer({ facilitatorUrl })</code></td><td>chama <code>POST /dev/charges/:id/simulate-payment</code> no facilitator. Só funciona com <code>PX402_DEV_SIMULATE=1</code></td></tr>
+<tr><td><code>terminalPayer({ ask })</code></td><td>mostra o Pix copia e cola e espera a pessoa digitar <code>paguei</code> depois de pagar no app do banco</td></tr>
+</tbody>
+</table></div>
+<p>Um pagador seu é um objeto com <code>pay(cobranca)</code>, que recebe <code>{ chargeId, amount, brCode, expiresAt, resourceUrl }</code> e nunca deve pagar mais que <code>amount</code>. Não existe pagador que pague por API bancária.</p>
+<p><strong>Retomar um pagamento.</strong> <code>onPayment</code> recebe <code>paymentSignature</code>. Se o processo cair depois de pagar, mande a mesma requisição com esse valor no header <code>PAYMENT-SIGNATURE</code>: o <code>wrapFetch</code> não paga de novo, só repete. Uma cobrança paga vale por 24 h.</p>
+<hr />
+<h2 id="4-vender-em-python">4. Vender em Python <a class="anchor" href="#4-vender-em-python" aria-hidden="true">#</a></h2>
+<p>Instale o SDK num ambiente virtual, junto com a FastAPI e o uvicorn. (O extra <code>fastapi</code> do SDK, <code>./sdks/python[fastapi]</code>, instala só o Starlette; com a FastAPI instalada ele não é necessário.)</p>
+<pre><code class="language-bash">python3 -m venv .venv &amp;&amp; . .venv/bin/activate
+</code></pre>
+<pre><code class="language-bash">pip install ./sdks/python fastapi uvicorn
+</code></pre>
+<p>Salve como <code>minha_api.py</code>:</p>
+<pre><code class="language-python">import os
+
+from fastapi import Depends, FastAPI
+
+from px402.server.fastapi import Payment, PixPaywall
+
+app = FastAPI()
+pix = PixPaywall(
+    os.environ.get(&quot;PX402_FACILITATOR_URL&quot;, &quot;http://localhost:4020&quot;),
+    token=os.environ[&quot;PX402_MERCHANT_TOKEN&quot;],
+)
+pix.install(app)  # um middleware (liquida depois do handler) e um exception handler
+
+
+@app.get(&quot;/relatorio&quot;)
+async def relatorio(pagamento: Payment = Depends(pix.require(amount=500, description=&quot;Relatório de vendas&quot;))):
+    return {&quot;relatorio&quot;: &quot;conteúdo pago&quot;, &quot;pagoCom&quot;: pagamento.charge_id}
+</code></pre>
+<p>Com o facilitator do passo 1 rodando:</p>
+<pre><code class="language-bash">PX402_MERCHANT_TOKEN=tok-local uvicorn minha_api:app --port 4022
+</code></pre>
+<p><code>curl -si localhost:4022/relatorio</code> responde <code>402</code>. O comportamento é o do SDK TypeScript, com o mesmo facilitator. Diferenças estão na <a href="/docs/protocolo/#respostas-da-api-paga">referência</a>. Atrás de um proxy, passe <code>public_origin=&quot;https://api.exemplo.com.br&quot;</code> e <code>client_ip=</code> com uma função que lê o header do seu proxy. Outras opções de <code>PixPaywall</code> (repassadas a <code>px402.server.Paywall</code>): <code>ip_rate_limit</code> como <code>(quantidade, segundos)</code>, padrão <code>(10, 60)</code>; <code>facilitator_timeout</code> em segundos, padrão 15; <code>http_client</code> para um <code>httpx.AsyncClient</code> seu.</p>
+<p>O SDK Python não tem crédito pré-pago.</p>
+<hr />
+<h2 id="5-comprar-em-python">5. Comprar em Python <a class="anchor" href="#5-comprar-em-python" aria-hidden="true">#</a></h2>
+<p>No mesmo ambiente virtual, salve como <code>comprar.py</code>:</p>
+<pre><code class="language-python">import px402
+
+pagador = px402.SimulatePayer(&quot;http://localhost:4020&quot;)  # só em desenvolvimento
+politica = px402.SpendingPolicy(
+    max_per_request=1000,  # R$ 10,00 por chamada
+    max_total=5000,  # R$ 50,00 no total
+    allowed_origins=[&quot;localhost:4021&quot;],
+)
+
+with px402.Px402Client(pagador, policy=politica) as cliente:
+    resposta = cliente.get(&quot;http://localhost:4021/relatorio&quot;)
+    print(resposta.status_code, resposta.json())
+    recibo = px402.decode_settlement_response(resposta.headers[&quot;PAYMENT-RESPONSE&quot;])
+    print(&quot;recibo:&quot;, recibo.success, recibo.transaction, recibo.amount)
+    print(&quot;gasto:&quot;, cliente.spent, &quot;centavos&quot;)
+</code></pre>
+<pre><code class="language-bash">python comprar.py
+</code></pre>
+<p>Saída esperada (o id muda):</p>
+<pre><code>200 {'relatorio': 'conteúdo pago', 'pagoCom': 'pix_char_mock_3b5a7ed5_0003'}
+recibo: True pix_char_mock_3b5a7ed5_0003 500
+gasto: 500 centavos
+</code></pre>
+<p>Para comprar da API em Python, troque as duas ocorrências de <code>localhost:4021</code> por <code>localhost:4022</code>.</p>
+<ul>
+<li><code>Px402Client</code> é um <code>httpx.Client</code>. Existe também <code>AsyncPx402Client</code>, e os transports <code>Px402Transport</code> e <code>AsyncPx402Transport</code> para pôr num cliente <code>httpx</code> que você já tem.</li>
+<li>Pagadores: <code>SimulatePayer</code> e <code>TerminalPayer</code> (que mostra o copia e cola e espera Enter; <code>n</code> cancela, diferente do <code>paguei</code> do TypeScript). Um pagador seu é um objeto com <code>pay(charge)</code> (e, no assíncrono, opcionalmente <code>async apay(charge)</code>).</li>
+<li>Quando não paga, lança <code>px402.Px402Error</code> com <code>code</code>, <code>reason</code> e <code>details</code>, com os mesmos códigos do TypeScript.</li>
+</ul>
+<p>Mais exemplos: <a href="/docs/python-sdk/"><code>sdks/python/README.md</code></a> e <code>sdks/python/examples/</code>.</p>
+<hr />
+<h2 id="para-ver-tudo-de-uma-vez">Para ver tudo de uma vez <a class="anchor" href="#para-ver-tudo-de-uma-vez" aria-hidden="true">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr><th>Comando</th><th>O que mostra</th></tr>
+</thead>
+<tbody>
+<tr><td><code>bun run demo:local</code></td><td>facilitator, API e comprador num processo só, imprimindo cada header</td></tr>
+<tr><td><code>bun run demo:credit</code></td><td>crédito pré-pago: um depósito de R$ 20,00 paga 400 chamadas de R$ 0,05</td></tr>
+<tr><td><code>bun run interop</code></td><td>cliente e API em Python e TypeScript, nas três combinações</td></tr>
+<tr><td><code>bun run demo:web</code></td><td>a demo da página pública, em http://localhost:4030</td></tr>
+</tbody>
+</table></div>
+
+<p class="meta">Atualizado em 2026-11-30 · <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/inicio-rapido.md">Ver a fonte no GitHub</a> · <a href="/docs/inicio-rapido.md">Markdown</a></p>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span><b>p-x402</b> · <a href="/">p-x402.com</a> · <a href="/docs/">Documentação</a> · <a href="/llms.txt">llms.txt</a></span>
+    <span>Demonstração em sandbox, com dados fictícios. Pix é marca do Banco Central do Brasil.</span>
+  </div>
+</footer>
+</body>
+</html>

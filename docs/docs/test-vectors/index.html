@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>p-x402 test vectors · p-x402</title>
+<meta name="description" content="Language-neutral cases that pin down the p-x402 wire protocol (x402 v2, scheme exact, network pix:br, asset BRL). They are generated from the TypeScript…">
+<link rel="canonical" href="https://p-x402.com/docs/test-vectors/">
+<link rel="alternate" type="text/markdown" href="/docs/test-vectors.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://p-x402.com/llms.txt">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#072a2e">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="p-x402">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://p-x402.com/docs/test-vectors/">
+<meta property="og:title" content="p-x402 test vectors · p-x402">
+<meta property="og:description" content="Language-neutral cases that pin down the p-x402 wire protocol (x402 v2, scheme exact, network pix:br, asset BRL). They are generated from the TypeScript…">
+<meta property="og:image" content="https://p-x402.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/SchibstedGrotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Big Shoulders Display"; src: url("/fonts/BigShouldersDisplay-latin-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Schibsted Grotesk"; src: url("/fonts/SchibstedGrotesk-latin-var.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-latin-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-latin-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+  :root {
+    --field: #072a2e; --field-2: #041c1f; --paper: #eef4f1; --paper-2: #dce7e3;
+    --print: #1b2f31; --print-2: #3a5250; --cyan: #5eebd6; --on-field: #e7f1ee; --on-field-2: #a9c9c4;
+    --paid-text: #0a6b61; --line: rgba(27,47,49,.18);
+    --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+    --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 80px; }
+  body { margin: 0; background: var(--paper); color: var(--print); font: 17px/1.65 var(--sans); }
+  a { color: var(--paid-text); text-underline-offset: 3px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  nav { position: sticky; top: 0; z-index: 10; background: var(--field); color: var(--on-field); }
+  nav .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+  nav a { color: var(--on-field-2); text-decoration: none; font-size: 14.5px; }
+  nav a:hover { color: var(--on-field); }
+  .logo { display: flex; align-items: center; gap: 10px; font: 600 16px var(--mono); color: var(--on-field); margin-right: auto; }
+  .logo b { font: 900 22px/1 var(--display); background: var(--paper); color: var(--field); padding: 3px 6px 2px; }
+  .crumbs { font: 13px var(--mono); color: var(--print-2); margin: 36px 0 0; }
+  .crumbs a { color: inherit; }
+  .agents { font: 13px/1.6 var(--mono); color: var(--print-2); background: var(--paper-2); padding: 10px 14px; margin: 18px 0 0; }
+  .agents a { color: inherit; }
+  article { max-width: 780px; padding: 8px 0 72px; }
+  article h1 { font: 800 clamp(40px, 6vw, 72px)/.95 var(--display); text-transform: uppercase; margin: 28px 0 24px; }
+  article h2 { font: 800 clamp(28px, 3.4vw, 40px)/1 var(--display); text-transform: uppercase; margin: 56px 0 16px; }
+  article h3 { font: 600 21px/1.3 var(--sans); margin: 36px 0 10px; }
+  article h4 { font: 600 17px/1.3 var(--sans); margin: 28px 0 8px; }
+  .anchor { color: var(--print-2); text-decoration: none; opacity: 0; font-weight: 400; }
+  h2:hover .anchor, h3:hover .anchor, h4:hover .anchor, .anchor:focus { opacity: 1; }
+  code { font: .86em var(--mono); background: var(--paper-2); padding: 1px 5px; }
+  pre { background: var(--field-2); color: var(--on-field); padding: 18px 20px; overflow-x: auto; font-size: 14px; line-height: 1.55; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  blockquote { margin: 20px 0; padding: 4px 18px; border-left: 3px solid var(--paid-text); color: var(--print-2); }
+  .table { overflow-x: auto; margin: 20px 0; }
+  table { border-collapse: collapse; font-size: 15px; min-width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; border-bottom: 2px solid var(--print); }
+  .note { font: 13px var(--mono); color: var(--print-2); margin-bottom: 6px; }
+  .meta { font: 13px var(--mono); color: var(--print-2); border-top: 1px solid var(--line); padding-top: 18px; margin-top: 56px; }
+  .meta a { color: inherit; }
+  .index { list-style: none; padding: 0; margin: 32px 0 0; border-top: 1px solid var(--line); }
+  .index li { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .index a { font: 600 20px/1.3 var(--sans); color: var(--print); }
+  .index p { margin: 6px 0 0; color: var(--print-2); }
+  .tag { font: 12px var(--mono); background: var(--paper-2); padding: 1px 6px; margin-left: 8px; vertical-align: middle; }
+  footer { background: var(--field-2); color: var(--on-field-2); font: 12.5px/1.7 var(--mono); padding: 28px 0 44px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 40px; }
+  footer a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--paid-text); outline-offset: 2px; }
+  @media (max-width: 720px) { .wrap { padding: 0 20px; } nav .hide-sm { display: none; } body { font-size: 16px; } }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "p-x402 test vectors",
+  "description": "Language-neutral cases that pin down the p-x402 wire protocol (x402 v2, scheme exact, network pix:br, asset BRL). They are generated from the TypeScript…",
+  "inLanguage": "en",
+  "url": "https://p-x402.com/docs/test-vectors/",
+  "dateModified": "2026-11-30",
+  "isPartOf": {
+    "@id": "https://p-x402.com/#website"
+  },
+  "about": {
+    "@id": "https://p-x402.com/#software"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "p-x402",
+    "url": "https://p-x402.com/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "p-x402",
+      "item": "https://p-x402.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentação",
+      "item": "https://p-x402.com/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "p-x402 test vectors",
+      "item": "https://p-x402.com/docs/test-vectors/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="/"><b>402</b>p-x402</a>
+    <a href="/docs/">Documentation</a>
+    <a class="hide-sm" href="https://github.com/IagoDantas/p-x402">GitHub</a>
+    <a class="hide-sm" href="https://p-x402-demo.fly.dev">Demo</a>
+  </div>
+</nav>
+<main class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/docs/">Documentation</a></p>
+<p class="agents">For AI agents: the index of everything is at <a href="/llms.txt">/llms.txt</a>, the full text at <a href="/llms-full.txt">/llms-full.txt</a>, and this page as <a href="/docs/test-vectors.md">Markdown</a>.</p>
+<article>
+<h1 id="p-x402-test-vectors">p-x402 test vectors</h1>
+<p>Language-neutral cases that pin down the p-x402 wire protocol (x402 v2, scheme <code>exact</code>, network
+<code>pix:br</code>, asset <code>BRL</code>). They are generated from the TypeScript reference implementation, so an SDK
+in another language that passes them speaks the same protocol as <code>packages/core</code>,
+<code>packages/client</code>, <code>packages/server</code> and the facilitator.</p>
+<pre><code class="language-bash">bun run vectors          # regenerate the JSON files from the TypeScript code
+bun test spec            # check the committed files and replay every vector against the code
+</code></pre>
+<p><code>vectors.test.ts</code> fails when a committed file differs from what <code>generate.ts</code> produces (someone
+changed the protocol without regenerating) and when any vector disagrees with the implementation.
+The JSON files are generated: never edit them by hand.</p>
+<h2 id="files">Files <a class="anchor" href="#files" aria-hidden="true">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr><th>File</th><th>Cases</th><th>What it pins down</th></tr>
+</thead>
+<tbody>
+<tr><td><code>header-codec.json</code></td><td>21</td><td><code>PAYMENT-REQUIRED</code>, <code>PAYMENT-SIGNATURE</code>, <code>PAYMENT-RESPONSE</code>: decoded object ↔ exact header string, plus decoder edge cases</td></tr>
+<tr><td><code>validation.json</code></td><td>43</td><td>valid and invalid <code>PaymentRequired</code>, <code>PaymentRequirements</code>, <code>PaymentPayload</code>, <code>SettlementResponse</code>, with the error code for each invalid one</td></tr>
+<tr><td><code>requirement-matching.json</code></td><td>17</td><td>(accepted, required) pairs: match, or the mismatch code and field</td></tr>
+<tr><td><code>client-transcripts.json</code></td><td>15</td><td>request/response transcripts a client replays: payment, retries, refusals, spending policy</td></tr>
+<tr><td><code>error-codes.json</code></td><td>40 codes</td><td>every stable error code, its group and a one-line meaning</td></tr>
+<tr><td><code>paywall-transcripts.json</code></td><td>25</td><td>the server SDK core against a scripted facilitator: charge creation, per-IP cap, verify → handler → settle, settle retries, locks, refusals</td></tr>
+<tr><td><code>credit/credit-proof.json</code></td><td>25</td><td>scheme <code>credit</code>: the signed 8-line message, Ed25519 signatures from a fixed seed, <code>creditId</code>, tampered proofs, and <code>POST /credit/settle</code> bodies that fail the schema</td></tr>
+</tbody>
+</table></div>
+<p><code>credit/</code> is a subdirectory on purpose: the Python SDK does not support credit yet and does not
+consume these files (its suite checks that it consumes every top-level <code>*.json</code>).</p>
+<p>Every file is one JSON object:</p>
+<pre><code class="language-json">{
+  &quot;$comment&quot;: &quot;Generated by ... Do not edit.&quot;,
+  &quot;formatVersion&quot;: 1,
+  &quot;area&quot;: &quot;header-codec&quot;,
+  &quot;format&quot;: { &quot;...&quot;: &quot;rules for this area, in prose&quot; },
+  &quot;cases&quot;: [{ &quot;id&quot;: &quot;payment-required/basic&quot;, &quot;description&quot;: &quot;...&quot;, &quot;...&quot;: &quot;inputs&quot;, &quot;expected&quot;: {} }]
+}
+</code></pre>
+<p><code>id</code>s are stable: a case keeps its id when its content is regenerated, and a removed id is never
+reused. <code>formatVersion</code> changes only when the shape of the files changes. All ids, timestamps,
+amounts, Pix keys and names are fixed and fictitious (<code>api.example.com</code>, <code>loja-exemplo</code>, a made-up
+random Pix key); nothing is real personal data.</p>
+<h2 id="how-to-consume-them">How to consume them <a class="anchor" href="#how-to-consume-them" aria-hidden="true">#</a></h2>
+<p>Load the files with an order-preserving JSON parser (Python's <code>json</code> keeps key order). Run one test
+per case, named by <code>id</code>.</p>
+<h3 id="header-codecjson">header-codec.json <a class="anchor" href="#header-codecjson" aria-hidden="true">#</a></h3>
+<p>The header value is standard base64 (RFC 4648 section 4, alphabet <code>A-Z a-z 0-9 + /</code>, padded with
+<code>=</code>) of the UTF-8 bytes of the compact JSON of the object.</p>
+<ul>
+<li><code>direction: &quot;both&quot;</code>: check <code>encode(decoded) == encoded</code> byte for byte, and
+<code>decode(encoded) == decoded</code>. <code>json</code> is the exact JSON text between the two, and <code>padding</code> is how
+many <code>=</code> the header ends with (cases cover 0, 1 and 2).</li>
+<li><code>direction: &quot;decode&quot;</code>: decode <code>encoded</code> (or <code>encodedRepeat.char</code> repeated <code>encodedRepeat.count</code>
+times) and compare with <code>expected</code>: either <code>{ok: true, decoded}</code> or <code>{ok: false, errorCode}</code>. The
+only decode error code is <code>invalid_header</code>.</li>
+</ul>
+<p>Getting the bytes identical takes three things a JSON library may not do by default:</p>
+<ol>
+<li><strong>No whitespace</strong>: separators <code>,</code> and <code>:</code> (Python: <code>separators=(&quot;,&quot;, &quot;:&quot;)</code>).</li>
+<li><strong>Raw UTF-8, not <code>\uXXXX</code></strong>: <code>&quot;Relatório&quot;</code> is written as the bytes <code>c3 b3</code>
+(Python: <code>ensure_ascii=False</code>). <code>/</code> is not escaped.</li>
+<li><strong>Key order</strong>: keys in the order of the vector's <code>decoded</code> object. The reference decoder returns
+objects in schema order (<code>x402Version, error, resource, accepts, extensions</code>;
+<code>scheme, network, amount, asset, payTo, maxTimeoutSeconds, extra</code>; <code>url, description, mimeType</code>;
+<code>success, errorReason, payer, transaction, network, amount, extensions</code>) and drops unknown keys,
+while keys inside <code>extra</code>, <code>payload</code> and <code>extensions</code> keep the order they arrived in. See
+<code>decode/key-order-and-unknown-keys</code>. A client that re-encodes a requirements object it received
+(as the retry's <code>accepted</code>) should keep it in this order so its <code>PAYMENT-SIGNATURE</code> is
+byte-identical to the transcripts. Receivers never depend on key order.</li>
+</ol>
+<p>The decoder is lenient in two ways that SDKs should copy: it trims surrounding whitespace and it
+accepts missing padding. It refuses the URL-safe alphabet, invalid UTF-8, and anything longer than
+<code>format.maxHeaderLength</code> (16384) characters after trimming.</p>
+<h3 id="validationjson">validation.json <a class="anchor" href="#validationjson" aria-hidden="true">#</a></h3>
+<p>Each case has <code>type</code>, <code>value</code> and <code>expected</code>: <code>{valid: true}</code> or <code>{valid: false, errorCode}</code>. The code
+is the one the reference returns where that object is checked (also in <code>format.types</code>):</p>
+<ul>
+<li><code>PaymentRequired</code>, <code>SettlementResponse</code>: decoding the header on the client. Any failure is
+<code>invalid_header</code>.</li>
+<li><code>PaymentPayload</code>: the paywall reading <code>PAYMENT-SIGNATURE</code> (HTTP 400, body <code>{&quot;error&quot;: code}</code>).
+Not a <code>PaymentPayload</code> is <code>invalid_header</code>; a <code>PaymentPayload</code> that is not a p-x402 Pix payload
+(<code>payload.chargeId</code> missing, <code>accepted</code> not Pix) is <code>invalid_payload</code>.</li>
+<li><code>PaymentRequirements</code>: checked against the p-x402 Pix profile by the facilitator's <code>/verify</code> and
+<code>/settle</code>. Not x402 requirements at all is <code>invalid_payload</code>; another scheme or network is
+<code>unsupported_scheme</code> / <code>unsupported_network</code>; any other Pix profile failure is
+<code>invalid_payment_requirements</code>.</li>
+</ul>
+<p>An SDK can apply the same split: its generic x402 model, then its Pix model.</p>
+<h3 id="requirement-matchingjson">requirement-matching.json <a class="anchor" href="#requirement-matchingjson" aria-hidden="true">#</a></h3>
+<p><code>expected</code> is the result of <code>matchPixRequirements(accepted, required)</code>: <code>{ok: true}</code> or
+<code>{ok: false, reason, field}</code>. <code>accepted</code> is what the client put in <code>PAYMENT-SIGNATURE</code>, <code>required</code>
+is what the server requires now. Order of checks (first difference wins): <code>amount</code>
+(<code>amount_mismatch</code>), <code>payTo</code> (<code>pay_to_mismatch</code>), <code>scheme</code>, <code>network</code>, <code>asset</code>, <code>maxTimeoutSeconds</code>
+(<code>requirements_mismatch</code>), <code>extra.resourceUrl</code> (<code>resource_mismatch</code>), then every key of
+<code>required.extra</code> except <code>chargeId</code>, <code>brCode</code>, <code>brCodeBase64</code> and <code>expiresAt</code>
+(<code>requirements_mismatch</code>). A missing <code>extra.assetTransferMethod</code> counts as <code>pix-charge</code>; keys only in
+<code>accepted.extra</code> are ignored. Amounts compare as strings.</p>
+<h3 id="client-transcriptsjson">client-transcripts.json <a class="anchor" href="#client-transcriptsjson" aria-hidden="true">#</a></h3>
+<p>Each case configures one client (<code>client.policy</code>, <code>client.retry</code>, <code>client.clockStart</code>, a payer that
+pays the BR Code) and makes one or more <code>calls</code> in order, sharing its spending total. For each call:</p>
+<ol>
+<li>Make <code>request</code> (method, URL, headers set by the caller, such as a <code>payment-signature</code> to resume).</li>
+<li>Serve <code>exchanges[i].response</code> to the client's i-th HTTP request, and assert that the request it
+sent equals <code>exchanges[i].request</code> (method, URL and every header; names are lowercase, compare them
+case-insensitively). A response with <code>redirected: true</code> and <code>url</code> stands for a redirect the HTTP
+library already followed.</li>
+<li>Compare what the payer was asked to pay (<code>payments</code>), how long the client slept (<code>sleepsMs</code>; the
+client's clock starts at <code>clockStart</code> and moves only by its own sleeps), the result (<code>outcome</code>)
+and the spending total after the call (<code>spentAfter</code>, centavos).</li>
+</ol>
+<p><code>outcome</code> is <code>{type: &quot;response&quot;, status, body}</code> or <code>{type: &quot;error&quot;, code, reason?}</code>, where <code>reason</code>
+is the detail for <code>policy_exceeded</code> (<code>max_per_request</code>, <code>max_total</code>, <code>origin_not_allowed</code>,
+<code>redirected</code>, <code>resource_origin_mismatch</code>) and BR Code refusals (<code>brcode_amount_mismatch</code>).</p>
+<p>The rules the transcripts encode:</p>
+<ul>
+<li>Only a 402 with a <code>PAYMENT-REQUIRED</code> header is a challenge; anything else is returned as is.</li>
+<li>Checks happen before paying, in this order: the 402 was not reached through a redirect, a valid
+Pix option exists, its <code>resourceUrl</code> equals <code>resource.url</code> and has the request's origin, the origin
+is allowed, the BR Code's amount (tag 54) equals <code>amount</code>, <code>amount &lt;= maxPerRequest</code>,
+<code>spent + amount &lt;= maxTotal</code>. The amount counts as spent as soon as the payer is called.</li>
+<li>The retry is the same request plus <code>PAYMENT-SIGNATURE: base64(JSON{x402Version: 2, resource, accepted, payload: {chargeId}})</code>, where <code>resource</code> is the challenge's resource and <code>accepted</code> the
+chosen option as decoded.</li>
+<li>On <code>402</code> with <code>PAYMENT-RESPONSE</code> <code>errorReason: settlement_pending</code> the client sleeps
+<code>max(Retry-After in ms, backoff)</code> and retries; backoff starts at <code>initialDelayMs</code> and is multiplied
+by <code>factor</code> after each wait, up to <code>maxDelayMs</code>.</li>
+<li>Any other <code>errorReason</code> that is a p-x402 code ends the call with that code; an unknown one ends
+it with <code>payment_rejected</code>.</li>
+</ul>
+<h3 id="error-codesjson">error-codes.json <a class="anchor" href="#error-codesjson" aria-hidden="true">#</a></h3>
+<p><code>codes</code> lists every stable code with its <code>group</code> (<code>protocol</code>, <code>verify-settle</code>, <code>infrastructure</code>,
+<code>webhook</code>, <code>client</code>, <code>credit</code>) and meaning. <code>client</code> codes are raised by the client and never sent on the
+wire. Codes are never renamed; an SDK should treat an unknown <code>errorReason</code> as <code>payment_rejected</code>.</p>
+<h3 id="paywall-transcriptsjson">paywall-transcripts.json <a class="anchor" href="#paywall-transcriptsjson" aria-hidden="true">#</a></h3>
+<p>For server SDKs. Each case builds one paywall from <code>config</code> (facilitator URL, merchant token, a
+fixed <code>clock</code>, optional <code>ipRateLimit</code> and <code>publicOrigin</code>) and runs <code>steps</code> in order against a
+facilitator stub:</p>
+<ul>
+<li>A <code>request</code> step hands the paywall <code>request</code> (method, URL, headers, <code>clientIp</code> for the per-IP
+cap) and <code>route</code> (<code>amount</code> in centavos, optional <code>description</code>, <code>mimeType</code>, <code>resource</code>).</li>
+<li><code>facilitator</code> lists every request the paywall sends during the step, in order, with the answer to
+serve. Compare method, URL, headers (lowercase names; ignore what your HTTP library adds on its
+own, such as <code>host</code> and <code>content-length</code>) and the exact JSON body text. The <code>/settle</code>
+Idempotency-Key is a random UUID, written as <code>&lt;uuid&gt;</code>; it must stay the same across the retries
+of one settle. <code>{network: true}</code> stands for a transport error.</li>
+<li><code>outcome</code> is <code>{type: &quot;response&quot;, response}</code> when the paywall answered by itself, or
+<code>{type: &quot;paid&quot;, chargeId, amount, handler, response?}</code> when it verified the payment: hand
+<code>handler</code> (the route's output) to finalize and compare its result with <code>response</code>. <code>handler: &quot;throws&quot;</code> means the route raised (release without settling); <code>&quot;hold&quot;</code> means finalize runs later in
+a <code>finalize</code> step, which is how the in-process lock on a charge is tested.</li>
+<li>Responses compare status, every header (lowercase names) and the exact body text.</li>
+</ul>
+<h3 id="creditcredit-proofjson">credit/credit-proof.json <a class="anchor" href="#creditcredit-proofjson" aria-hidden="true">#</a></h3>
+<p>For anything that signs or verifies credit proofs (docs/prepaid-credit.md sections 3.4 and 3.6).
+The message is 8 lines joined by <code>\n</code> with no trailing newline: <code>p-x402-credit-v1</code>, the uppercase
+method, <code>origin + pathname + search</code> of the request URL, <code>payTo</code>, <code>maxAmount</code>, the deposit
+<code>chargeId</code> (empty for a voucher), the timestamp in unix seconds and the nonce. Keys, signatures and
+nonces are base64url without padding. <code>format.seed</code> gives the key: the 32 bytes <code>0x00..0x1f</code>
+imported as PKCS#8. Ed25519 is deterministic, so signatures compare byte for byte.</p>
+<ul>
+<li><code>message/*</code>: <code>creditProofMessage(fields)</code> equals <code>expected.message</code>; <code>expected.messageBase64</code> is
+the standard base64 of its UTF-8 bytes.</li>
+<li><code>sign/*</code>: the seed's public key is <code>expected.publicKey</code>, and signing <code>fields</code> gives
+<code>expected.signature</code>.</li>
+<li><code>credit-id/*</code>: <code>&quot;cr_&quot; + base64url(SHA-256(merchantId + &quot;\n&quot; + publicKey))</code>.</li>
+<li><code>verify/*</code>: verifying <code>signature</code> over <code>fields</code> with <code>publicKey</code> gives <code>expected.valid</code>. Each
+<code>verify/tampered-*</code> case changes one signed field and must be <code>false</code>.</li>
+<li><code>payload/*</code>: a <code>POST /credit/settle</code> body whose versions are 2. <code>expected</code> is <code>{ok: true}</code>, or
+<code>{ok: false, errorCode: &quot;invalid_payload&quot;}</code> when it fails the schema (the facilitator answers
+400).</li>
+</ul>
+<h2 id="not-covered-on-purpose">Not covered (on purpose) <a class="anchor" href="#not-covered-on-purpose" aria-hidden="true">#</a></h2>
+<ul>
+<li><strong>Facilitator HTTP API</strong> (<code>/pix/charges</code>, <code>/verify</code>, <code>/settle</code>, <code>/supported</code>, webhooks): SDKs
+talk to the facilitator through the server SDK; vectors for it belong with an OpenAPI export.</li>
+<li><strong>Server behaviour against a real facilitator</strong>: <code>paywall-transcripts.json</code> covers the paywall
+core against a scripted facilitator; the facilitator's own decisions are not vectors.</li>
+<li><strong>BR Code parsing</strong> beyond the amount check in <code>client/br-code-amount-mismatch</code> (CRC, nested EMV
+templates, dynamic codes).</li>
+<li><strong>Timeouts</strong>: giving up on <code>settlement_pending</code> (<code>payment_timeout</code>) depends on the charge's
+<code>expiresAt</code> or a maximum wait, which is being changed (see below). No transcript waits that long.</li>
+<li><strong>Concurrency</strong>: two calls racing for the spending total.</li>
+<li><strong>Payer failures</strong> (<code>payer_failed</code>) and redirects of the paid retry.</li>
+<li><strong>JSON Schema / OpenAPI</strong>: not exported here.</li>
+</ul>
+<h2 id="pending-changes-that-will-move-vectors">Pending changes that will move vectors <a class="anchor" href="#pending-changes-that-will-move-vectors" aria-hidden="true">#</a></h2>
+<p>When this was written, PR #3 (<code>claude/quality-pass-833158</code>) was open against <code>mvp-round-trip</code>.
+Every vector here passes both with and without it. Once it is merged, <code>bun run vectors</code> will add two
+error codes (<code>method_not_payable</code>, <code>webhook_retry</code>; their meanings are already in the generator),
+and the PR's other client changes (refusing dynamic BR Codes, a maximum settlement wait instead of
+<code>expiresAt</code>, refusing redirects of the paid retry, origin checks when resuming) can get transcripts
+of their own.</p>
+
+<p class="meta">Updated 2026-11-30 · <a href="https://github.com/IagoDantas/p-x402/blob/main/spec/test-vectors/README.md">View the source on GitHub</a> · <a href="/docs/test-vectors.md">Markdown</a></p>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span><b>p-x402</b> · <a href="/">p-x402.com</a> · <a href="/docs/">Documentation</a> · <a href="/llms.txt">llms.txt</a></span>
+    <span>Sandbox demo with fictitious data. Pix is a trademark of Banco Central do Brasil.</span>
+  </div>
+</footer>
+</body>
+</html>

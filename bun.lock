@@ -56,6 +56,9 @@
         "zod": "4.6.7",
       },
     },
+    "apps/site": {
+      "name": "@p-x402/site",
+    },
     "examples/interop": {
       "name": "@p-x402/interop",
       "version": "0.0.0",
@@ -281,6 +284,8 @@
     "@p-x402/psp": ["@p-x402/psp@workspace:packages/psp"],
 
     "@p-x402/server": ["@p-x402/server@workspace:packages/server"],
+
+    "@p-x402/site": ["@p-x402/site@workspace:apps/site"],
 
     "@p-x402/test-vectors": ["@p-x402/test-vectors@workspace:spec/test-vectors"],
 

@@ -1,0 +1,1546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prepaid credit: scheme credit on pix:br · p-x402</title>
+<meta name="description" content="One Pix deposit to one seller, then many calls debited from a ledger at the facilitator, each with a signed voucher and no new Pix. It exists because a…">
+<link rel="canonical" href="https://p-x402.com/docs/prepaid-credit/">
+<link rel="alternate" type="text/markdown" href="/docs/prepaid-credit.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://p-x402.com/llms.txt">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#072a2e">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="p-x402">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://p-x402.com/docs/prepaid-credit/">
+<meta property="og:title" content="Prepaid credit: scheme credit on pix:br · p-x402">
+<meta property="og:description" content="One Pix deposit to one seller, then many calls debited from a ledger at the facilitator, each with a signed voucher and no new Pix. It exists because a…">
+<meta property="og:image" content="https://p-x402.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/SchibstedGrotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Big Shoulders Display"; src: url("/fonts/BigShouldersDisplay-latin-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Schibsted Grotesk"; src: url("/fonts/SchibstedGrotesk-latin-var.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-latin-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-latin-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+  :root {
+    --field: #072a2e; --field-2: #041c1f; --paper: #eef4f1; --paper-2: #dce7e3;
+    --print: #1b2f31; --print-2: #3a5250; --cyan: #5eebd6; --on-field: #e7f1ee; --on-field-2: #a9c9c4;
+    --paid-text: #0a6b61; --line: rgba(27,47,49,.18);
+    --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+    --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 80px; }
+  body { margin: 0; background: var(--paper); color: var(--print); font: 17px/1.65 var(--sans); }
+  a { color: var(--paid-text); text-underline-offset: 3px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  nav { position: sticky; top: 0; z-index: 10; background: var(--field); color: var(--on-field); }
+  nav .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+  nav a { color: var(--on-field-2); text-decoration: none; font-size: 14.5px; }
+  nav a:hover { color: var(--on-field); }
+  .logo { display: flex; align-items: center; gap: 10px; font: 600 16px var(--mono); color: var(--on-field); margin-right: auto; }
+  .logo b { font: 900 22px/1 var(--display); background: var(--paper); color: var(--field); padding: 3px 6px 2px; }
+  .crumbs { font: 13px var(--mono); color: var(--print-2); margin: 36px 0 0; }
+  .crumbs a { color: inherit; }
+  .agents { font: 13px/1.6 var(--mono); color: var(--print-2); background: var(--paper-2); padding: 10px 14px; margin: 18px 0 0; }
+  .agents a { color: inherit; }
+  article { max-width: 780px; padding: 8px 0 72px; }
+  article h1 { font: 800 clamp(40px, 6vw, 72px)/.95 var(--display); text-transform: uppercase; margin: 28px 0 24px; }
+  article h2 { font: 800 clamp(28px, 3.4vw, 40px)/1 var(--display); text-transform: uppercase; margin: 56px 0 16px; }
+  article h3 { font: 600 21px/1.3 var(--sans); margin: 36px 0 10px; }
+  article h4 { font: 600 17px/1.3 var(--sans); margin: 28px 0 8px; }
+  .anchor { color: var(--print-2); text-decoration: none; opacity: 0; font-weight: 400; }
+  h2:hover .anchor, h3:hover .anchor, h4:hover .anchor, .anchor:focus { opacity: 1; }
+  code { font: .86em var(--mono); background: var(--paper-2); padding: 1px 5px; }
+  pre { background: var(--field-2); color: var(--on-field); padding: 18px 20px; overflow-x: auto; font-size: 14px; line-height: 1.55; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  blockquote { margin: 20px 0; padding: 4px 18px; border-left: 3px solid var(--paid-text); color: var(--print-2); }
+  .table { overflow-x: auto; margin: 20px 0; }
+  table { border-collapse: collapse; font-size: 15px; min-width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; border-bottom: 2px solid var(--print); }
+  .note { font: 13px var(--mono); color: var(--print-2); margin-bottom: 6px; }
+  .meta { font: 13px var(--mono); color: var(--print-2); border-top: 1px solid var(--line); padding-top: 18px; margin-top: 56px; }
+  .meta a { color: inherit; }
+  .index { list-style: none; padding: 0; margin: 32px 0 0; border-top: 1px solid var(--line); }
+  .index li { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .index a { font: 600 20px/1.3 var(--sans); color: var(--print); }
+  .index p { margin: 6px 0 0; color: var(--print-2); }
+  .tag { font: 12px var(--mono); background: var(--paper-2); padding: 1px 6px; margin-left: 8px; vertical-align: middle; }
+  footer { background: var(--field-2); color: var(--on-field-2); font: 12.5px/1.7 var(--mono); padding: 28px 0 44px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 40px; }
+  footer a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--paid-text); outline-offset: 2px; }
+  @media (max-width: 720px) { .wrap { padding: 0 20px; } nav .hide-sm { display: none; } body { font-size: 16px; } }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Prepaid credit: scheme credit on pix:br",
+  "description": "One Pix deposit to one seller, then many calls debited from a ledger at the facilitator, each with a signed voucher and no new Pix. It exists because a…",
+  "inLanguage": "en",
+  "url": "https://p-x402.com/docs/prepaid-credit/",
+  "dateModified": "2026-11-30",
+  "isPartOf": {
+    "@id": "https://p-x402.com/#website"
+  },
+  "about": {
+    "@id": "https://p-x402.com/#software"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "p-x402",
+    "url": "https://p-x402.com/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "p-x402",
+      "item": "https://p-x402.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentação",
+      "item": "https://p-x402.com/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Prepaid credit: scheme credit on pix:br",
+      "item": "https://p-x402.com/docs/prepaid-credit/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="/"><b>402</b>p-x402</a>
+    <a href="/docs/">Documentation</a>
+    <a class="hide-sm" href="https://github.com/IagoDantas/p-x402">GitHub</a>
+    <a class="hide-sm" href="https://p-x402-demo.fly.dev">Demo</a>
+  </div>
+</nav>
+<main class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/docs/">Documentation</a></p>
+<p class="agents">For AI agents: the index of everything is at <a href="/llms.txt">/llms.txt</a>, the full text at <a href="/llms-full.txt">/llms-full.txt</a>, and this page as <a href="/docs/prepaid-credit.md">Markdown</a>.</p>
+<article>
+<h1 id="prepaid-credit-scheme-credit-on-pixbr">Prepaid credit: scheme <code>credit</code> on <code>pix:br</code></h1>
+<p>One Pix deposit to one seller, then many calls debited from a ledger at the facilitator, each with a signed voucher and no new Pix. It exists because a Pix costs the seller a fixed fee (AbacatePay: R$ 0,80, minimum charge R$ 1,00), so per-call Pix does not work for calls of a few centavos.</p>
+<p>This file is in English because it is the build contract: code comments, tests and the test vectors cite its numbered sections (3.3, 3.4, 3.5, 5, 10, 13, 14). The first part is the guide; sections 1 to 17 are the contract. For the per-call protocol, see <a href="/docs/protocolo/"><code>protocolo.md</code></a>; for the facilitator, <a href="/docs/facilitator/"><code>facilitator.md</code></a>.</p>
+<ul>
+<li><a href="#status">Status</a></li>
+<li><a href="#turning-it-on">Turning it on</a></li>
+<li><a href="#what-goes-over-the-wire">What goes over the wire</a></li>
+<li><a href="#error-codes">Error codes</a></li>
+<li><a href="#limits-of-this-version">Limits of this version</a></li>
+<li><a href="#1-overview-and-principle">The contract</a></li>
+</ul>
+<h2 id="status">Status <a class="anchor" href="#status" aria-hidden="true">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Built</td><td>TypeScript only: <code>packages/core</code> (schemas, Ed25519 proofs), <code>apps/facilitator</code> (ledger, <code>/credit/*</code>), <code>packages/server</code> (credit routes), <code>packages/client</code> (<code>wrapFetch</code> with <code>credit</code>).</td></tr>
+<tr><td>Verified</td><td>Unit, regression and end-to-end tests against the in-memory mock PSP (section 15), the credit test vectors, <code>bun run demo:credit</code>, and the &quot;Crédito pré-pago&quot; tab of the public demo (https://p-x402-demo.fly.dev/#credito), which runs against AbacatePay in test mode with simulated deposits (<code>DEMO_CREDIT=on</code>, see <a href="https://github.com/IagoDantas/p-x402/blob/main/apps/demo-web/README.md"><code>apps/demo-web/README.md</code></a>).</td></tr>
+<tr><td>Not verified</td><td>With real money. No credit deposit has been paid with real money.</td></tr>
+<tr><td>Not built</td><td>Credit in the Python SDK (its client skips <code>credit</code> entries and pays the per-call entry when one is offered; its server has no credit routes).</td></tr>
+<tr><td>Off by default</td><td>In all three places below. When none is set, no credit code runs and the per-call flow is unchanged.</td></tr>
+</tbody>
+</table></div>
+<p>The code follows this file. The few places where it adds to or narrows the contract are marked <strong>Implementation note</strong>.</p>
+<h2 id="turning-it-on">Turning it on <a class="anchor" href="#turning-it-on" aria-hidden="true">#</a></h2>
+<p>It has to be on in all three places.</p>
+<p><strong>Facilitator.</strong> <code>PX402_CREDIT=1</code> for the standalone app, or <code>credit: {}</code> in <code>createFacilitator</code>. The store must implement <code>CreditLedger</code>; both <code>memoryStore()</code> and <code>bunSqliteStore()</code> do.</p>
+<pre><code class="language-ts">createFacilitator({ provider, store: bunSqliteStore(&quot;p-x402.sqlite&quot;), merchants, credit: {} })
+</code></pre>
+<p><strong>Seller.</strong> Add <code>credit</code> to the route. The price is per call; <code>deposit</code> is the amount of each deposit and top-up, and must be at least the price.</p>
+<pre><code class="language-ts">// R$ 0,05 per call, deposits of R$ 20,00
+app.get(&quot;/cotacao&quot;, pix({ amount: 5, description: &quot;Cotação de ativos&quot;, credit: { deposit: 2000 } }), (c) =&gt; {
+  const payment = c.get(&quot;px402&quot;) // { chargeId: &lt;debit id&gt;, amount: &quot;5&quot;, credit: { creditId, balance, expiresAt } }
+  return c.json({ ok: true, balance: payment.credit?.balance })
+})
+</code></pre>
+<p>With <code>credit: { deposit, perCall: true }</code> the 402 also offers the per-call <code>exact</code> Pix, so a client without credit can still pay. That only works when the price is at least the PSP minimum (R$ 1,00), and it creates two PSP charges per 402. <code>route.resource</code> is not allowed on a credit route.</p>
+<p><strong>Buyer.</strong> Add <code>credit</code> to <code>wrapFetch</code>. <code>credit: {}</code> is enough.</p>
+<pre><code class="language-ts">const paidFetch = wrapFetch(fetch, {
+  payer,
+  credit: { onReceipt: (e) =&gt; console.log(&quot;balance&quot;, e.balance, &quot;centavos&quot;) },
+  policy: { maxDeposit: 2000, maxCreditPerCall: 10, maxTotal: 5000, allowedOrigins: [&quot;api.example.com&quot;] },
+})
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr><th>Policy field</th><th>Default</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>maxDeposit</code></td><td>2000</td><td>the largest deposit or top-up the client pays</td></tr>
+<tr><td><code>maxCreditPerCall</code></td><td>100</td><td>the most one call may debit; signed into every proof as <code>maxAmount</code></td></tr>
+<tr><td><code>maxTotal</code></td><td>5000</td><td>deposits count toward it; debits do not</td></tr>
+</tbody>
+</table></div>
+<p>To see it run, in one process with the mock PSP:</p>
+<pre><code class="language-bash">bun run demo:credit
+</code></pre>
+<p>It deposits R$ 20,00, makes 400 calls at R$ 0,05 with the balance falling to zero, gets a <code>402 credit_insufficient</code> on call 401 and tops up the same credit, shows a replayed voucher refused, and prints the ledger. It exits 1 if any number is off.</p>
+<h2 id="what-goes-over-the-wire">What goes over the wire <a class="anchor" href="#what-goes-over-the-wire" aria-hidden="true">#</a></h2>
+<p>Summary; the exact rules are in sections 3 and 5.</p>
+<ul>
+<li><strong>The 402</strong> has an <code>accepts</code> entry with <code>scheme: &quot;credit&quot;</code>, <code>amount</code> = price per call, and <code>extra.deposit</code> = a complete per-call Pix requirement for the deposit charge (section 3.1).</li>
+<li><strong>A deposit attempt</strong> sends <code>PAYMENT-SIGNATURE</code> with <code>payload.type: &quot;deposit&quot;</code>, the client's Ed25519 public key, the deposit <code>chargeId</code>, <code>maxAmount</code>, <code>timestamp</code>, <code>nonce</code> and a signature (section 3.3).</li>
+<li><strong>A voucher</strong> (every later call) sends <code>payload.type: &quot;voucher&quot;</code> with the same fields minus <code>chargeId</code>, on the first attempt, with no 402 first.</li>
+<li><strong>The signature</strong> covers 8 lines: domain, method, URL, <code>payTo</code>, <code>maxAmount</code>, <code>chargeId</code> (empty for a voucher), timestamp, nonce (section 3.4).</li>
+<li><strong>The receipt</strong> on the 200 is the usual <code>PAYMENT-RESPONSE</code>, with <code>transaction</code> = the debit id and the credit state in <code>extensions.credit.info</code> (section 3.5).</li>
+<li><strong>The facilitator</strong> adds <code>POST /credit/settle</code>, <code>POST /credit/reverse</code> and <code>GET /credit/:creditId</code> (section 5). <code>/verify</code> and <code>/settle</code> do not change.</li>
+<li><strong>Order:</strong> debit first, then the handler. If the handler answers anything but 2xx or throws, the server reverses the debit (section 8). A deposit is never reversed.</li>
+</ul>
+<h2 id="error-codes">Error codes <a class="anchor" href="#error-codes" aria-hidden="true">#</a></h2>
+<p>Seven codes, in group <code>credit</code> of <a href="https://github.com/IagoDantas/p-x402/blob/main/spec/test-vectors/error-codes.json"><code>error-codes.json</code></a>. The 402 for the first three carries a new deposit offer.</p>
+<div class="table"><table>
+<thead>
+<tr><th>Code</th><th>Meaning</th><th>What the client does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>credit_not_found</code></td><td>no credit for this key at this merchant</td><td>deposit (the 402 has the offer)</td></tr>
+<tr><td><code>credit_insufficient</code></td><td>balance below the price</td><td>top up with the same key</td></tr>
+<tr><td><code>credit_expired</code></td><td>no deposit in the last 30 days</td><td>deposit again with the same key; the old balance comes back</td></tr>
+<tr><td><code>credit_frozen</code></td><td>a deposit of this credit is disputed or refunded</td><td>the credit cannot be spent; the client starts over with a new key</td></tr>
+<tr><td><code>credit_proof_invalid</code></td><td>the signature does not verify</td><td>sign again over the exact request; do not retry as is</td></tr>
+<tr><td><code>credit_proof_expired</code></td><td>the timestamp is more than 60 s from the facilitator's clock</td><td>fix the clock and sign again</td></tr>
+<tr><td><code>credit_proof_replayed</code></td><td>this nonce was already used, or its debit was voided</td><td>sign again with a new nonce</td></tr>
+</tbody>
+</table></div>
+<p>The client handles all of these itself (section 13.4); a caller sees them only as a thrown <code>Px402Error</code> when it cannot recover.</p>
+<h2 id="limits-of-this-version">Limits of this version <a class="anchor" href="#limits-of-this-version" aria-hidden="true">#</a></h2>
+<ul>
+<li><strong>The client key lives in memory only.</strong> If the process ends, the remaining balance cannot be spent. The loss is bounded by <code>maxDeposit</code>.</li>
+<li><strong>No refund of unused balance through the protocol.</strong> The money is already in the seller's PSP account; any refund happens off-protocol.</li>
+<li><strong>Credit expires 30 days after the last deposit.</strong> A new deposit with the same key revives it.</li>
+<li><strong>The client clock must be within 60 s of the facilitator's.</strong></li>
+<li><strong>A failed reversal, or a server crash between the debit and the response, costs the client at most one call's price.</strong> The seller never loses.</li>
+<li><strong>One seller per credit.</strong> A key at another seller is a different credit.</li>
+<li><strong>Only the method and URL are signed</strong>, not the request body. TLS is assumed.</li>
+<li><strong>Never run with real money.</strong> See <a href="#status">Status</a>.</li>
+</ul>
+<p>The full list is in section 17.</p>
+<hr />
+<h2 id="1-overview-and-principle">1. Overview and principle <a class="anchor" href="#1-overview-and-principle" aria-hidden="true">#</a></h2>
+<p><strong>The problem.</strong> Receiving a Pix costs the seller a fixed fee of about R$ 0,80, and the PSP minimum charge is R$ 1,00. Below a few reais per call, per-call Pix does not make sense.</p>
+<p><strong>Prepaid credit</strong> works like this:</p>
+<ul>
+<li>The buyer pays <strong>one</strong> Pix deposit (for example R$ 20,00) to <strong>one</strong> seller.</li>
+<li>Each later call debits the route price (for example R$ 0,05) from a ledger the facilitator keeps.</li>
+<li>No new Pix is made per call.</li>
+</ul>
+<p><strong>Principles. Each one is enforced, not just documented.</strong></p>
+<ol>
+<li><strong>Money never passes through p-x402.</strong>
+<ul>
+<li>The deposit is an ordinary Pix charge created through the existing <code>POST /pix/charges</code>.</li>
+<li>The PSP pays it into the seller's own account, exactly like a per-call payment.</li>
+<li>The ledger only records how much service this seller still owes this buyer.</li>
+</ul>
+</li>
+<li><strong>One seller only.</strong> A credit belongs to a pair <code>(merchantId, publicKey)</code>.
+<ul>
+<li>There is no pooled balance, no transfer between sellers and no payout.</li>
+<li>There is no refund through the protocol.</li>
+</ul>
+</li>
+<li><strong>The key is the credential.</strong>
+<ul>
+<li>The client creates an Ed25519 key pair with WebCrypto, one per seller origin.</li>
+<li>Every call carries a fresh signature over method, URL, payee, price cap, time and a single-use nonce.</li>
+<li>The <code>creditId</code> in receipts is a public identifier and cannot spend anything.</li>
+</ul>
+</li>
+<li><strong>The facilitator is the only authority</strong> for money checks and cryptographic checks. The server SDK reshapes requests and decides whether the handler runs. The client enforces its own spending policy.</li>
+</ol>
+<h3 id="lifecycle">Lifecycle <a class="anchor" href="#lifecycle" aria-hidden="true">#</a></h3>
+<pre><code>1. GET /cotacao                     -&gt; 402  accepts:[credit{amount:&quot;5&quot;, extra.deposit: exact Pix R$20,00}]
+2. client pays the deposit Pix
+   GET /cotacao + PAYMENT-SIGNATURE{payload.type:&quot;deposit&quot;, chargeId, publicKey, proof}
+        server -&gt; POST /credit/settle   (one transaction: consume charge, +2000 deposit, -5 debit)
+        server -&gt; handler -&gt; 200 + PAYMENT-RESPONSE{amount:&quot;5&quot;, balance:&quot;1995&quot;}
+3. GET /cotacao + PAYMENT-SIGNATURE{payload.type:&quot;voucher&quot;, publicKey, proof}   (no 402 first)
+        server -&gt; POST /credit/settle (debit -5) -&gt; handler -&gt; 200 + receipt
+4. balance &lt; price                  -&gt; 402 error:&quot;credit_insufficient&quot; + a new deposit offer
+   client deposits again with the SAME key -&gt; the same credit, the balance adds up
+</code></pre>
+<hr />
+<h2 id="2-decisions-at-a-glance">2. Decisions at a glance <a class="anchor" href="#2-decisions-at-a-glance" aria-hidden="true">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr><th>Question</th><th>Decision</th><th>Why</th></tr>
+</thead>
+<tbody>
+<tr><td>Scheme</td><td>A new scheme, <code>&quot;credit&quot;</code>, on network <code>&quot;pix:br&quot;</code>.</td><td>It follows x402 <code>batch-settlement</code>'s capital-backed model: a deposit, then a signed voucher per request. It does not take that name, because nothing is escrowed and nothing is redeemed later: the money is already with the seller. Old clients skip it, because <code>pickPix</code> and Python's <code>_pick_pix</code> only parse <code>exact</code>.</td></tr>
+<tr><td>Where the offer goes</td><td>An <code>accepts[]</code> entry. <code>amount</code> is the per-call price. <code>extra.deposit</code> holds a complete Pix <code>exact</code> requirement for the deposit charge.</td><td>Scheme data belongs in <code>accepts[].extra</code> (x402 v2). The server copies the deposit straight from the <code>/pix/charges</code> answer. The client reuses its BR Code and resource checks on it. The facilitator runs the unchanged <code>runChecks()</code> on it.</td></tr>
+<tr><td>Flow</td><td><code>extra.paymentFlow: &quot;upfront&quot;</code>: debit, then handler, then a compensating reversal if the handler fails.</td><td>The handler never runs unpaid, even under 100 concurrent calls. In the v2 spec, <code>upfront</code> means &quot;settle before the resource&quot;.</td></tr>
+<tr><td>Credential</td><td><code>payload.publicKey</code>: the raw Ed25519 public key in base64url. A credit is <code>(merchant, publicKey)</code>.</td><td>A top-up binds to the same credit by construction. There is no token to steal.</td></tr>
+<tr><td>Proof</td><td>Ed25519 over an 8-line canonical string (section 3.4). Each attempt has a new <code>timestamp</code> and <code>nonce</code>.</td><td>It covers method, URL, payee, price cap, deposit charge, time and a single-use id.</td></tr>
+<tr><td>Price cap</td><td>The client signs <code>maxAmount</code> from its policy. The facilitator debits the route price only when that price is at most <code>maxAmount</code>.</td><td>The upto-style cap means the seller can never charge more than the client allowed.</td></tr>
+<tr><td>Receipt</td><td>The standard <code>SettlementResponse</code>. <code>transaction</code> is the debit entry id, <code>amount</code> is the amount debited, and the credit state goes in <code>extensions.credit.info</code>.</td><td>v2 <code>SettlementResponse</code> has <code>extensions</code> and no <code>extra</code>. The existing decoder and schema stay as they are. batch-settlement requires a non-empty commitment id, which the debit id provides.</td></tr>
+<tr><td>Endpoints</td><td>New <code>POST /credit/settle</code>, <code>POST /credit/reverse</code> and <code>GET /credit/:creditId</code>. <code>/verify</code> and <code>/settle</code> are not touched.</td><td>The per-call code path is not modified.</td></tr>
+<tr><td>Ledger</td><td>Append-only entries. There is no balance column: balance is <code>SUM(amount)</code>. A debit is one conditional <code>INSERT … SELECT</code>.</td><td>&quot;balance = sum of entries&quot; holds by definition, and there is one write to reason about.</td></tr>
+<tr><td>Freeze</td><td>Derived. A credit is frozen when any of its deposit charges has <code>disputed_at</code> or <code>refunded_at</code> set.</td><td>Those flags are already written by webhooks and by <code>applyState</code>, so there is no new state to keep in sync.</td></tr>
+<tr><td>Expiry</td><td>30 days after the last deposit. A new deposit revives the credit and its balance.</td><td>This bounds the facilitator's obligations. The money is already with the seller.</td></tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="3-wire-format">3. Wire format <a class="anchor" href="#3-wire-format" aria-hidden="true">#</a></h2>
+<p>All example values use the following fixtures. The keys and signatures in them are real and are reproduced in the vectors (section 16).</p>
+<ul>
+<li>Merchant id <code>loja1</code>, <code>payTo</code> <code>loja-exemplo</code>, origin <code>https://api.example.com</code>.</li>
+<li>Route <code>GET /cotacao</code> at 5 centavos, with a deposit of 2000.</li>
+<li>The Ed25519 seed is bytes <code>0x00…0x1f</code>.</li>
+<li><code>brCode</code> values are shortened with <code>…</code>.</li>
+</ul>
+<h3 id="31-the-402-offer-payment-required">3.1 The 402 offer (<code>PAYMENT-REQUIRED</code>) <a class="anchor" href="#31-the-402-offer-payment-required" aria-hidden="true">#</a></h3>
+<p>The server sends this when a request reaches a credit route with no <code>PAYMENT-SIGNATURE</code>. The JSON body of the 402 and the header carry the same object.</p>
+<pre><code class="language-json">{
+  &quot;x402Version&quot;: 2,
+  &quot;error&quot;: &quot;payment_required&quot;,
+  &quot;resource&quot;: {
+    &quot;url&quot;: &quot;https://api.example.com/cotacao?ativo=PETR4&quot;,
+    &quot;description&quot;: &quot;Cotação de ativos&quot;,
+    &quot;mimeType&quot;: &quot;application/json&quot;
+  },
+  &quot;accepts&quot;: [
+    {
+      &quot;scheme&quot;: &quot;credit&quot;,
+      &quot;network&quot;: &quot;pix:br&quot;,
+      &quot;amount&quot;: &quot;5&quot;,
+      &quot;asset&quot;: &quot;BRL&quot;,
+      &quot;payTo&quot;: &quot;loja-exemplo&quot;,
+      &quot;maxTimeoutSeconds&quot;: 300,
+      &quot;extra&quot;: {
+        &quot;paymentFlow&quot;: &quot;upfront&quot;,
+        &quot;resourceUrl&quot;: &quot;https://api.example.com/cotacao?ativo=PETR4&quot;,
+        &quot;deposit&quot;: {
+          &quot;scheme&quot;: &quot;exact&quot;,
+          &quot;network&quot;: &quot;pix:br&quot;,
+          &quot;amount&quot;: &quot;2000&quot;,
+          &quot;asset&quot;: &quot;BRL&quot;,
+          &quot;payTo&quot;: &quot;loja-exemplo&quot;,
+          &quot;maxTimeoutSeconds&quot;: 300,
+          &quot;extra&quot;: {
+            &quot;paymentFlow&quot;: &quot;upfront&quot;,
+            &quot;assetTransferMethod&quot;: &quot;pix-charge&quot;,
+            &quot;provider&quot;: &quot;mock&quot;,
+            &quot;resourceUrl&quot;: &quot;https://api.example.com/&quot;,
+            &quot;chargeId&quot;: &quot;pix_char_mock_0001&quot;,
+            &quot;brCode&quot;: &quot;00020101021226…6304A1B2&quot;,
+            &quot;expiresAt&quot;: &quot;2026-11-30T12:05:00.000Z&quot;
+          }
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+<p>Rules:</p>
+<ul>
+<li><code>accepts</code> holds the <code>credit</code> entry. When the route sets <code>credit.perCall: true</code>, the per-call <code>exact</code> entry comes <strong>first</strong>, exactly as <code>createCharge</code> builds it today, and the credit entry follows.</li>
+<li><strong>Key order</strong> in the credit entry is <code>scheme, network, amount, asset, payTo, maxTimeoutSeconds, extra</code>. In <code>extra</code> it is <code>paymentFlow, resourceUrl, deposit</code>.</li>
+<li><code>payTo</code> and <code>maxTimeoutSeconds</code> on the credit entry are copied from the deposit requirement.</li>
+<li><strong><code>extra.deposit.extra.resourceUrl</code> is the origin root</strong>, <code>new URL(&quot;/&quot;, resourceUrl).href</code>.
+<ul>
+<li>A deposit buys credit at the seller, not one resource.</li>
+<li>So a deposit that was paid but whose request failed can be presented again on any credit route of that origin, <strong>whatever that route's own <code>credit.deposit</code></strong>: the server takes the presented deposit's <code>amount</code> (section 7.2), and the facilitator checks it against its charge record.</li>
+</ul>
+</li>
+<li>The deposit charge is created through <code>POST /pix/charges</code> with body <code>{resource:{url:&lt;origin root&gt;}, amount:&lt;deposit&gt;, description:&lt;credit.description ?? &quot;Crédito pré-pago&quot;&gt;}</code>.</li>
+<li><strong>The per-IP limiter is taken once per 402</strong>, even when two charges are created.</li>
+</ul>
+<h3 id="32-the-top-up-402">3.2 The top-up 402 <a class="anchor" href="#32-the-top-up-402" aria-hidden="true">#</a></h3>
+<p>The server sends a top-up offer when <code>/credit/settle</code> refuses with <code>credit_insufficient</code>, <code>credit_expired</code> or <code>credit_not_found</code>:</p>
+<ul>
+<li>The same shape as 3.1, with <code>&quot;error&quot;: &quot;credit_insufficient&quot;</code> (or the other reason) and a <strong>new</strong> deposit charge.</li>
+<li>A failing <code>PAYMENT-RESPONSE</code>, which carries the current credit state whenever the credit exists:</li>
+</ul>
+<pre><code class="language-json">{
+  &quot;success&quot;: false,
+  &quot;errorReason&quot;: &quot;credit_insufficient&quot;,
+  &quot;transaction&quot;: &quot;&quot;,
+  &quot;network&quot;: &quot;pix:br&quot;,
+  &quot;extensions&quot;: { &quot;credit&quot;: { &quot;info&quot;: {
+    &quot;creditId&quot;: &quot;cr_KnyhRle_c3kkZH-iB6w7NG3CVi0EjXjRwyEBrzoFp9M&quot;,
+    &quot;balance&quot;: &quot;0&quot;,
+    &quot;expiresAt&quot;: &quot;2026-12-30T12:00:00.000Z&quot;
+  } } }
+}
+</code></pre>
+<h3 id="33-payment-signature">3.3 <code>PAYMENT-SIGNATURE</code> <a class="anchor" href="#33-payment-signature" aria-hidden="true">#</a></h3>
+<p><strong>Deposit.</strong> This opens credit or tops it up, and also pays for this same call. <code>accepted</code> is the credit offer <strong>verbatim</strong>, including <code>extra.deposit</code>.</p>
+<pre><code class="language-json">{
+  &quot;x402Version&quot;: 2,
+  &quot;resource&quot;: { &quot;url&quot;: &quot;https://api.example.com/cotacao?ativo=PETR4&quot;, &quot;description&quot;: &quot;Cotação de ativos&quot;, &quot;mimeType&quot;: &quot;application/json&quot; },
+  &quot;accepted&quot;: { &quot;scheme&quot;: &quot;credit&quot;, &quot;network&quot;: &quot;pix:br&quot;, &quot;amount&quot;: &quot;5&quot;, &quot;asset&quot;: &quot;BRL&quot;, &quot;payTo&quot;: &quot;loja-exemplo&quot;, &quot;maxTimeoutSeconds&quot;: 300,
+    &quot;extra&quot;: { &quot;paymentFlow&quot;: &quot;upfront&quot;, &quot;resourceUrl&quot;: &quot;https://api.example.com/cotacao?ativo=PETR4&quot;, &quot;deposit&quot;: { &quot;…&quot;: &quot;as offered&quot; } } },
+  &quot;payload&quot;: {
+    &quot;type&quot;: &quot;deposit&quot;,
+    &quot;publicKey&quot;: &quot;A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg&quot;,
+    &quot;chargeId&quot;: &quot;pix_char_mock_0001&quot;,
+    &quot;maxAmount&quot;: &quot;100&quot;,
+    &quot;timestamp&quot;: 1796040000,
+    &quot;nonce&quot;: &quot;q8Zr3Kx0VbN1sT6wYpL2dA&quot;,
+    &quot;signature&quot;: &quot;RfI1CCe8mDgKH0S5MXMCHZhQD9YzMnTE2QdK80q89bnYuvG-Qb7bhBjqdF2yWo1HYCY0lfUvfEbH7rrS11hKCQ&quot;
+  }
+}
+</code></pre>
+<p><strong>Voucher.</strong> This debits a later call. It is sent on the first attempt, with no 402 round trip.</p>
+<ul>
+<li><code>accepted</code> is the cached credit entry for this route <strong>without</strong> <code>extra.deposit</code>.</li>
+<li>Its <code>extra.resourceUrl</code> is the canonical URL of the current request.</li>
+</ul>
+<pre><code class="language-json">{
+  &quot;x402Version&quot;: 2,
+  &quot;accepted&quot;: { &quot;scheme&quot;: &quot;credit&quot;, &quot;network&quot;: &quot;pix:br&quot;, &quot;amount&quot;: &quot;5&quot;, &quot;asset&quot;: &quot;BRL&quot;, &quot;payTo&quot;: &quot;loja-exemplo&quot;, &quot;maxTimeoutSeconds&quot;: 300,
+    &quot;extra&quot;: { &quot;paymentFlow&quot;: &quot;upfront&quot;, &quot;resourceUrl&quot;: &quot;https://api.example.com/cotacao?ativo=VALE3&quot; } },
+  &quot;payload&quot;: {
+    &quot;type&quot;: &quot;voucher&quot;,
+    &quot;publicKey&quot;: &quot;A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg&quot;,
+    &quot;maxAmount&quot;: &quot;100&quot;,
+    &quot;timestamp&quot;: 1796040007,
+    &quot;nonce&quot;: &quot;Hc4m9TQe2LwX7aZpB0kR1g&quot;,
+    &quot;signature&quot;: &quot;3fL1-imAWorsUcsDcVjLpwXpnbH0SwaTTK5407i1BTQxKpBwQzGpkkC2-F8xJ4eSww0gkPObWJwnaZ6kAUzrDA&quot;
+  }
+}
+</code></pre>
+<p><strong>Payload key order:</strong> <code>type, publicKey, chargeId (deposit only), maxAmount, timestamp, nonce, signature</code>. The payload object is <strong>strict</strong>: an unknown key makes it invalid.</p>
+<h3 id="34-the-canonical-string-that-is-signed">3.4 The canonical string that is signed <a class="anchor" href="#34-the-canonical-string-that-is-signed" aria-hidden="true">#</a></h3>
+<p>The signature is Ed25519 (WebCrypto <code>{name:&quot;Ed25519&quot;}</code>) over the UTF-8 bytes of these <strong>8 lines</strong>, joined by <code>&quot;\n&quot;</code>, with no trailing newline:</p>
+<pre><code>p-x402-credit-v1
+&lt;METHOD&gt;
+&lt;url&gt;
+&lt;payTo&gt;
+&lt;maxAmount&gt;
+&lt;chargeId, or the empty string for a voucher&gt;
+&lt;timestamp&gt;
+&lt;nonce&gt;
+</code></pre>
+<p>For example, the deposit above signs:</p>
+<pre><code>p-x402-credit-v1
+GET
+https://api.example.com/cotacao?ativo=PETR4
+loja-exemplo
+100
+pix_char_mock_0001
+1796040000
+q8Zr3Kx0VbN1sT6wYpL2dA
+</code></pre>
+<p>The voucher above signs the same layout, with URL <code>…?ativo=VALE3</code>, an empty 6th line, timestamp <code>1796040007</code> and nonce <code>Hc4m9TQe2LwX7aZpB0kR1g</code>.</p>
+<p><strong>Who supplies each field to the verifier.</strong> The facilitator rebuilds the string from <strong>server-owned</strong> values whenever one exists:</p>
+<div class="table"><table>
+<thead>
+<tr><th>Line</th><th>Signer (client)</th><th>Verifier (facilitator)</th></tr>
+</thead>
+<tbody>
+<tr><td>METHOD</td><td><code>request.method.toUpperCase()</code></td><td><code>body.method</code>, which the server SDK sets</td></tr>
+<tr><td>url</td><td><code>canonicalRequestUrl(request.url)</code>, which is <code>u.origin + u.pathname + u.search</code></td><td><code>paymentRequirements.extra.resourceUrl</code>, from the server SDK's existing <code>resourceUrlFor()</code></td></tr>
+<tr><td>payTo</td><td><code>offer.payTo</code></td><td><code>paymentRequirements.payTo</code>, after checking it equals the merchant's <code>payTo</code></td></tr>
+<tr><td>maxAmount</td><td><code>policy.maxCreditPerCall</code></td><td><code>payload.maxAmount</code></td></tr>
+<tr><td>chargeId</td><td>the deposit charge id, or <code>&quot;&quot;</code></td><td><code>payload.chargeId ?? &quot;&quot;</code>, after checking it equals <code>paymentRequirements.extra.deposit.extra.chargeId</code></td></tr>
+<tr><td>timestamp, nonce</td><td>the client's own values</td><td><code>payload.timestamp</code>, <code>payload.nonce</code></td></tr>
+</tbody>
+</table></div>
+<p><strong>The URLs on both sides agree.</strong></p>
+<ul>
+<li>On a credit route the server puts <code>canonicalRequestUrl(resourceUrlFor(request))</code> in the offer and in <code>paymentRequirements.extra.resourceUrl</code>: the same origin + pathname + search form the client signs. So a URL ending in a bare <code>?</code> agrees too.</li>
+<li>They agree whenever <code>publicOrigin</code> is set, or when the server sees the URL the client used.</li>
+<li><strong>The client checks this before it pays.</strong> If the offer's <code>extra.resourceUrl</code> is not <code>canonicalRequestUrl(request.url)</code> (for example a proxy that rewrites the path), no proof could ever verify. The client then takes the per-call <code>exact</code> entry if there is one, and otherwise throws <code>policy_exceeded</code> with reason <code>resource_url_mismatch</code>. No deposit is paid (section 13.3).</li>
+<li>A mismatch that still reaches the facilitator makes the signature fail. This fails closed with <code>credit_proof_invalid</code>.</li>
+<li><code>route.resource</code> is <strong>forbidden</strong> on credit routes (section 7), because it would make the signed URL differ from the request.</li>
+</ul>
+<p><strong>No field can contain <code>&quot;\n&quot;</code>.</strong> Each one is limited by its schema (section 3.6), and WHATWG URL serialization never emits a raw newline. So the string splits into its fields in only one way.</p>
+<h3 id="35-the-receipt-payment-response-on-the-200">3.5 The receipt (<code>PAYMENT-RESPONSE</code> on the 200) <a class="anchor" href="#35-the-receipt-payment-response-on-the-200" aria-hidden="true">#</a></h3>
+<pre><code class="language-json">{
+  &quot;success&quot;: true,
+  &quot;transaction&quot;: &quot;dbt_5d1f0c7a9b3e4f2a8c6d0e1f2a3b4c5d&quot;,
+  &quot;network&quot;: &quot;pix:br&quot;,
+  &quot;amount&quot;: &quot;5&quot;,
+  &quot;extensions&quot;: { &quot;credit&quot;: { &quot;info&quot;: {
+    &quot;creditId&quot;: &quot;cr_KnyhRle_c3kkZH-iB6w7NG3CVi0EjXjRwyEBrzoFp9M&quot;,
+    &quot;balance&quot;: &quot;1995&quot;,
+    &quot;expiresAt&quot;: &quot;2026-12-30T12:00:00.000Z&quot;,
+    &quot;deposit&quot;: { &quot;chargeId&quot;: &quot;pix_char_mock_0001&quot;, &quot;amount&quot;: &quot;2000&quot; }
+  } } }
+}
+</code></pre>
+<ul>
+<li><code>transaction</code> is the debit ledger entry id: <code>dbt_</code> followed by 32 hex characters. This is the commitment identifier.</li>
+<li><code>amount</code> is the amount debited (the route price).</li>
+<li><code>info.balance</code> is the balance <strong>after</strong> this debit.</li>
+<li><code>info.deposit</code> appears only when this request carried a deposit, including a deposit the facilitator had already applied (a resend after a lost response).</li>
+<li>The server rebuilds the receipt from these whitelisted fields and never forwards the facilitator's object as it came. The existing LGPD rule applies: no <code>payer</code>.</li>
+<li>The &quot;credit token&quot; the client receives is <code>creditId</code>. It identifies the credit; spending needs the private key.</li>
+</ul>
+<h3 id="36-field-formats-all-regexes-are-anchored">3.6 Field formats (all regexes are anchored) <a class="anchor" href="#36-field-formats-all-regexes-are-anchored" aria-hidden="true">#</a></h3>
+<div class="table"><table>
+<thead>
+<tr><th>Field</th><th>Format</th></tr>
+</thead>
+<tbody>
+<tr><td><code>publicKey</code></td><td><code>^[A-Za-z0-9_-]{43}$</code>, base64url without padding. It must decode to exactly 32 bytes.</td></tr>
+<tr><td><code>signature</code></td><td><code>^[A-Za-z0-9_-]{86}$</code>. It must decode to exactly 64 bytes.</td></tr>
+<tr><td><code>nonce</code></td><td><code>^[A-Za-z0-9_-]{22,64}$</code>. The client uses 16 random bytes, base64url-encoded.</td></tr>
+<tr><td><code>timestamp</code></td><td>An integer in unix <strong>seconds</strong>, from 1 to 9 999 999 999.</td></tr>
+<tr><td><code>maxAmount</code>, <code>amount</code></td><td>The existing <code>AtomicAmountSchema</code>.</td></tr>
+<tr><td><code>chargeId</code> (in the credit payload)</td><td><code>^[A-Za-z0-9_.:-]{1,128}$</code></td></tr>
+<tr><td><code>method</code> (facilitator body)</td><td><code>^[A-Z]{1,16}$</code></td></tr>
+<tr><td><code>payTo</code></td><td>1 to 128 characters, with no control characters <code>[\x00-\x1f\x7f]</code></td></tr>
+<tr><td><code>creditId</code></td><td><code>&quot;cr_&quot; + base64url(SHA-256(UTF-8(merchantId + &quot;\n&quot; + publicKey)))</code>, which is <code>^cr_[A-Za-z0-9_-]{43}$</code>. The facilitator derives it. Different merchants never share a <code>creditId</code>.</td></tr>
+<tr><td><code>balance</code></td><td>`^(0</td></tr>
+<tr><td>entry ids</td><td><code>dep_</code>, <code>dbt_</code> or <code>rev_</code>, followed by <code>crypto.randomUUID()</code> with its dashes removed</td></tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="4-core-additions-packagescore-landed-by-wp0">4. Core additions (<code>packages/core</code>, landed by WP0) <a class="anchor" href="#4-core-additions-packagescore-landed-by-wp0" aria-hidden="true">#</a></h2>
+<h3 id="41-constants-append-to-constantsts">4.1 Constants (append to <code>constants.ts</code>) <a class="anchor" href="#41-constants-append-to-constantsts" aria-hidden="true">#</a></h3>
+<pre><code class="language-ts">export const CREDIT_SCHEME = &quot;credit&quot;
+export const CREDIT_PROOF_DOMAIN = &quot;p-x402-credit-v1&quot;
+export const CREDIT_EXTENSION_KEY = &quot;credit&quot;
+/** ±window, in seconds, around facilitator time. */
+export const CREDIT_PROOF_WINDOW_SECONDS = 60
+/** Nonce rows live this much longer than the window (see section 10). */
+export const CREDIT_NONCE_RETENTION_SLACK_SECONDS = 300
+/** A credit is usable this long after its latest deposit. */
+export const CREDIT_TTL_SECONDS = 2_592_000
+export const CREDIT_DEFAULT_DESCRIPTION = &quot;Crédito pré-pago&quot;
+</code></pre>
+<h3 id="42-schemas-and-helpers-new-file-creditts-exported-from-indexts">4.2 Schemas and helpers (new file <code>credit.ts</code>, exported from <code>index.ts</code>) <a class="anchor" href="#42-schemas-and-helpers-new-file-creditts-exported-from-indexts" aria-hidden="true">#</a></h3>
+<p><strong>Field schemas:</strong> <code>CreditPublicKeySchema</code>, <code>CreditSignatureSchema</code>, <code>CreditNonceSchema</code>, <code>CreditChargeIdSchema</code>, <code>CreditMethodSchema</code>, <code>CreditBalanceSchema</code>.</p>
+<p><strong>Message schemas</strong> (types use the same names without <code>Schema</code>):</p>
+<pre><code class="language-ts">CreditExtraSchema = z.object({
+  paymentFlow: z.literal(PIX_PAYMENT_FLOW),
+  resourceUrl: HttpUrlSchema,
+  deposit: PixPaymentRequirementsSchema.optional(),
+})
+
+CreditPaymentRequirementsSchema = z.object({
+  scheme: z.literal(CREDIT_SCHEME), network: z.literal(PIX_NETWORK), amount: AtomicAmountSchema,
+  asset: z.literal(PIX_ASSET), payTo: &lt;payTo rule&gt;, maxTimeoutSeconds: z.number().int().positive(),
+  extra: CreditExtraSchema,
+})
+
+CreditVoucherPayloadSchema = z.strictObject({
+  type: z.literal(&quot;voucher&quot;), publicKey, maxAmount: AtomicAmountSchema, timestamp, nonce, signature,
+})
+
+CreditDepositPayloadSchema = z.strictObject({
+  type: z.literal(&quot;deposit&quot;), publicKey, chargeId: CreditChargeIdSchema, maxAmount, timestamp, nonce, signature,
+})
+
+CreditPayloadSchema = z.discriminatedUnion(&quot;type&quot;, [CreditVoucherPayloadSchema, CreditDepositPayloadSchema])
+
+CreditPaymentPayloadSchema = PaymentPayloadSchema.extend({
+  accepted: CreditPaymentRequirementsSchema, payload: CreditPayloadSchema,
+})
+
+CreditReceiptInfoSchema = z.object({
+  creditId: /^cr_[A-Za-z0-9_-]{43}$/, balance: CreditBalanceSchema, expiresAt: z.iso.datetime({ offset: true }),
+  deposit: z.object({ chargeId: CreditChargeIdSchema, amount: AtomicAmountSchema }).optional(),
+})
+</code></pre>
+<p><strong>Facilitator wire schemas</strong> (section 5):</p>
+<ul>
+<li><code>CreditSettleRequestSchema = z.object({ x402Version: z.literal(2), method: CreditMethodSchema, paymentPayload: CreditPaymentPayloadSchema, paymentRequirements: CreditPaymentRequirementsSchema })</code></li>
+<li><code>CreditReverseRequestSchema = z.strictObject({ x402Version: z.literal(2), publicKey, nonce, timestamp, transaction: /^dbt_[0-9a-f]{32}$/.optional() })</code></li>
+<li><code>CreditReverseResponseSchema = z.object({ reversed: z.boolean(), transaction: z.string().optional(), balance: CreditBalanceSchema.optional() })</code></li>
+<li><code>CreditStatementSchema</code>: the body of <code>GET /credit/:creditId</code> (section 5.3).</li>
+</ul>
+<p><strong>Functions.</strong> All are web-standard, with no Bun or Node APIs, because <code>tsconfig.lib.json</code> has <code>types: []</code>.</p>
+<pre><code class="language-ts">export function base64UrlEncode(bytes: Uint8Array): string
+export function base64UrlDecode(text: string): Uint8Array | undefined          // undefined on bad input
+export function canonicalRequestUrl(url: string | URL): string                  // origin + pathname + search
+export interface CreditProofFields {
+  method: string; url: string; payTo: string; maxAmount: string; chargeId: string; timestamp: number; nonce: string
+}
+export function creditProofMessage(fields: CreditProofFields): string           // the 8 lines of section 3.4
+export async function generateCreditKey(): Promise&lt;{ keyPair: CryptoKeyPair; publicKey: string }&gt; // private key non-extractable
+export async function signCreditProof(privateKey: CryptoKey, fields: CreditProofFields): Promise&lt;string&gt;
+/** false on any decode, length, import or verify failure; never throws */
+export async function verifyCreditProof(publicKey: string, fields: CreditProofFields, signature: string): Promise&lt;boolean&gt;
+export async function creditIdFor(merchantId: string, publicKey: string): Promise&lt;string&gt;
+/** Reads and validates extensions.credit.info of a SettlementResponse; undefined when absent or invalid. */
+export function readCreditReceiptInfo(settlement: SettlementResponse): CreditReceiptInfo | undefined
+</code></pre>
+<p>WebCrypto details:</p>
+<ul>
+<li>In TS DOM lib, <code>generateKey</code> may need a cast to <code>CryptoKeyPair</code>.</li>
+<li>Raw public key: <code>exportKey(&quot;raw&quot;, publicKey)</code>.</li>
+<li>Verify: <code>importKey(&quot;raw&quot;, bytes, {name:&quot;Ed25519&quot;}, false, [&quot;verify&quot;])</code>.</li>
+<li>Bun 1.3, Chrome 137+, Firefox 129+ and Safari 17+ support all of this.</li>
+</ul>
+<h3 id="43-new-error-codes">4.3 New error codes <a class="anchor" href="#43-new-error-codes" aria-hidden="true">#</a></h3>
+<p>They are <strong>appended after <code>payment_rejected</code></strong>, in this order, to <code>PX402_ERROR_CODES</code>, to <code>MEANINGS</code> (in the new group <code>&quot;credit&quot;</code>) in <code>generator/error-codes.ts</code>, and to Python's <code>PX402_ERROR_CODES</code> tuple:</p>
+<div class="table"><table>
+<thead>
+<tr><th>Code</th><th>Meaning (exact text for <code>MEANINGS</code>)</th></tr>
+</thead>
+<tbody>
+<tr><td><code>credit_not_found</code></td><td>no credit for this key at this merchant; the 402 offers a deposit</td></tr>
+<tr><td><code>credit_insufficient</code></td><td>the credit balance is below the call price; the 402 offers a top-up</td></tr>
+<tr><td><code>credit_frozen</code></td><td>a deposit of this credit is disputed or refunded; the credit cannot be spent</td></tr>
+<tr><td><code>credit_expired</code></td><td>no deposit within the credit lifetime; a new deposit with the same key revives it</td></tr>
+<tr><td><code>credit_proof_invalid</code></td><td>the credit proof signature does not verify for this key, method, URL, payee, cap, charge, time and nonce</td></tr>
+<tr><td><code>credit_proof_expired</code></td><td>the credit proof timestamp is outside the facilitator's time window</td></tr>
+<tr><td><code>credit_proof_replayed</code></td><td>this credit proof nonce was already used, or its debit was voided</td></tr>
+</tbody>
+</table></div>
+<p><strong>Reused codes:</strong></p>
+<ul>
+<li><code>amount_mismatch</code> when the price is above the signed <code>maxAmount</code>.</li>
+<li><code>pay_to_mismatch</code>, <code>requirements_mismatch</code>, <code>invalid_payload</code>, <code>invalid_x402_version</code>.</li>
+<li><code>settlement_pending</code> and every <code>charge_*</code> code, for the deposit charge.</li>
+</ul>
+<p><strong>New client <code>policy_exceeded</code> reasons</strong> (these are reasons, not codes): <code>max_deposit</code> and <code>max_credit_per_call</code>.</p>
+<hr />
+<h2 id="5-facilitator-endpoints">5. Facilitator endpoints <a class="anchor" href="#5-facilitator-endpoints" aria-hidden="true">#</a></h2>
+<p><code>createFacilitator</code> gains a new option:</p>
+<pre><code class="language-ts">credit?: {
+  ttlSeconds?: number;
+  proofWindowSeconds?: number;
+}
+</code></pre>
+<p>The defaults are <code>CREDIT_TTL_SECONDS</code> and <code>CREDIT_PROOF_WINDOW_SECONDS</code>.</p>
+<p><strong>When <code>credit</code> is set:</strong></p>
+<ul>
+<li>The store must also implement <code>CreditLedger</code> (section 6). Otherwise <code>createFacilitator</code> throws <code>Px402Error(&quot;invalid_request&quot;, &quot;facilitator: credit needs a store with a credit ledger&quot;)</code>.</li>
+<li><code>/supported</code> gains a second kind: <code>{x402Version:2, scheme:&quot;credit&quot;, network:&quot;pix:br&quot;, extra:{paymentFlow:&quot;upfront&quot;, proofWindowSeconds:60}}</code>.</li>
+<li>The standalone facilitator turns credit on with <code>PX402_CREDIT=1</code>, read in <code>config.ts</code> as <code>credit: boolean</code>. Any value other than <code>1</code> or <code>0</code> is a config error.</li>
+<li><code>ttlSeconds</code> and <code>proofWindowSeconds</code> must be positive integers, or <code>createFacilitator</code> throws <code>invalid_request</code>.</li>
+</ul>
+<p><strong>When <code>credit</code> is not set:</strong> the routes below are not registered, so they return 404, and <code>/supported</code> stays byte-identical.</p>
+<p><strong>What all three routes share:</strong></p>
+<ul>
+<li>Merchant bearer authentication. A bad token gets <code>401 {&quot;error&quot;:&quot;unauthorized&quot;}</code>.</li>
+<li>The 64 KB body limit. A body over it gets <code>413</code>.</li>
+<li>The ledger is always addressed by <code>creditIdFor(merchant.id, publicKey)</code>, so a merchant can never reach another merchant's credit.</li>
+</ul>
+<h3 id="51-post-creditsettle">5.1 <code>POST /credit/settle</code> <a class="anchor" href="#51-post-creditsettle" aria-hidden="true">#</a></h3>
+<p>This applies an optional deposit and then debits one call, as <strong>one</strong> store transaction.</p>
+<p><strong>Headers:</strong> <code>Authorization: Bearer &lt;merchant token&gt;</code> and <strong><code>Idempotency-Key</code>, which is required</strong> and must match <code>^[A-Za-z0-9_-]{1,128}$</code>.</p>
+<p><strong>Request body:</strong> <code>CreditSettleRequest</code>. The server SDK builds <code>paymentRequirements</code> itself; <code>paymentPayload</code> is the client's decoded <code>PAYMENT-SIGNATURE</code>, unchanged.</p>
+<pre><code class="language-json">{
+  &quot;x402Version&quot;: 2,
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;paymentPayload&quot;: { &quot;x402Version&quot;: 2, &quot;accepted&quot;: { &quot;…&quot;: &quot;client's&quot; }, &quot;payload&quot;: { &quot;type&quot;: &quot;deposit&quot;, &quot;…&quot;: &quot;…&quot; } },
+  &quot;paymentRequirements&quot;: {
+    &quot;scheme&quot;: &quot;credit&quot;, &quot;network&quot;: &quot;pix:br&quot;, &quot;amount&quot;: &quot;5&quot;, &quot;asset&quot;: &quot;BRL&quot;, &quot;payTo&quot;: &quot;loja-exemplo&quot;, &quot;maxTimeoutSeconds&quot;: 300,
+    &quot;extra&quot;: {
+      &quot;paymentFlow&quot;: &quot;upfront&quot;,
+      &quot;resourceUrl&quot;: &quot;https://api.example.com/cotacao?ativo=PETR4&quot;,
+      &quot;deposit&quot;: { &quot;scheme&quot;: &quot;exact&quot;, &quot;network&quot;: &quot;pix:br&quot;, &quot;amount&quot;: &quot;2000&quot;, &quot;asset&quot;: &quot;BRL&quot;, &quot;payTo&quot;: &quot;loja-exemplo&quot;, &quot;maxTimeoutSeconds&quot;: 300,
+        &quot;extra&quot;: { &quot;paymentFlow&quot;: &quot;upfront&quot;, &quot;assetTransferMethod&quot;: &quot;pix-charge&quot;, &quot;provider&quot;: &quot;mock&quot;,
+          &quot;resourceUrl&quot;: &quot;https://api.example.com/&quot;, &quot;chargeId&quot;: &quot;pix_char_mock_0001&quot;,
+          &quot;brCode&quot;: &quot;00020101021226…6304A1B2&quot;, &quot;expiresAt&quot;: &quot;2026-11-30T12:05:00.000Z&quot; } }
+    }
+  }
+}
+</code></pre>
+<p><code>extra.deposit</code> must be present <strong>exactly when</strong> <code>payload.type === &quot;deposit&quot;</code>.</p>
+<p><strong>Responses:</strong></p>
+<div class="table"><table>
+<thead>
+<tr><th>Status</th><th>When</th><th>Body</th></tr>
+</thead>
+<tbody>
+<tr><td>200</td><td>The call was debited</td><td>The success <code>SettlementResponse</code> from section 3.5</td></tr>
+<tr><td>200</td><td>A business refusal</td><td><code>{success:false, errorReason, transaction:&quot;&quot;, network:&quot;pix:br&quot;, extensions?:{credit:{info}}}</code>. <code>info</code> is present whenever the credit exists.</td></tr>
+<tr><td>400</td><td><code>Idempotency-Key</code> is missing or malformed</td><td><code>{success:false, errorReason:&quot;invalid_request&quot;, transaction:&quot;&quot;, network:&quot;pix:br&quot;}</code></td></tr>
+<tr><td>400</td><td>The body is not JSON, or fails the schema</td><td>The same, with <code>invalid_payload</code></td></tr>
+<tr><td>401, 404, 413</td><td>As described above</td><td></td></tr>
+</tbody>
+</table></div>
+<p><strong>Checks, in order.</strong> The first failure answers. Steps 1 to 7 write nothing.</p>
+<ol>
+<li><strong>Versions.</strong> If <code>body.x402Version</code> or <code>paymentPayload.x402Version</code> is not 2: <code>invalid_x402_version</code> (200). Then parse with <code>CreditSettleRequestSchema</code>; a failure gives <code>invalid_payload</code> (400).</li>
+<li><strong>Payee.</strong> <code>paymentRequirements.payTo === merchant.payTo</code> and <code>paymentPayload.accepted.payTo === paymentRequirements.payTo</code>. Otherwise <code>pay_to_mismatch</code>.</li>
+<li><strong>Deposit consistency.</strong>
+<ul>
+<li><code>payload.type === &quot;deposit&quot;</code> exactly when <code>paymentRequirements.extra.deposit</code> is present.</li>
+<li>A deposit also needs <code>paymentPayload.accepted.extra.deposit</code>. On a voucher, that field is ignored.</li>
+<li><code>payload.chargeId === paymentRequirements.extra.deposit.extra.chargeId</code>.</li>
+<li>Otherwise <code>requirements_mismatch</code>.</li>
+</ul>
+</li>
+<li><strong>Price cap.</strong> <code>Number(paymentRequirements.amount) &lt;= Number(payload.maxAmount)</code>. Otherwise <code>amount_mismatch</code>.</li>
+<li><strong>No early window check.</strong> The window is checked only in the store (step 9, section 6.3), <strong>after</strong> the <code>Idempotency-Key</code> lookup. A same-key retry of a debit that already committed must get its stored answer even when it arrives after the proof left the window (a lost response, a slow facilitator, a client clock near the edge of the tolerance); refusing it with <code>credit_proof_expired</code> would leave a debit for a resource that is never delivered and make the client pay again.</li>
+<li><strong>Signature.</strong> <code>verifyCreditProof(payload.publicKey, fields, payload.signature)</code> with <code>fields</code> built as in the section 3.4 table. Otherwise <code>credit_proof_invalid</code>.</li>
+<li><strong>Credit id.</strong> <code>creditId = await creditIdFor(merchant.id, payload.publicKey)</code>.</li>
+<li><strong>Deposit only.</strong>
+<ul>
+<li>Call the <strong>unchanged</strong> <code>runChecks(checkContext(merchant, false), synthesized)</code>, where <code>synthesized</code> is <code>{x402Version:2, paymentPayload:{x402Version:2, accepted: paymentPayload.accepted.extra.deposit, payload:{chargeId}}, paymentRequirements: paymentRequirements.extra.deposit}</code>.</li>
+<li>Then <code>applyState</code> if there was a PSP observation, exactly as <code>/settle</code> does.</li>
+<li>If the result is not ok <strong>and</strong> its reason is not <code>charge_already_consumed</code>, refuse with that reason. This covers <code>settlement_pending</code>, <code>charge_expired</code> and the rest. <strong>The refusal still goes through the store</strong> (step 9) as <code>settleCredit({...op, preRefusal: reason})</code>, so the nonce of a proof whose signature verified is always burned: a <code>settlement_pending</code> deposit proof cannot be replayed after the Pix lands.</li>
+<li>If it is ok or <code>charge_already_consumed</code>, continue with <code>deposit = {chargeId, amount: Number(result.record.amount)}</code>. The store decides whether this is a replay of a deposit already applied to this credit.</li>
+</ul>
+</li>
+<li><strong>Store.</strong> Call <code>store.settleCredit({...})</code> (section 6.3) with <code>at = now()</code> taken <strong>right before</strong> the call. Map the result to the response.</li>
+</ol>
+<h3 id="52-post-creditreverse">5.2 <code>POST /credit/reverse</code> <a class="anchor" href="#52-post-creditreverse" aria-hidden="true">#</a></h3>
+<p>This gives back the amount of one debit, or burns that nonce if no debit happened. <strong>It only undoes the debit of the settle attempt that made it.</strong></p>
+<p><strong>Headers:</strong> <code>Authorization: Bearer &lt;merchant token&gt;</code> and <strong><code>Idempotency-Key</code>, which is required</strong>: the key of the <code>/credit/settle</code> attempt being undone, same format as on settle.</p>
+<p><strong>Request:</strong> <code>CreditReverseRequest</code>. <code>transaction</code> is optional: the debit id that the caller's own settle returned, sent when it has one (<code>finalize</code> after a failed handler).</p>
+<pre><code class="language-json">{ &quot;x402Version&quot;: 2, &quot;publicKey&quot;: &quot;A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg&quot;, &quot;nonce&quot;: &quot;Hc4m9TQe2LwX7aZpB0kR1g&quot;, &quot;timestamp&quot;: 1796040007, &quot;transaction&quot;: &quot;dbt_5d1f0c7a9b3e4f2a8c6d0e1f2a3b4c5d&quot; }
+</code></pre>
+<p><strong>Responses:</strong></p>
+<ul>
+<li>200 <code>{&quot;reversed&quot;:true,&quot;transaction&quot;:&quot;rev_…&quot;,&quot;balance&quot;:&quot;2000&quot;}</code>. A repeated call returns the same <code>transaction</code>.</li>
+<li>200 <code>{&quot;reversed&quot;:false}</code>. Either no debit exists for this nonce, so a tombstone was written, or the debit belongs to another attempt and nothing was written (section 6.4).</li>
+<li>400 <code>{&quot;error&quot;:&quot;invalid_request&quot;}</code> when <code>Idempotency-Key</code> is missing or malformed.</li>
+<li>400 <code>{&quot;error&quot;:&quot;invalid_payload&quot;}</code>.</li>
+<li>401, 404, 413 as described above.</li>
+</ul>
+<p>The call is idempotent. A merchant can reverse only debits of its own credits, and a reversal only ever returns value to the client. Binding it to the attempt matters because the proof is public to whoever sent it: a client that replays a voucher that was already delivered gets <code>credit_proof_replayed</code>, and if that answer is lost the server's reverse carries the replay's key, which does not match, so the delivered debit stands.</p>
+<h3 id="53-get-creditcreditid">5.3 <code>GET /credit/:creditId</code> <a class="anchor" href="#53-get-creditcreditid" aria-hidden="true">#</a></h3>
+<p>This is merchant-authenticated and read-only. It is used for audits, the demo and end-to-end tests. Another merchant's credit, or an unknown id, gets <code>404 {&quot;error&quot;:&quot;credit_not_found&quot;}</code>.</p>
+<pre><code class="language-json">{
+  &quot;creditId&quot;: &quot;cr_KnyhRle_c3kkZH-iB6w7NG3CVi0EjXjRwyEBrzoFp9M&quot;,
+  &quot;balance&quot;: &quot;1995&quot;,
+  &quot;frozen&quot;: false,
+  &quot;expiresAt&quot;: &quot;2026-12-30T12:00:00.000Z&quot;,
+  &quot;entries&quot;: [
+    { &quot;id&quot;: &quot;dep_…&quot;, &quot;kind&quot;: &quot;deposit&quot;, &quot;amount&quot;: &quot;2000&quot;, &quot;ref&quot;: &quot;pix_char_mock_0001&quot;, &quot;balanceAfter&quot;: &quot;2000&quot;, &quot;at&quot;: &quot;2026-11-30T12:00:00.000Z&quot; },
+    { &quot;id&quot;: &quot;dbt_…&quot;, &quot;kind&quot;: &quot;debit&quot;, &quot;amount&quot;: &quot;-5&quot;, &quot;ref&quot;: &quot;q8Zr3Kx0VbN1sT6wYpL2dA&quot;, &quot;balanceAfter&quot;: &quot;1995&quot;, &quot;at&quot;: &quot;2026-11-30T12:00:00.000Z&quot; }
+  ]
+}
+</code></pre>
+<p><code>amount</code> is a signed integer string. Entries are in <code>seq</code> order.</p>
+<hr />
+<h2 id="6-ledger-store">6. Ledger store <a class="anchor" href="#6-ledger-store" aria-hidden="true">#</a></h2>
+<h3 id="61-interface">6.1 Interface <a class="anchor" href="#61-interface" aria-hidden="true">#</a></h3>
+<p>The <code>CreditLedger</code> interface is new and lives in <code>apps/facilitator/src/store.ts</code>. <strong><code>ChargeStore</code> is not changed</strong>, so existing fakes keep compiling.</p>
+<ul>
+<li><code>memoryStore()</code> and <code>bunSqliteStore()</code> now return <code>ChargeStore &amp; CreditLedger</code>.</li>
+<li>The ledger must share the charge store's state, because a deposit consumes a charge in the same transaction.</li>
+</ul>
+<pre><code class="language-ts">export type CreditEntryKind = &quot;deposit&quot; | &quot;debit&quot; | &quot;reversal&quot;
+export interface CreditEntry {
+  id: string; seq: number; creditId: string; kind: CreditEntryKind
+  /** centavos, signed: deposit &gt; 0, debit &lt; 0, reversal &gt; 0 */
+  amount: number
+  /** deposit: chargeId; debit and reversal: the proof nonce */
+  ref: string
+  balanceAfter: number; at: number
+}
+export interface CreditView {
+  creditId: string; merchantId: string; publicKey: string; createdAt: number
+  balance: number; frozen: boolean; expiresAt: number
+}
+export type CreditRefusal =
+  | &quot;credit_not_found&quot; | &quot;credit_insufficient&quot; | &quot;credit_frozen&quot; | &quot;credit_expired&quot;
+  | &quot;credit_proof_expired&quot; | &quot;credit_proof_replayed&quot;
+  | &quot;charge_not_found&quot; | &quot;charge_already_consumed&quot; | &quot;charge_disputed&quot; | &quot;charge_refunded&quot;
+export interface CreditSettleOp {
+  merchantId: string; creditId: string; publicKey: string
+  nonce: string; proofTs: number /* ms */; idemKey: string; at: number
+  windowMs: number; nonceRetentionMs: number /* windowMs + slack */; ttlMs: number
+  price: number; debitId: string
+  deposit?: { chargeId: string; amount: number; entryId: string }
+  /** A refusal decided before the store (deposit charge checks). The store only burns the nonce and returns it. */
+  preRefusal?: Px402ErrorCode
+}
+export type CreditSettleResult =
+  | { ok: true; replay: boolean; debit: CreditEntry; balance: number; expiresAt: number; deposit?: CreditEntry }
+  | { ok: false; reason: CreditRefusal | Px402ErrorCode; credit?: { balance: number; expiresAt: number } }
+export interface CreditReverseOp {
+  merchantId: string; creditId: string; nonce: string; proofTs: number
+  /** Idempotency-Key of the settle attempt being undone */
+  idemKey: string
+  /** the debit id that attempt's settle returned, when known */
+  debitId?: string
+  at: number; entryId: string
+}
+export type CreditReverseResult =
+  | { reversed: true; replay: boolean; entry: CreditEntry; balance: number }
+  | { reversed: false }
+export interface CreditLedger {
+  settleCredit(op: CreditSettleOp): Promise&lt;CreditSettleResult&gt;
+  reverseCredit(op: CreditReverseOp): Promise&lt;CreditReverseResult&gt;
+  /** `ttlMs` drives `expiresAt`; it defaults to CREDIT_TTL_SECONDS·1000. */
+  getCredit(merchantId: string, creditId: string, ttlMs?: number): Promise&lt;CreditView | undefined&gt;
+  listCreditEntries(merchantId: string, creditId: string): Promise&lt;CreditEntry[]&gt;
+}
+export function isCreditLedger(store: ChargeStore): store is ChargeStore &amp; CreditLedger
+</code></pre>
+<p>Ids and <code>at</code> come from the caller, so the store methods stay synchronous inside.</p>
+<p><strong>Implementation note.</strong> Both stores add three fail-closed guards to this interface:</p>
+<ul>
+<li>A price that is not a safe integer throws (the facilitator already refuses it with <code>amount_mismatch</code> in step 4 of 5.1).</li>
+<li>When the credit row of <code>creditId</code> exists with another merchant or key, the store throws before consuming the charge (SQLite rolls back). The facilitator always derives <code>creditId</code> from the merchant and key, so real requests never reach it.</li>
+<li>Before any write, a nonce that already has a <code>debit</code> entry in this credit is refused with <code>credit_proof_replayed</code>, even when its <code>credit_nonces</code> row was pruned. This only matters if the clock moved back by more than the slack.</li>
+<li>A deposit whose charge belongs to another merchant gets <code>charge_not_found</code> from the store, whatever its flags; <code>runChecks</code> normally refuses it earlier with <code>merchant_mismatch</code>.</li>
+</ul>
+<h3 id="62-sql-schema-bunsqlite">6.2 SQL schema (bun:sqlite) <a class="anchor" href="#62-sql-schema-bunsqlite" aria-hidden="true">#</a></h3>
+<p>This is a separate <code>CREDIT_SCHEMA</code> string, run after <code>SCHEMA</code>.</p>
+<ul>
+<li>Every statement is <code>IF NOT EXISTS</code>, so existing database files gain the tables when they are opened.</li>
+<li><code>charges</code> is not altered.</li>
+</ul>
+<pre><code class="language-sql">CREATE TABLE IF NOT EXISTS credits (
+  credit_id   TEXT PRIMARY KEY,
+  merchant_id TEXT NOT NULL,
+  public_key  TEXT NOT NULL,
+  created_at  INTEGER NOT NULL,
+  UNIQUE (merchant_id, public_key)
+);
+CREATE TABLE IF NOT EXISTS credit_entries (
+  seq           INTEGER PRIMARY KEY AUTOINCREMENT,
+  id            TEXT NOT NULL UNIQUE,
+  credit_id     TEXT NOT NULL REFERENCES credits (credit_id),
+  kind          TEXT NOT NULL CHECK (kind IN ('deposit', 'debit', 'reversal')),
+  amount        INTEGER NOT NULL CHECK ((kind = 'debit' AND amount &lt; 0) OR (kind &lt;&gt; 'debit' AND amount &gt; 0)),
+  ref           TEXT NOT NULL,
+  balance_after INTEGER NOT NULL CHECK (balance_after &gt;= 0),
+  at            INTEGER NOT NULL
+);
+-- one charge is credited at most once, ever, across all credits and merchants
+CREATE UNIQUE INDEX IF NOT EXISTS credit_entries_deposit_once ON credit_entries (ref) WHERE kind = 'deposit';
+-- one debit per nonce per credit, forever; one reversal per debit
+CREATE UNIQUE INDEX IF NOT EXISTS credit_entries_ref_once ON credit_entries (credit_id, kind, ref);
+CREATE INDEX IF NOT EXISTS credit_entries_by_credit ON credit_entries (credit_id, seq);
+CREATE TRIGGER IF NOT EXISTS credit_entries_no_update BEFORE UPDATE ON credit_entries
+  BEGIN SELECT RAISE(ABORT, 'credit_entries is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS credit_entries_no_delete BEFORE DELETE ON credit_entries
+  BEGIN SELECT RAISE(ABORT, 'credit_entries is append-only'); END;
+-- replay and idempotency store (bounded, see section 10)
+CREATE TABLE IF NOT EXISTS credit_nonces (
+  credit_id TEXT NOT NULL,
+  nonce     TEXT NOT NULL,
+  proof_ts  INTEGER NOT NULL,          -- ms
+  idem_key  TEXT NOT NULL,             -- '' for a tombstone written by reverse
+  outcome   TEXT NOT NULL,             -- 'ok' | a CreditRefusal | 'voided'
+  debit_id  TEXT,
+  PRIMARY KEY (credit_id, nonce)
+);
+CREATE INDEX IF NOT EXISTS credit_nonces_proof_ts ON credit_nonces (proof_ts);
+</code></pre>
+<p>Derived values (in SQL, with <code>$c</code> = <code>credit_id</code>):</p>
+<ul>
+<li><strong>balance:</strong> <code>SELECT COALESCE(SUM(amount), 0) FROM credit_entries WHERE credit_id = $c</code></li>
+<li><strong>expiresAt:</strong> <code>(SELECT MAX(at) FROM credit_entries WHERE credit_id = $c AND kind = 'deposit') + $ttlMs</code>. The credit is usable while <code>expiresAt &gt; at</code>.</li>
+<li><strong>frozen:</strong> <code>EXISTS (SELECT 1 FROM credit_entries d JOIN charges ch ON ch.id = d.ref WHERE d.credit_id = $c AND d.kind = 'deposit' AND (ch.disputed_at IS NOT NULL OR ch.refunded_at IS NOT NULL))</code></li>
+</ul>
+<h3 id="63-settlecredit-one-dbtransactionfnimmediateop">6.3 <code>settleCredit</code>: one <code>db.transaction(fn).immediate(op)</code> <a class="anchor" href="#63-settlecredit-one-dbtransactionfnimmediateop" aria-hidden="true">#</a></h3>
+<p>Business refusals are <strong>returned, never thrown</strong>, so the nonce row commits along with the refusal. Only unexpected errors throw, which rolls back everything.</p>
+<ol>
+<li><strong>Prune.</strong> <code>DELETE FROM credit_nonces WHERE proof_ts &lt; $at − $nonceRetentionMs</code>.</li>
+<li><strong>Nonce lookup.</strong> <code>SELECT idem_key, outcome, debit_id FROM credit_nonces WHERE credit_id = $c AND nonce = $n</code>. It runs <strong>before</strong> the window check, so a retry is answered from its row whatever the time.
+<ul>
+<li><strong>Row found, same <code>idem_key</code>, <code>outcome = 'ok'</code>:</strong> this is a retry of a debit that succeeded. Load the entry <code>debit_id</code> and return <code>{ok:true, replay:true, debit, balance: debit.balanceAfter, expiresAt, deposit?}</code>. <code>deposit</code> is the deposit entry for <code>op.deposit.chargeId</code> when it belongs to this credit.</li>
+<li><strong>Row found, same <code>idem_key</code>, any other outcome:</strong> return <code>{ok:false, reason: outcome}</code>.</li>
+<li><strong>Row found, any other <code>idem_key</code>, tombstones included:</strong> return <code>credit_proof_replayed</code>.</li>
+</ul>
+</li>
+<li><strong>Window, authoritative.</strong> Only for a nonce with no row: if <code>proofTs &lt; at − windowMs</code> or <code>proofTs &gt; at + windowMs</code>, return <code>credit_proof_expired</code>. No nonce row is written.
+3b. <strong>Pre-refusal.</strong> If <code>op.preRefusal</code> is set, the refusal is <code>op.preRefusal</code>; go to step 6 (write nothing but the nonce row).</li>
+<li><strong>Deposit (when <code>op.deposit</code> is set):</strong>
+<ol>
+<li><code>SELECT credit_id FROM credit_entries WHERE kind = 'deposit' AND ref = $chargeId</code>.
+<ul>
+<li>If it is this credit, this is a <strong>deposit replay</strong>: skip to step 5 and remember the entry.</li>
+<li>If it is another credit, the refusal is <code>charge_already_consumed</code>; go to step 6.</li>
+</ul>
+</li>
+<li>If the credit exists and is <strong>frozen</strong>, the refusal is <code>credit_frozen</code>; go to step 6. The charge is <strong>not</strong> consumed, so the client can still deposit it under a new key.</li>
+<li>Consume the charge:
+<pre><code class="language-sql">UPDATE charges SET consumed_at = $at, consumed_key = 'credit:' || $c
+WHERE id = $chargeId AND merchant_id = $m
+  AND consumed_at IS NULL AND disputed_at IS NULL AND refunded_at IS NULL
+</code></pre>
+If <code>changes !== 1</code>, read the charge. The refusal is <code>charge_refunded</code>, then <code>charge_disputed</code>, then <code>charge_already_consumed</code>, then <code>charge_not_found</code>, in that order of precedence. Go to step 6.
+The <code>consumed_key</code> value <code>&quot;credit:…&quot;</code> contains <code>:</code>, so it can never equal a valid <code>Idempotency-Key</code>. A per-call <code>/settle</code> replay can therefore never succeed on a deposit charge.</li>
+<li><code>INSERT OR IGNORE INTO credits (credit_id, merchant_id, public_key, created_at) VALUES ($c, $m, $k, $at)</code>.</li>
+<li>
+<pre><code class="language-sql">INSERT INTO credit_entries (id, credit_id, kind, amount, ref, balance_after, at)
+SELECT $depositId, $c, 'deposit', $amount, $chargeId, b.balance + $amount, $at
+FROM (SELECT COALESCE(SUM(amount), 0) AS balance FROM credit_entries WHERE credit_id = $c) AS b
+</code></pre>
+</li>
+</ol>
+</li>
+<li><strong>Debit: the single conditional write.</strong>
+<pre><code class="language-sql">INSERT INTO credit_entries (id, credit_id, kind, amount, ref, balance_after, at)
+SELECT $debitId, $c, 'debit', -$price, $nonce, b.balance - $price, $at
+FROM (SELECT COALESCE(SUM(amount), 0) AS balance FROM credit_entries WHERE credit_id = $c) AS b
+WHERE b.balance &gt;= $price
+  AND EXISTS (SELECT 1 FROM credits WHERE credit_id = $c AND merchant_id = $m)
+  AND (SELECT MAX(at) FROM credit_entries WHERE credit_id = $c AND kind = 'deposit') + $ttlMs &gt; $at
+  AND NOT EXISTS (SELECT 1 FROM credit_entries d JOIN charges ch ON ch.id = d.ref
+                  WHERE d.credit_id = $c AND d.kind = 'deposit'
+                    AND (ch.disputed_at IS NOT NULL OR ch.refunded_at IS NOT NULL))
+</code></pre>
+<ul>
+<li><code>changes === 1</code> means the call is debited.</li>
+<li><code>changes === 0</code> means a refusal. Classify it in the same transaction, in this order: no credit row gives <code>credit_not_found</code>, then frozen gives <code>credit_frozen</code>, then expired gives <code>credit_expired</code>, and otherwise <code>credit_insufficient</code>.</li>
+</ul>
+</li>
+<li><strong>Record the nonce.</strong> This always runs once step 2 found no row and step 3 passed.
+<code>INSERT INTO credit_nonces (credit_id, nonce, proof_ts, idem_key, outcome, debit_id) VALUES ($c, $n, $proofTs, $idemKey, $outcome, $debitIdOrNull)</code>.
+Then return the result. On a refusal, <code>credit</code> is <code>{balance, expiresAt}</code> whenever the credit row exists.</li>
+</ol>
+<p><strong>A refusal in step 4 skips step 5.</strong> Then:</p>
+<ul>
+<li>The deposit refusals are <code>charge_already_consumed</code>, <code>credit_frozen</code> and the other <code>charge_*</code> codes.</li>
+<li>Only the nonce row is written, because the consume UPDATE changed nothing.</li>
+</ul>
+<p><strong>After a successful deposit, step 5 cannot fail:</strong></p>
+<ul>
+<li><code>route.credit.deposit</code> is at least the price.</li>
+<li>The frozen check ran first.</li>
+<li>The deposit just extended the expiry.</li>
+</ul>
+<p>If step 5 does fail anyway (a bug), the deposit stays committed, because it is real money that came in. The refusal is returned.</p>
+<h3 id="64-reversecredit-one-immediate-transaction">6.4 <code>reverseCredit</code>: one immediate transaction <a class="anchor" href="#64-reversecredit-one-immediate-transaction" aria-hidden="true">#</a></h3>
+<ol start="0">
+<li><strong>Ownership.</strong> If a <code>debit</code> entry with <code>ref = $nonce</code> exists for <code>$c</code>, it may be reversed only by the attempt that made it: <code>op.debitId</code> equals that entry's id, <strong>or</strong> the nonce row exists with <code>idem_key = op.idemKey</code> and <code>debit_id</code> = that entry's id. Otherwise return <code>{reversed:false}</code> and write nothing. The <code>debitId</code> form keeps working after the nonce row was pruned (a handler that ran longer than the retention).</li>
+<li>If a <code>reversal</code> entry with <code>ref = $nonce</code> exists for <code>$c</code>, return <code>{reversed:true, replay:true, entry, balance}</code>.</li>
+<li>Otherwise insert the reversal of that debit:
+<pre><code class="language-sql">INSERT INTO credit_entries (id, credit_id, kind, amount, ref, balance_after, at)
+SELECT $entryId, $c, 'reversal', -d.amount, $nonce, b.balance - d.amount, $at
+FROM credit_entries d, (SELECT COALESCE(SUM(amount), 0) AS balance FROM credit_entries WHERE credit_id = $c) AS b
+WHERE d.credit_id = $c AND d.kind = 'debit' AND d.ref = $nonce
+</code></pre>
+Then return <code>{reversed:true, replay:false, entry, balance}</code>. The <code>ref_once</code> unique index makes a second reversal impossible.</li>
+<li><strong>No debit: write a tombstone</strong> (when the nonce has no row yet):
+<code>INSERT OR IGNORE INTO credit_nonces (credit_id, nonce, proof_ts, idem_key, outcome, debit_id) VALUES ($c, $nonce, $proofTs, '', 'voided', NULL)</code>
+Then return <code>{reversed:false}</code>.
+<ul>
+<li>A <code>/credit/settle</code> for this nonce that arrives late (still in flight when the server gave up) then gets <code>credit_proof_replayed</code> at step 2. That happens before any deposit or debit.</li>
+<li>The tombstone is written whether or not the credit exists.</li>
+</ul>
+</li>
+</ol>
+<h3 id="65-memory-store">6.5 Memory store <a class="anchor" href="#65-memory-store" aria-hidden="true">#</a></h3>
+<p>The memory store has the same semantics, and every method body is <strong>synchronous</strong>: no <code>await</code> between reading and writing. This gives it the same atomicity as the existing <code>consume</code>.</p>
+<p><strong>State:</strong></p>
+<ul>
+<li><code>credits: Map&lt;creditId, {merchantId, publicKey, createdAt}&gt;</code></li>
+<li><code>entries: Map&lt;creditId, CreditEntry[]&gt;</code> (append-only: never mutate or remove an element; return copies)</li>
+<li><code>depositByCharge: Map&lt;chargeId, CreditEntry&gt;</code></li>
+<li><code>refs: Set&lt;&quot;creditId\nkind\nref&quot;&gt;</code></li>
+<li><code>nonces: Map&lt;&quot;creditId\nnonce&quot;, {proofTs, idemKey, outcome, debitId}&gt;</code></li>
+</ul>
+<p><strong>Behavior:</strong></p>
+<ul>
+<li>Balance, expiry and frozen are computed from <code>entries</code> and from the shared <code>charges</code> map on every call. There is no cached sum.</li>
+<li><code>balanceAfter</code> is computed the same way.</li>
+<li>The conditional debit is an <code>if (balance &gt;= price &amp;&amp; exists &amp;&amp; !expired &amp;&amp; !frozen)</code> followed by a <code>push</code>, inside one synchronous block.</li>
+<li>Pruning iterates over <code>nonces</code> on each <code>settleCredit</code>. Pruning less often is also safe: it only keeps rows longer.</li>
+</ul>
+<h3 id="66-why-the-money-invariants-hold">6.6 Why the money invariants hold <a class="anchor" href="#66-why-the-money-invariants-hold" aria-hidden="true">#</a></h3>
+<ul>
+<li>
+<p><strong>I1, balance ≥ 0.</strong></p>
+<ul>
+<li>The only negative write is the debit. Its <code>WHERE b.balance &gt;= $price</code> is evaluated inside an IMMEDIATE transaction, which serializes writers across processes; bun:sqlite is also synchronous within one process. The memory store has no <code>await</code> in that block.</li>
+<li>As defense in depth, <code>CHECK (balance_after &gt;= 0)</code> makes a wrong guard fail loudly.</li>
+</ul>
+</li>
+<li>
+<p><strong>I2, balance = Σ entries.</strong> This holds by definition: no balance is stored. The triggers forbid UPDATE and DELETE. <code>balance_after</code> is an audit snapshot, and the tests check it equals the prefix sum.</p>
+</li>
+<li>
+<p><strong>I3, no double credit.</strong> A charge can be credited only through <code>settleCredit</code>, which is guarded twice:</p>
+<ul>
+<li><code>credit_entries_deposit_once</code>.</li>
+<li>The conditional <code>consumed_at</code> UPDATE, which is shared with per-call <code>/settle</code>.</li>
+</ul>
+<p>Webhooks only set flags on charges; they never credit anything.</p>
+</li>
+<li>
+<p><strong>I4, no double debit.</strong></p>
+<ul>
+<li>A nonce debits at most once <strong>forever</strong>, through <code>credit_entries_ref_once</code>, whose rows are never deleted.</li>
+<li>An Idempotency-Key retry returns the stored entry.</li>
+<li>Any other reuse is <code>credit_proof_replayed</code>.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="7-server-sdk-packagesserver">7. Server SDK (<code>packages/server</code>) <a class="anchor" href="#7-server-sdk-packagesserver" aria-hidden="true">#</a></h2>
+<h3 id="71-route-options">7.1 Route options <a class="anchor" href="#71-route-options" aria-hidden="true">#</a></h3>
+<pre><code class="language-ts">export interface CreditRouteOptions {
+  /** Deposit (and top-up) amount in centavos. Must be &gt;= the route amount. */
+  deposit: string | number
+  /** Also offer per-call exact Pix in the 402. Default false (route price may be below the PSP minimum). */
+  perCall?: boolean
+  /** Description of the deposit charge. Default &quot;Crédito pré-pago&quot;. Max 140 chars. */
+  description?: string
+}
+export interface PaywallRoute { /* existing fields */ credit?: CreditRouteOptions }
+</code></pre>
+<p><code>validateRoute(route)</code> gains these checks, and its signature does not change:</p>
+<ul>
+<li><code>credit.deposit</code> must be a valid amount.</li>
+<li><code>Number(deposit) &gt;= Number(amount)</code>.</li>
+<li><code>route.resource</code> must be <code>undefined</code> when <code>credit</code> is set.</li>
+<li><code>perCall</code> must be a boolean when present.</li>
+<li><code>description</code> must be at most 140 characters.</li>
+</ul>
+<p>Any failure throws <code>Px402Error(&quot;invalid_request&quot;)</code>.</p>
+<h3 id="72-handle-dispatch">7.2 <code>handle()</code> dispatch <a class="anchor" href="#72-handle-dispatch" aria-hidden="true">#</a></h3>
+<p>The existing code stays in place. Only two branches are added:</p>
+<pre><code>amount = validateRoute(route); HEAD/OPTIONS; resourceUrl; 414; resource      (unchanged)
+header === null:
+   route.credit ? creditOffer(resource, amount, route, clientIp, &quot;payment_required&quot;)
+                : createCharge(...)                                          (unchanged)
+decodePaymentPayload -&gt; invalid_header                                       (unchanged)
+route.credit &amp;&amp; payload.accepted.scheme === CREDIT_SCHEME -&gt; creditPay(...)
+otherwise -&gt; the existing exact path, byte for byte (a credit payload on a non-credit route
+             still gets 400 invalid_payload from PixPaymentPayloadSchema)
+</code></pre>
+<ul>
+<li><strong><code>createCharge</code> refactor.</strong> <code>createCharge</code> may be split into a pure <code>postCharge(resource, amount, description)</code> and its wrapper. Paywall vectors and tests must stay byte-identical.</li>
+<li><strong>Deposit rebuild.</strong> It is a <strong>new</strong> function, <code>rebuildDepositRequirements(accepted.extra.deposit, originRoot)</code>. The exact path's rebuild is <strong>not</strong> refactored.
+<ul>
+<li><code>resourceUrl</code> is the origin root, from the server. <code>amount</code>, <code>payTo</code>, <code>provider</code>, <code>maxTimeoutSeconds</code>, <code>chargeId</code>, <code>brCode</code>, <code>brCodeBase64?</code> and <code>expiresAt</code> come from the client.</li>
+<li><code>amount</code> is <strong>not</strong> the current route's <code>credit.deposit</code>: a paid deposit may be presented on any credit route of the origin (3.1), and routes may ask for different deposits. This is safe because the facilitator's <code>runChecks</code> compares it with its own charge record (merchant, amount, <code>resourceUrl</code> = origin root, payee, BR Code, expiry), it credits the record's amount, and a consumed charge is refused.</li>
+<li>It builds the same key order.</li>
+</ul>
+</li>
+</ul>
+<h3 id="73-creditpay">7.3 <code>creditPay</code> <a class="anchor" href="#73-creditpay" aria-hidden="true">#</a></h3>
+<ol>
+<li><strong>Parse.</strong> <code>CreditPaymentPayloadSchema.safeParse(payload)</code> → 400 <code>invalid_payload</code> (the existing <code>badHeader</code>). A <code>deposit</code> without <code>accepted.extra.deposit</code> also gets 400 <code>invalid_payload</code>.</li>
+<li><strong>Requirements.</strong>
+<ul>
+<li><code>{scheme:&quot;credit&quot;, network, amount: &lt;route price&gt;, asset, payTo: accepted.payTo, maxTimeoutSeconds: accepted.maxTimeoutSeconds, extra:{paymentFlow:&quot;upfront&quot;, resourceUrl, deposit?}}</code>.</li>
+<li><code>resourceUrl</code> comes from the existing <code>resourceUrlFor</code>.</li>
+<li><code>deposit</code> is rebuilt as in 7.2, with <code>originRoot = new URL(&quot;/&quot;, resourceUrl).href</code>.</li>
+</ul>
+</li>
+<li><strong>Settle.</strong> <code>POST /credit/settle</code> with body <code>{x402Version:2, method: request.method.toUpperCase(), paymentPayload: payload, paymentRequirements}</code> and header <code>Idempotency-Key: crypto.randomUUID()</code>.
+<ul>
+<li>Transport errors, timeouts and 5xx are retried <strong>2 more times with the same key</strong>.</li>
+<li><code>reverse()</code> sends that same key, so it can only undo this request's own debit.</li>
+</ul>
+</li>
+<li><strong>Answer mapping.</strong></li>
+</ol>
+<div class="table"><table>
+<thead>
+<tr><th>Facilitator answer</th><th>Paywall result</th></tr>
+</thead>
+<tbody>
+<tr><td>200 <code>success:true</code>, with valid <code>readCreditReceiptInfo</code>, <code>amount === price</code> and a non-empty <code>transaction</code></td><td><code>{type:&quot;credit&quot;, …}</code> (7.4)</td></tr>
+<tr><td>200 or 400 <code>success:false</code>, reason <code>settlement_pending</code></td><td>402, the body and <code>PAYMENT-REQUIRED</code> both set to the rebuilt offer (<code>accepts:[requirements]</code>, <code>error:&quot;settlement_pending&quot;</code>), <code>Retry-After</code>, and a failing <code>PAYMENT-RESPONSE</code>. This mirrors <code>failureResponse</code>.</td></tr>
+<tr><td>reason <code>credit_insufficient</code>, <code>credit_expired</code> or <code>credit_not_found</code></td><td><code>creditOffer(resource, amount, route, clientIp, reason, failure)</code>: a <strong>new</strong> deposit charge (plus exact when <code>perCall</code>), the per-IP cap, and <code>PAYMENT-RESPONSE</code> = the facilitator's failure with only <code>extensions.credit.info</code> whitelisted</td></tr>
+<tr><td>any other reason (<code>credit_frozen</code>, <code>credit_proof_*</code>, <code>amount_mismatch</code>, <code>pay_to_mismatch</code>, <code>requirements_mismatch</code>, <code>charge_*</code>, <code>invalid_*</code>)</td><td>402 <code>{&quot;error&quot;:reason}</code> and a failing <code>PAYMENT-RESPONSE</code>, with <strong>no</strong> <code>PAYMENT-REQUIRED</code>. This is the existing treatment of a refused charge.</td></tr>
+<tr><td>transport error, timeout or 5xx after retries; an unparseable answer; any status other than 200, 400 or 401; a success that breaks the checks above</td><td><strong>best-effort <code>reverse()</code></strong> (6.4: reverses the debit or tombstones the nonce), then 502 <code>facilitator_error</code> with a failing <code>PAYMENT-RESPONSE</code></td></tr>
+<tr><td>401</td><td>the existing <code>unauthorized()</code> (500)</td></tr>
+</tbody>
+</table></div>
+<p><strong>No chargeId lock is taken on the credit path.</strong> The atomic store operation is the only arbiter. Two requests that resend the same deposit each pay with their own debit, so the design is also safe with several server instances.</p>
+<h3 id="74-the-credit-result-variant">7.4 The credit result variant <a class="anchor" href="#74-the-credit-result-variant" aria-hidden="true">#</a></h3>
+<pre><code class="language-ts">export type PaywallResult =
+  | { type: &quot;response&quot;; response: Response }
+  | { type: &quot;paid&quot;; /* unchanged */ }
+  | {
+      type: &quot;credit&quot;
+      /** Debit entry id (the receipt's transaction). */
+      transaction: string
+      /** Centavos debited (the route price). */
+      amount: string
+      credit: CreditReceiptInfo
+      finalize(response: Response): Promise&lt;Response&gt;
+      release(): void
+    }
+</code></pre>
+<p><strong><code>finalize(response)</code>.</strong> Only the first call to <code>finalize</code> or <code>release</code> acts.</p>
+<ul>
+<li><strong>2xx:</strong> set <code>PAYMENT-RESPONSE</code> to <code>{success:true, transaction, network:&quot;pix:br&quot;, amount, extensions:{credit:{info: credit}}}</code> and return the response with the same status and body.</li>
+<li><strong>3xx:</strong> cancel the body, <code>await reverse()</code>, and return 500 <code>unexpected_error</code>. This is the existing rule: a redirect is never delivered as paid.</li>
+<li><strong>Anything else (4xx, 5xx):</strong> <code>await reverse()</code> and return the response unchanged, with no receipt.</li>
+</ul>
+<p><strong><code>release()</code>:</strong> if <code>finalize</code> has not run, start <code>reverse()</code> without awaiting it, and log any failure.</p>
+<p><strong>Implementation note.</strong> A <code>finalize</code> that comes after <code>release</code> (the debit is already being reversed) turns a 2xx or 3xx into 500 <code>unexpected_error</code> instead of delivering it, so the resource is never handed out unpaid; a 4xx or 5xx passes through. A <code>/credit/settle</code> refusal without an <code>errorReason</code> is treated as an unparseable answer (reverse, then 502). A 401 after a failed attempt reverses first, because the earlier attempt may have committed.</p>
+<p><strong><code>reverse()</code>:</strong></p>
+<ul>
+<li><code>POST /credit/reverse</code> with <code>{x402Version:2, publicKey, nonce, timestamp}</code> taken from the payload, plus <code>transaction</code> (the debit id) when the settle succeeded, and the settle's <code>Idempotency-Key</code> header. It is retried 2 more times on transport errors and 5xx.</li>
+<li>It runs at most once per request.</li>
+<li>A failure is logged with <code>console.error</code>. It never throws into the response.</li>
+</ul>
+<p><strong>Hono adapter (<code>hono.ts</code>):</strong></p>
+<pre><code class="language-ts">export type Px402Variables = { px402: { chargeId: string; amount: string; credit?: CreditReceiptInfo } }
+// after `if (result.type === &quot;response&quot;) return result.response`:
+c.set(&quot;px402&quot;, result.type === &quot;credit&quot;
+  ? { chargeId: result.transaction, amount: result.amount, credit: result.credit }
+  : { chargeId: result.chargeId, amount: result.amount })
+</code></pre>
+<p>The rest of the middleware (<code>release</code> on a throw, <code>finalize</code> otherwise) is unchanged.</p>
+<p>Adding the variant would break <code>tsc</code> in <code>spec/test-vectors/generator/paywall.ts</code>: line 486 types <code>held</code> as <code>Extract&lt;…{type:&quot;paid&quot;}&gt;</code>, and the else branch reads <code>result.chargeId</code>. WP2 adds an <code>else if (result.type === &quot;credit&quot;) throw new Error(&quot;credit results are not part of the paywall vectors&quot;)</code> branch there. The generated output is unchanged.</p>
+<hr />
+<h2 id="8-debit-timing-and-reversal-rules">8. Debit timing and reversal rules <a class="anchor" href="#8-debit-timing-and-reversal-rules" aria-hidden="true">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr><th>Moment</th><th>Rule</th></tr>
+</thead>
+<tbody>
+<tr><td>Before the handler</td><td>The debit, plus the deposit when present, <strong>commits before the handler runs</strong>. The handler is reached only after <code>success:true</code>.</td></tr>
+<tr><td>Handler returns 2xx</td><td>The debit stands, and the receipt is attached.</td></tr>
+<tr><td>Handler returns 4xx/5xx, a 3xx (sent as 500), or throws</td><td>The server calls <code>/credit/reverse</code>. A <code>reversal</code> entry restores the price. <strong>A deposit is never reversed</strong>: the client bought credit, not this response.</td></tr>
+<tr><td>A streamed 2xx body fails later</td><td>The debit stands, as with per-call settle today.</td></tr>
+<tr><td><code>/credit/settle</code> outcome unknown (timeout or 5xx after retries)</td><td><code>reverse()</code> either reverses the committed debit or tombstones the nonce, so a late commit is refused. The server answers 502 and the handler does not run.</td></tr>
+<tr><td><code>reverse()</code> itself fails, or the server crashes after the debit</td><td>The debit stands and the failure is logged. <strong>The client loses at most one call's price; the seller loses nothing.</strong> This is documented, and no retry queue is added.</td></tr>
+</tbody>
+</table></div>
+<p><strong>Why debit before the handler and not after:</strong></p>
+<ul>
+<li>Settling after the handler (verify → handler → settle) would let all 100 concurrent calls run the handler, with 60 of them then failing to settle. Their side effects would happen unpaid.</li>
+<li>With debit first, the atomic store operation alone decides who runs.</li>
+</ul>
+<hr />
+<h2 id="9-idempotency-rules">9. Idempotency rules <a class="anchor" href="#9-idempotency-rules" aria-hidden="true">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr><th>Operation</th><th>Key</th><th>Behavior</th></tr>
+</thead>
+<tbody>
+<tr><td><code>/credit/settle</code> retried by the server</td><td>The <code>Idempotency-Key</code> (one UUID per incoming request), stored in <code>credit_nonces.idem_key</code></td><td>The same nonce and the same key give the <strong>same</strong> answer: a success returns the stored entry and its <code>balance_after</code>; a refusal returns the stored reason. One entry at most.</td></tr>
+<tr><td>The same proof with another key (the client or an attacker resends)</td><td>The nonce</td><td><code>credit_proof_replayed</code>. Nothing is written apart from what already existed.</td></tr>
+<tr><td>A deposit resent (lost response, a pending deposit retried on another route, a webhook or settle retry)</td><td><code>chargeId</code></td><td>Applied at most once: <code>credit_entries_deposit_once</code> plus the conditional consume. A resend <strong>into the same credit</strong> is a replay (the debit still happens, and <code>deposit</code> appears in the receipt). Into another credit, or as per-call <code>/settle</code>, it gets <code>charge_already_consumed</code>.</td></tr>
+<tr><td><code>/credit/reverse</code></td><td><code>(creditId, nonce)</code>, bound to the settle's <code>Idempotency-Key</code> (or its debit id)</td><td>At most one reversal per debit, through <code>credit_entries_ref_once</code>, and only by the attempt that made the debit. A repeat returns the same <code>transaction</code>. With no debit it writes a tombstone.</td></tr>
+<tr><td>Webhooks</td><td>the existing envelope id</td><td>They only change charge flags (<code>paid</code>, <code>disputed</code>, <code>refunded</code>) and never write the ledger.</td></tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="10-replay-store-and-clock-window">10. Replay store and clock window <a class="anchor" href="#10-replay-store-and-clock-window" aria-hidden="true">#</a></h2>
+<ul>
+<li><strong>Window.</strong>
+<ul>
+<li>The proof <code>timestamp</code> must be within ±<code>proofWindowSeconds</code> (default 60 s) of facilitator time.</li>
+<li>It is checked <strong>inside</strong> the store transaction, using the same <code>at</code> that drives pruning, and only for a nonce that has no row yet: a same-key retry is answered from its row first (section 6.3).</li>
+</ul>
+</li>
+<li><strong>Burned nonces.</strong>
+<ul>
+<li>A row is written to <code>credit_nonces</code> for every proof that reaches the store, meaning its signature verified.</li>
+<li>This holds even when the debit is refused, so the server never accepts the same unique id twice.</li>
+<li>It also holds for a deposit refused before the store (<code>settlement_pending</code>, <code>charge_expired</code>, …): the facilitator passes that refusal to <code>settleCredit</code> as <code>preRefusal</code>.</li>
+</ul>
+</li>
+<li><strong>Bound.</strong>
+<ul>
+<li>Rows with <code>proof_ts &lt; at − (window + 300 s)</code> are deleted at the start of each <code>settleCredit</code>.</li>
+<li>The table therefore holds at most about 6 minutes of signature-valid attempts.</li>
+</ul>
+</li>
+<li><strong>Why pruning cannot reopen a replay.</strong>
+<ul>
+<li>A replayed proof carries the same <code>timestamp</code>, because the timestamp is signed.</li>
+<li>A row is pruned only when <code>proof_ts &lt; at₁ − W − S</code>. A later attempt is accepted only when <code>proof_ts ≥ at₂ − W</code>.</li>
+<li>So a pruned proof can only be accepted again if the clock moved back by more than S = 300 s between two transactions.</li>
+<li>Independently, <code>credit_entries_ref_once</code> (never pruned) makes a second <strong>debit</strong> with one nonce impossible.</li>
+</ul>
+</li>
+<li><strong>Clock skew.</strong>
+<ul>
+<li>There is no clock sync.</li>
+<li>When a client gets <code>credit_proof_expired</code>, it re-signs <strong>once</strong> with a fresh timestamp and then gives up with that error.</li>
+<li>A client whose clock is more than 60 s off cannot use credit. Correcting the offset from the <code>Date</code> header is out of scope.</li>
+</ul>
+</li>
+<li><strong>Signature malleability does not matter.</strong> Uniqueness is keyed on the signed <code>nonce</code>, never on the signature bytes.</li>
+</ul>
+<hr />
+<h2 id="11-expiry-of-unused-credit">11. Expiry of unused credit <a class="anchor" href="#11-expiry-of-unused-credit" aria-hidden="true">#</a></h2>
+<ul>
+<li><code>expiresAt = max(at of deposit entries) + ttlSeconds</code>. The default is 30 days, and the value is derived, never stored.</li>
+<li>After it passes, debits get <code>credit_expired</code>, and the 402 offers a deposit.</li>
+<li><strong>A new deposit with the same key revives the credit</strong> and extends <code>expiresAt</code>. The old balance becomes usable again.</li>
+<li>Expired balance is not refunded and not deleted. The money is already in the seller's account; any refund is between buyer and seller, off-protocol. Ledger rows are never deleted.</li>
+</ul>
+<hr />
+<h2 id="12-dispute-and-refund-freeze">12. Dispute and refund freeze <a class="anchor" href="#12-dispute-and-refund-freeze" aria-hidden="true">#</a></h2>
+<ul>
+<li><strong>Freezing is derived.</strong> A credit is frozen as soon as <strong>any</strong> of its deposit charges has <code>disputed_at</code> or <code>refunded_at</code> set.
+<ul>
+<li>Those flags are already written by the PSP webhook (<code>/webhooks/pix</code> → <code>applyState</code> → <code>markDisputed</code>/<code>markRefunded</code>) and by <code>applyState</code> in <code>/settle</code> and <code>/credit/settle</code>.</li>
+<li>They are written whether the charge was consumed or not.</li>
+</ul>
+</li>
+<li><strong>A frozen credit:</strong>
+<ul>
+<li>Debits get <code>credit_frozen</code>. The server answers 402 <code>{error}</code> with no offer.</li>
+<li>A deposit into it is refused <strong>before</strong> consuming, so the paid charge stays usable. The client may deposit it under a new key.</li>
+<li>The whole credit freezes, and the design fails closed.</li>
+</ul>
+</li>
+<li><strong>Out of scope:</strong>
+<ul>
+<li>Unfreezing.</li>
+<li>Partial freezes.</li>
+<li>Detecting disputes without webhooks: deposit charges are not polled after they are consumed.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="13-client-packagesclient-wrapfetch">13. Client (<code>packages/client</code>, <code>wrapFetch</code>) <a class="anchor" href="#13-client-packagesclient-wrapfetch" aria-hidden="true">#</a></h2>
+<h3 id="131-options-and-policy">13.1 Options and policy <a class="anchor" href="#131-options-and-policy" aria-hidden="true">#</a></h3>
+<pre><code class="language-ts">export interface PaymentPolicy {
+  maxPerRequest?: number   // unchanged; applies to per-call exact only
+  maxTotal?: number        // unchanged; deposits count toward it
+  allowedOrigins?: string[]
+  /** Centavos per credit deposit or top-up. Default 2000 (R$ 20,00). Used only when `credit` is set. */
+  maxDeposit?: number
+  /** Centavos: the most one credit call may debit; signed as maxAmount. Default 100 (R$ 1,00). Used only when `credit` is set. */
+  maxCreditPerCall?: number
+}
+export interface CreditReceiptEvent {
+  origin: string; transaction: string; debited: string
+  creditId: string; balance: string; expiresAt: string
+  deposit?: { chargeId: string; amount: string }
+}
+export interface CreditOptions { onReceipt?: (event: CreditReceiptEvent) =&gt; void }
+export interface WrapFetchOptions { /* existing fields */ credit?: CreditOptions }
+</code></pre>
+<p><strong>Credit is off by default.</strong></p>
+<ul>
+<li>Credit turns on when <code>credit</code> is present; <code>credit: {}</code> is enough.</li>
+<li>When it is absent, <code>paidFetch</code> runs today's code, <strong>byte for byte</strong>. The client-transcripts vectors prove this.</li>
+</ul>
+<p><strong><code>spent</code> accounting:</strong></p>
+<ul>
+<li>A deposit adds to <code>spent</code> and is checked against <code>maxTotal</code> when the payer is called, exactly like a per-call payment.</li>
+<li>Debits never add to <code>spent</code>, because their money was already counted at deposit.</li>
+<li><code>maxPerRequest</code> does not apply to deposits. <code>maxCreditPerCall</code> limits debits.</li>
+</ul>
+<h3 id="132-what-the-client-stores">13.2 What the client stores <a class="anchor" href="#132-what-the-client-stores" aria-hidden="true">#</a></h3>
+<p>This state is per origin and <strong>in memory only</strong>:</p>
+<div class="table"><table>
+<thead>
+<tr><th>Field</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td><code>keyPair</code></td><td>Ed25519 key from <code>generateCreditKey()</code>, with a <strong>non-extractable</strong> private key. One key per origin, so buyers cannot be linked across sellers.</td></tr>
+<tr><td><code>publicKey</code></td><td>base64url form of the public key</td></tr>
+<tr><td><code>routes: Map&lt;&quot;METHOD origin+pathname&quot;, CreditPaymentRequirements&gt;</code></td><td>Routes that offered credit, with that offer minus <code>extra.deposit</code>. Vouchers are sent pre-emptively only to these routes.</td></tr>
+<tr><td><code>pendingDeposit?: {accepted, chargeId}</code></td><td>A paid deposit not yet confirmed by a receipt</td></tr>
+<tr><td><code>depositing?: Promise&lt;void&gt;</code></td><td>A deposit in flight. This is the single-flight guard.</td></tr>
+<tr><td><code>depositEpoch</code></td><td>A counter bumped by every receipt that carries <code>info.deposit</code>. Each attempt records it when signed.</td></tr>
+<tr><td><code>creditId?</code>, <code>balance?</code>, <code>expiresAt?</code></td><td>Taken from the last receipt. Informational only.</td></tr>
+</tbody>
+</table></div>
+<p>When the process ends, the key is lost, and so is access to the unused balance. That loss is bounded by <code>maxDeposit</code>. Persistence is out of scope.</p>
+<h3 id="133-algorithm-and-fallback-order">13.3 Algorithm and fallback order <a class="anchor" href="#133-algorithm-and-fallback-order" aria-hidden="true">#</a></h3>
+<p>For <code>paidFetch(input, init)</code> with credit on:</p>
+<ol>
+<li>If the caller set <code>PAYMENT-SIGNATURE</code> → the existing <code>resume</code>, unchanged.</li>
+<li><strong>Known route</strong> (it is in <code>routes</code> and the origin has a key): send a credit attempt right away. The attempt is a <code>deposit</code> if <code>pendingDeposit</code> is set, otherwise a <code>voucher</code>. See 13.4 for how answers are handled.</li>
+<li><strong>Otherwise</strong> send the request plain. A non-402, or a 402 without <code>PAYMENT-REQUIRED</code>, is returned as today.</li>
+<li><strong>A 402 that holds a <code>credit</code> entry</strong> (<code>CreditPaymentRequirementsSchema</code> with <code>extra.deposit</code> present):
+<ol>
+<li><strong>Safety checks.</strong> These run synchronously; a failure <strong>throws</strong>, exactly as per-call does.
+<ul>
+<li>The 402 was not reached through a redirect.</li>
+<li><code>offer.extra.resourceUrl === required.resource.url</code> and has the request's origin.</li>
+<li><code>offer.extra.resourceUrl === canonicalRequestUrl(request.url)</code>, the URL the client signs. On a mismatch the client takes the <code>exact</code> entry when there is one (step 5), and otherwise throws <code>policy_exceeded</code> with reason <code>resource_url_mismatch</code>. Either way no deposit is paid.</li>
+<li><code>deposit.extra.resourceUrl === new URL(&quot;/&quot;, request.url).href</code> and <code>deposit.payTo === offer.payTo</code>.</li>
+<li><code>allowedOrigins</code> allows the origin.</li>
+<li>The BR Code asks for exactly <code>deposit.amount</code>, unless <code>payer.paysBrCode === false</code>. Dynamic codes follow the existing rule.</li>
+</ul>
+</li>
+<li><strong>Policy check.</strong> These also run synchronously; a failure is <strong>not</strong> thrown, it leads to step 5.
+<ul>
+<li><code>offer.amount &lt;= maxCreditPerCall</code>.</li>
+<li><code>deposit.amount &lt;= maxDeposit</code>.</li>
+<li><code>spent + deposit.amount &lt;= maxTotal</code>.</li>
+</ul>
+</li>
+<li>Remember the route.
+<ul>
+<li>If the origin already has a credit that has produced a receipt and is not frozen, and this offer's <code>error</code> is <code>payment_required</code>, send a <strong>voucher</strong> first.</li>
+<li>Otherwise <strong>deposit</strong>: create a key if needed (the same key is reused for top-ups, so the deposit lands in the same credit), run <code>spent += deposit</code>, call <code>payer.pay(deposit)</code>, call <code>onPayment</code>, set <code>pendingDeposit</code>, and send the deposit attempt.</li>
+<li><strong>Single flight:</strong> while <code>depositing</code> is set, other calls to the origin await it and then send a voucher. They never pay a second deposit.</li>
+<li><strong>Late refusals:</strong> a top-up refusal of an attempt signed before a deposit landed (its <code>depositEpoch</code> is older than the origin's) is answered with a voucher first, not a deposit. Its 402 may arrive after another call's top-up has finished.</li>
+</ul>
+</li>
+</ol>
+</li>
+<li><strong>Fallback.</strong>
+<ul>
+<li>If the 402 also has a valid <code>exact</code> entry, hand it to the existing per-call code. This is the current 402 handling, moved as-is into <code>handle402(request, response)</code>.</li>
+<li>Otherwise throw <code>policy_exceeded</code> with reason <code>max_credit_per_call</code>, <code>max_deposit</code> or <code>max_total</code>, whichever check failed first.</li>
+</ul>
+</li>
+<li><strong>A 402 with no credit entry</strong> → <code>handle402</code> (today's behavior).</li>
+</ol>
+<h3 id="134-answers-to-a-credit-attempt">13.4 Answers to a credit attempt <a class="anchor" href="#134-answers-to-a-credit-attempt" aria-hidden="true">#</a></h3>
+<ul>
+<li><strong>Every attempt is signed fresh:</strong> new nonce, <code>timestamp = floor(now()/1000)</code>, <code>redirect: &quot;manual&quot;</code>. A redirect throws <code>policy_exceeded</code> with reason <code>redirected</code>, like today.</li>
+</ul>
+<div class="table"><table>
+<thead>
+<tr><th>Answer</th><th>Client action</th></tr>
+</thead>
+<tbody>
+<tr><td>2xx with a credit receipt</td><td>Update <code>creditId</code>, <code>balance</code> and <code>expiresAt</code>. If <code>info.deposit.chargeId === pendingDeposit.chargeId</code>, clear <code>pendingDeposit</code>. Fire <code>onReceipt</code>. Return the response.</td></tr>
+<tr><td>Other 2xx, 4xx except 400 <code>invalid_payload</code>, 5xx</td><td>Return the response unchanged. The server has already reversed the debit, and the deposit stays pending until a receipt confirms it.</td></tr>
+<tr><td>400 <code>invalid_payload</code> on a voucher</td><td>The route is not a credit route anymore: forget it and send the request plain <strong>once</strong> (back to step 3).</td></tr>
+<tr><td>402 <code>settlement_pending</code></td><td>Retry with a <strong>fresh proof</strong> after <code>max(Retry-After, backoff)</code>, using the existing <code>retry</code> options and <code>maxWaitMs</code>. This loop is separate; the existing <code>retryLoop</code> is not touched.</td></tr>
+<tr><td>402 <code>credit_insufficient</code>, <code>credit_expired</code> or <code>credit_not_found</code> with an offer</td><td>Step 4 with that 402: top up with the same key, or fall back to per-call.</td></tr>
+<tr><td>402 <code>credit_frozen</code></td><td>Drop the origin's state, so a new key is used next time. A paid <code>pendingDeposit</code> is <strong>not</strong> dropped: the store refused it before consuming the charge (section 12), so it moves to a fresh state with a new key and is resent at once as a deposit under that key, never paid again. Without one, send the request plain once. A second <code>credit_frozen</code> in the same call throws, and the pending deposit stays pending.</td></tr>
+<tr><td>402 <code>credit_proof_expired</code></td><td>Re-sign once. If it happens again, throw.</td></tr>
+<tr><td>402 <code>charge_already_consumed</code>, <code>charge_expired</code>, <code>charge_failed</code>, <code>charge_refunded</code> or <code>charge_disputed</code> on a deposit</td><td>Clear <code>pendingDeposit</code> and throw that code.</td></tr>
+<tr><td>Any other 402 refusal</td><td>Throw <code>Px402Error(reason)</code> when <code>isPx402ErrorCode(reason)</code>, else <code>payment_rejected</code>. This is the existing pattern.</td></tr>
+</tbody>
+</table></div>
+<p><strong>Limits per call:</strong></p>
+<ul>
+<li>One call pays <strong>at most one</strong> deposit.</li>
+<li>It sends at most 4 credit attempts, not counting <code>settlement_pending</code> polling, and at most 4 plain sends. Past either cap it throws <code>payment_rejected</code> with reason <code>max_credit_attempts</code>.</li>
+</ul>
+<p><strong>Implementation notes.</strong></p>
+<ul>
+<li>With <code>credit</code> set, <code>policy.maxCreditPerCall</code> must be a positive integer (it is signed as <code>maxAmount</code>); otherwise <code>wrapFetch</code> throws <code>invalid_request</code>.</li>
+<li>A safety-check failure in step 4.1 throws <code>policy_exceeded</code> with reason <code>resource_origin_mismatch</code> (offer or deposit URL), or <code>invalid_payment_requirements</code> with reason <code>deposit_pay_to_mismatch</code>.</li>
+<li>While <code>pendingDeposit</code> is set, any credit 402 offer for that origin resends the pending deposit instead of paying a new one, and a call to a known route waits for an in-flight deposit before it sends.</li>
+<li>The policy checks of step 4.2 run even when only a voucher would be sent. Near <code>maxTotal</code>, a new route therefore falls back or throws although balance is left.</li>
+<li><code>onPayment</code> for a deposit gets the first deposit attempt's header as <code>paymentSignature</code>; it is only valid within the proof window.</li>
+<li>If <code>payer.pay</code> throws after the money moved, the deposit is not remembered as pending: the loss is at most <code>maxDeposit</code>.</li>
+</ul>
+<hr />
+<h2 id="14-demo-bun-run-democredit">14. Demo: <code>bun run demo:credit</code> <a class="anchor" href="#14-demo-bun-run-democredit" aria-hidden="true">#</a></h2>
+<p>The script is <code>apps/demo-client/src/credit.ts</code>, wired as root script <code>&quot;demo:credit&quot;: &quot;bun apps/demo-client/src/credit.ts&quot;</code>.</p>
+<p>It runs everything in one process:</p>
+<ul>
+<li>The mock PSP.</li>
+<li><code>createFacilitator({credit:{}, store: memoryStore(), ...})</code> with the webhook sink connected.</li>
+<li>A small Hono seller defined in the script, which leaves <code>demo-server</code> untouched: <code>GET /cotacao</code>, <code>pix({amount: 5, credit:{deposit: 2000}})</code>.</li>
+<li>A buyer using <code>wrapFetch(loggingFetch(defaultFetch), {payer, credit:{onReceipt}, policy:{maxDeposit:2000, maxCreditPerCall:10, maxTotal:5000, allowedOrigins:[seller]}})</code>.</li>
+<li>A payer that calls <code>mock.simulatePayment</code> after 500 ms, so one <code>settlement_pending</code> wait is visible.</li>
+</ul>
+<p>Expected output, in Portuguese like the other demos:</p>
+<ol>
+<li>
+<p>Call 1: 402 with the credit offer, then a R$ 20,00 deposit, then 200 with balance R$ 19,95.</p>
+</li>
+<li>
+<p>Calls 2 to 400: each sends a voucher and gets a 200, with no 402 and no Pix. The demo prints one line per call for calls 2 to 5, every 50th call and calls 396 to 400, so the balance is seen falling; call 400 shows balance R$ 0,00.</p>
+</li>
+<li>
+<p>Call 401: 402 <code>credit_insufficient</code>, a top-up deposit of R$ 20,00 with the <strong>same</strong> <code>creditId</code>, then 200 with balance R$ 19,95.</p>
+</li>
+<li>
+<p>Replay: the demo resends call 400's <code>PAYMENT-SIGNATURE</code> verbatim and gets 402 <code>credit_proof_replayed</code>.</p>
+</li>
+<li>
+<p>Summary from <code>GET /credit/:creditId</code>:</p>
+<ul>
+<li>2 deposits, 401 debits.</li>
+<li>Σ entries = balance = 1995.</li>
+<li>Exactly 2 PSP charges paid (<code>mock.calls</code>).</li>
+<li>The buyer's <code>spent</code> is 4000.</li>
+<li>A comparison line: per-call would have needed 401 Pix charges, each at least R$ 1,00.</li>
+</ul>
+<p>Every one of these numbers is also checked: the demo exits 1 if any differs.</p>
+</li>
+</ol>
+<hr />
+<h2 id="15-tests-mapped-to-invariants">15. Tests mapped to invariants <a class="anchor" href="#15-tests-mapped-to-invariants" aria-hidden="true">#</a></h2>
+<ul>
+<li><strong>Store tests</strong> are parameterized over <code>memoryStore()</code> and <code>bunSqliteStore(&quot;:memory:&quot;)</code>, the way the existing <code>backends</code> are.</li>
+<li><strong>App tests</strong> drive <code>app.fetch</code> with the mock PSP and an injectable <code>now</code>.</li>
+</ul>
+<div class="table"><table>
+<thead>
+<tr><th>#</th><th>Invariant</th><th>Tests (file)</th></tr>
+</thead>
+<tbody>
+<tr><td>I1</td><td>Balance never goes below zero</td><td>Deposit 2000, then 100 concurrent <code>/credit/settle</code> calls at price 50 with distinct nonces (<code>Promise.all</code>): exactly 40 succeed, 60 get <code>credit_insufficient</code>, final Σ is 0 (facilitator <code>credit-app.test.ts</code>). The same scenario end to end, through Hono, paywall and facilitator: 40 × 200, 60 × 402, handler ran exactly 40 times (<code>credit-e2e.test.ts</code>). SQLite: a raw insert with <code>balance_after &lt; 0</code> throws.</td></tr>
+<tr><td>I2</td><td>balance = Σ entries; append-only</td><td>A seeded random sequence of deposits, debits, replays and reversals: after every step <code>getCredit().balance === Σ listCreditEntries().amount</code>, and each <code>balanceAfter</code> equals the prefix sum. SQLite <code>UPDATE</code>/<code>DELETE</code> on <code>credit_entries</code> throw (<code>credit-store.test.ts</code>).</td></tr>
+<tr><td>I3</td><td>A deposit is credited at most once per charge</td><td>The same <code>chargeId</code> ×10 concurrently with the same key: 1 deposit entry. The same charge with another key: <code>charge_already_consumed</code>. A PAID webhook redelivered: the ledger is unchanged. <code>/settle</code> (exact) after a deposit, and a deposit after <code>/settle</code>: <code>charge_already_consumed</code>. Per-call <code>/settle</code> on a deposit charge with any <code>Idempotency-Key</code>: never a replay success.</td></tr>
+<tr><td>I4</td><td>No double debit; retries are idempotent</td><td>Lost first response (a stub drops it): the retry with the same key returns the same <code>transaction</code> and leaves one entry, also when the retry arrives after the proof window (<code>credit-regressions.test.ts</code>, <code>credit-regressions-e2e.test.ts</code>). The same proof with a new key: <code>credit_proof_replayed</code>. A proof refused as insufficient, replayed after a top-up: <code>credit_proof_replayed</code>.</td></tr>
+<tr><td>I5</td><td>The handler never runs unpaid</td><td>Facilitator 5xx, timeout, garbage, 404 (credit off) or refusal: the handler spy count is 0. The server answers 502 or 402 (<code>packages/server/test/credit.test.ts</code>).</td></tr>
+<tr><td>I6</td><td>The debit stands only if the handler delivered</td><td>A replayed, delivered voucher whose settle answers are lost: its reverse carries the replay's key and the delivered debit stands; a reverse under another key or a forged debit id writes nothing (<code>credit-regressions*.test.ts</code>). Handler 500, 404, 302 (sent as 500) or throws: <code>/credit/reverse</code> was called once and the balance is restored. <code>finalize</code> and <code>release</code> both called: one reversal. Settle times out after the commit: <code>reverse</code> restores the balance. Reverse before a late settle: the late settle gets <code>credit_proof_replayed</code> and no entry is written. A deposit request whose handler fails: the deposit stays, the debit is reversed.</td></tr>
+<tr><td>I7</td><td>A stolen credential is useless; fails closed</td><td>The victim's <code>publicKey</code> with an attacker's signature: <code>credit_proof_invalid</code>. Each signed field tampered (method, path, query, payTo, maxAmount, chargeId, timestamp, nonce): invalid. A proof for <code>GET /a</code> sent to <code>POST /a</code> or <code>GET /b</code>: invalid. A 42-character key, an 85-character signature, bad base64, an unknown <code>type</code>, an extra payload key, a nonce of 21 characters: 400 <code>invalid_payload</code> and no store write. An unknown key: <code>credit_not_found</code> with an offer.</td></tr>
+<tr><td>I8</td><td>Clock window</td><td><code>timestamp</code> at now−61 s and now+61 s: <code>credit_proof_expired</code>. now−59 s passes. The check inside the store is exercised with a direct <code>settleCredit</code> call.</td></tr>
+<tr><td>I9</td><td>The replay store is bounded</td><td>Advance <code>now</code> past window + 300 s: the old nonce rows are gone (count query), and the old proof is still refused by the window.</td></tr>
+<tr><td>I10</td><td>Freeze</td><td>Deposit, then <code>mock.simulateDispute</code>, then the webhook: the next voucher gets <code>credit_frozen</code>. The same with <code>simulateRefund</code>. A top-up into the frozen credit: refused, <code>charge.consumedAt === null</code>, and the same charge can then be deposited under a new key.</td></tr>
+<tr><td>I11</td><td>Expiry</td><td>At <code>lastDeposit + ttl</code>: <code>credit_expired</code>. A deposit after that revives the balance and extends <code>expiresAt</code>.</td></tr>
+<tr><td>I12</td><td>One seller only</td><td>A deposit at merchant A. The same key at merchant B: <code>credit_not_found</code>, and the <code>creditId</code>s differ. A's <code>payTo</code> sent to B: <code>pay_to_mismatch</code>. <code>GET /credit/:id</code> of A's credit with B's token: 404.</td></tr>
+<tr><td>I13</td><td>Price cap</td><td>Route price above the signed <code>maxAmount</code>: <code>amount_mismatch</code> and no entry. The client refuses an offer whose <code>amount</code> exceeds <code>maxCreditPerCall</code> (fallback or throw).</td></tr>
+<tr><td>I14</td><td>No regression; off by default</td><td>Every existing test file passes unmodified. <code>bun run vectors</code> changes only appended entries in <code>error-codes.json</code> and adds <code>credit/credit-proof.json</code>. <code>/supported</code> is byte-identical and <code>/credit/*</code> returns 404 without <code>credit</code>. <code>wrapFetch</code> without <code>credit</code>, facing <code>[exact, credit]</code>, pays per-call exactly as today; facing a credit-only 402 it throws <code>no_supported_requirements</code>. The Python suite passes.</td></tr>
+<tr><td>I15</td><td>Client: reuse, top-up, fallback, concurrency</td><td>The first call deposits. The second sends a voucher with no 402 (counted with a fetch spy). <code>credit_insufficient</code> tops up with the same key (same <code>creditId</code>). <code>maxDeposit</code> exceeded with exact offered: per-call. Without exact: <code>policy_exceeded</code>/<code>max_deposit</code>. 10 concurrent first calls: exactly 1 <code>payer.pay</code>. <code>spent</code> counts deposits only. <code>settlement_pending</code> retries use distinct nonces. A pending deposit is resent on another route and confirmed by <code>info.deposit</code> (<code>packages/client/test/credit.test.ts</code>), also on a route with a different <code>credit.deposit</code> (<code>credit-regressions-e2e.test.ts</code>). A late <code>credit_insufficient</code> after a concurrent top-up sends a voucher, not a second deposit. A top-up refused as <code>credit_frozen</code> is deposited under a new key. An offer whose URL is not the one the client signs is never paid.</td></tr>
+<tr><td>I16</td><td>Core canonical form</td><td>The message bytes match the vectors. Sign and verify round-trip. <code>verifyCreditProof</code> returns false and never throws on garbage. <code>creditIdFor</code> matches the vector (<code>packages/core/test/credit.test.ts</code>, <code>spec/test-vectors/credit-vectors.test.ts</code>).</td></tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="16-vector-additions">16. Vector additions <a class="anchor" href="#16-vector-additions" aria-hidden="true">#</a></h2>
+<p><strong>Error codes.</strong> <code>error-codes.json</code> gains the 7 codes of section 4.3, <strong>appended at the end</strong> in group <code>&quot;credit&quot;</code>. Nothing else in the existing files changes.</p>
+<p><strong>The new file <code>spec/test-vectors/credit/credit-proof.json</code>.</strong></p>
+<ul>
+<li>It is added to <code>VECTOR_FILES</code> in <code>generate.ts</code> as <code>&quot;credit/credit-proof.json&quot;</code>.</li>
+<li>It lives in a <strong>subdirectory</strong> on purpose. Python's <code>test_every_vector_file_is_consumed</code> globs <code>spec/test-vectors/*.json</code> and compares the result with its own list. A new top-level file would break that existing test.</li>
+</ul>
+<p>It contains:</p>
+<ul>
+<li><code>area: &quot;credit-proof&quot;</code> and a <code>format</code> section with the rules of section 3.4 and 3.6.</li>
+<li>The seed rule: <code>seed = bytes 0x00..0x1f</code>, imported as PKCS#8 (<code>302e020100300506032b657004220420 || seed</code>).</li>
+<li>These cases:
+<ul>
+<li><code>message/deposit</code> and <code>message/voucher</code>: the fields → the exact message text and its standard base64.</li>
+<li><code>sign/deposit</code> and <code>sign/voucher</code>: the seed and the fields → <code>publicKey</code> <code>A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg</code> and the signatures from section 3.3. Ed25519 is deterministic.</li>
+<li><code>credit-id/basic</code>: <code>loja1</code> with that key → <code>cr_KnyhRle_c3kkZH-iB6w7NG3CVi0EjXjRwyEBrzoFp9M</code>.</li>
+<li><code>verify/tampered-*</code>: one field changed → <code>false</code>.</li>
+<li><code>payload/invalid-*</code>: a short nonce, a 42-character key, a lowercase method, a <code>chargeId</code> with <code>\n</code>, an extra key, a wrong <code>type</code> → <code>{ok:false, errorCode:&quot;invalid_payload&quot;}</code>.</li>
+<li>Positive controls <code>verify/valid-deposit|voucher</code> and <code>payload/valid-deposit|voucher</code>, so each invalid case differs from a passing one in exactly one field. The <code>payload/*</code> cases are whole <code>POST /credit/settle</code> bodies checked with <code>CreditSettleRequestSchema</code>.</li>
+</ul>
+</li>
+</ul>
+<p><strong>Replay and docs.</strong> The new <code>spec/test-vectors/credit-vectors.test.ts</code> replays every case; the existing <code>vectors.test.ts</code> already checks that the committed file matches the generator. <code>spec/test-vectors/README.md</code> gains a row for the file, plus the note that Python does not consume <code>credit/</code> yet.</p>
+<hr />
+<h2 id="17-out-of-scope">17. Out of scope <a class="anchor" href="#17-out-of-scope" aria-hidden="true">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr><th>Item</th><th>Note</th></tr>
+</thead>
+<tbody>
+<tr><td>Refund of unused or expired balance</td><td>The money is in the seller's PSP account. Refunds happen off-protocol; the ledger is the audit trail.</td></tr>
+<tr><td>Cross-seller or pooled credit, transfers, payouts</td><td>Each would break the rule that one key means one credit at one merchant.</td></tr>
+<tr><td>Delegating the credential</td><td>No sub-keys, key rotation, multi-device use or key recovery.</td></tr>
+<tr><td>Persistence</td><td>No persisting the client key or a pending deposit across restarts. The loss is bounded by <code>maxDeposit</code>.</td></tr>
+<tr><td>Freeze lifecycle</td><td>No unfreezing, no partial freezes, and no dispute detection without webhooks.</td></tr>
+<tr><td>Signing more of the request</td><td>No request body signing and no RFC 9421 headers. Only method and URL are signed; TLS is assumed.</td></tr>
+<tr><td>Pricing and deposit options</td><td>No metered or dynamic prices below the route price; the signed cap is a cap, not a meter. No client-chosen deposit amounts. No currencies other than BRL.</td></tr>
+<tr><td>Clock handling</td><td>No clock offset correction from the <code>Date</code> header.</td></tr>
+<tr><td>Python</td><td>No credit support in the Python SDK. Its client ignores <code>credit</code> entries and its server has no credit routes. Only the error-code list is updated. Python can add credit later cheaply, because all crypto runs in the facilitator.</td></tr>
+<tr><td>A buyer-facing balance endpoint</td><td><code>GET /credit/:id</code> is merchant-only.</td></tr>
+<tr><td>Binding the deposit charge to a key before payment</td><td>An intercepted deposit <code>PAYMENT-SIGNATURE</code> can be raced by another key. This is the same bearer exposure as today's per-call signature.</td></tr>
+</tbody>
+</table></div>
+<p><strong>Known costs:</strong></p>
+<ul>
+<li>A <code>perCall: true</code> route creates two PSP charges per 402.</li>
+<li>A failed reversal, or a server crash between debit and response, costs the client at most one call's price.</li>
+</ul>
+<hr />
+<h2 id="appendix-a-alternatives-rejected">Appendix A: alternatives rejected <a class="anchor" href="#appendix-a-alternatives-rejected" aria-hidden="true">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr><th>Alternative</th><th>Reason for rejecting it</th></tr>
+</thead>
+<tbody>
+<tr><td>Debit after the handler (verify → handler → settle)</td><td>Under concurrency, handlers run and their side effects happen before payment is decided. Debit-first is safer for the seller and costs the client at most one price if a reversal is lost.</td></tr>
+<tr><td>Burning a nonce only when the debit succeeds</td><td>It contradicts &quot;refuses to see twice&quot;: a refused proof could be replayed after a top-up.</td></tr>
+<tr><td>Reusing the scheme name <code>batch-settlement</code></td><td>Its semantics differ: there is no escrow or later redemption, and its default flow is <code>authorization</code>. A distinct name is honest.</td></tr>
+<tr><td><code>extra</code> on <code>SettlementResponse</code></td><td><code>extra</code> is not in the v2 <code>SettlementResponse</code>. The existing decoder strips it, and keeping it would need a forked schema.</td></tr>
+<tr><td>Dispatching <code>/verify</code> and <code>/settle</code> on scheme</td><td>That touches the per-call code path. Separate endpoints keep it byte-identical.</td></tr>
+<tr><td>A <code>charges.purpose</code> column</td><td>It needs <code>ALTER TABLE</code> and a change to <code>runChecks</code>. <code>resourceUrl</code> matching plus the shared consume-once already stop a deposit and a per-call charge from being swapped for one another. The one overlap, a per-call charge of a route at the origin root presented as a deposit, credits exactly what was paid for that charge and consumes it, so nothing is gained or lost.</td></tr>
+<tr><td>A stored balance column</td><td>It is a second source of truth that can drift. <code>balance_after</code> is kept only as an audit snapshot under a <code>CHECK</code>.</td></tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="build-plan">Build plan <a class="anchor" href="#build-plan" aria-hidden="true">#</a></h2>
+<p>Historical: how the work was split when credit was built (all six work packages are merged). Kept as a record.</p>
+<p><strong>Rules for every WP:</strong></p>
+<ul>
+<li>Each WP owns its listed files <strong>exclusively</strong>.</li>
+<li>No existing test file is edited.</li>
+<li>A WP is done when <code>bun test</code>, <code>bun run typecheck</code> and <code>bun run lint</code> pass on its branch. WP0 and WP4 must also pass <code>bun run test:python</code>.</li>
+<li>Contracts come from this document. A needed change goes through the WP0 owner, who amends this file.</li>
+</ul>
+<p><strong>Merge order:</strong> WP0, then WP1, WP2, WP3 and WP4 in parallel (any order), then WP5.</p>
+<h3 id="wp0-core-blocking-about-15-h">WP0: Core (blocking, about 1.5 h) <a class="anchor" href="#wp0-core-blocking-about-15-h" aria-hidden="true">#</a></h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li><code>packages/core/src/constants.ts</code> (append)</li>
+<li><code>packages/core/src/credit.ts</code> (new)</li>
+<li><code>packages/core/src/errors.ts</code> (append 7 codes)</li>
+<li><code>packages/core/src/index.ts</code> (export)</li>
+<li><code>packages/core/test/credit.test.ts</code> (new)</li>
+<li><code>spec/test-vectors/generator/error-codes.ts</code> (group <code>&quot;credit&quot;</code> and 7 meanings)</li>
+<li><code>spec/test-vectors/error-codes.json</code> (regenerated: appended entries only)</li>
+<li><code>sdks/python/src/px402/errors.py</code> (append the same 7 codes in the same order)</li>
+</ul>
+<p><strong>Delivers:</strong> everything in section 4: constants, schemas, wire schemas for section 5, proof helpers and <code>readCreditReceiptInfo</code>.</p>
+<p><strong>Done when:</strong> I16 passes, and <code>git diff spec/test-vectors</code> shows only appended code entries.</p>
+<h3 id="wp1-facilitator-ledger-and-endpoints-about-3-h-after-wp0">WP1: Facilitator ledger and endpoints (about 3 h, after WP0) <a class="anchor" href="#wp1-facilitator-ledger-and-endpoints-about-3-h-after-wp0" aria-hidden="true">#</a></h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li><code>apps/facilitator/src/store.ts</code> (CreditLedger types and <code>isCreditLedger</code>)</li>
+<li><code>apps/facilitator/src/stores/memory.ts</code></li>
+<li><code>apps/facilitator/src/stores/bun-sqlite.ts</code></li>
+<li><code>apps/facilitator/src/credit.ts</code> (new: <code>mountCredit(app, deps)</code> with the three routes and the check order of 5.1)</li>
+<li><code>apps/facilitator/src/app.ts</code> (the <code>credit</code> option, the store guard, <code>/supported</code>, calling <code>mountCredit</code> with <code>authenticate</code>, <code>limit</code>, <code>readJson</code>, <code>checkContext</code>, <code>applyState</code>, <code>now</code>)</li>
+<li><code>apps/facilitator/src/config.ts</code> and <code>src/index.ts</code> (<code>PX402_CREDIT=1</code>)</li>
+<li><code>apps/facilitator/test/credit-store.test.ts</code> (new)</li>
+<li><code>apps/facilitator/test/credit-app.test.ts</code> (new)</li>
+</ul>
+<p><strong>Done when:</strong> I1, I2, I3, I4, I7, I8, I9, I10, I11 and I12 pass at the facilitator level on both stores, and the existing facilitator tests are untouched and green.</p>
+<h3 id="wp2-server-paywall-credit-path-about-25-h-after-wp0">WP2: Server paywall credit path (about 2.5 h, after WP0) <a class="anchor" href="#wp2-server-paywall-credit-path-about-25-h-after-wp0" aria-hidden="true">#</a></h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li><code>packages/server/src/index.ts</code> (<code>PaywallRoute.credit</code>, <code>validateRoute</code>, the dispatch branches, the <code>credit</code> variant, an optional pure <code>postCharge</code> extraction)</li>
+<li><code>packages/server/src/credit.ts</code> (new: <code>creditOffer</code>, <code>creditPay</code>, <code>rebuildDepositRequirements</code>, reverse)</li>
+<li><code>packages/server/src/hono.ts</code> (<code>Px402Variables.credit</code>, setting the variable)</li>
+<li><code>spec/test-vectors/generator/paywall.ts</code> (the <code>type === &quot;credit&quot;</code> narrowing only; output byte-identical)</li>
+<li><code>packages/server/test/credit.test.ts</code> (new; uses a stub facilitator that speaks section 5)</li>
+</ul>
+<p><strong>Done when:</strong> I5, I6 and I13 (server side) pass, and so do the offer shape (3.1 and 3.2, <code>perCall</code> on and off, the IP cap taken once) and the error mapping table (7.3). <code>paywall-transcripts.json</code> is unchanged.</p>
+<h3 id="wp3-client-credit-path-about-3-h-after-wp0">WP3: Client credit path (about 3 h, after WP0) <a class="anchor" href="#wp3-client-credit-path-about-3-h-after-wp0" aria-hidden="true">#</a></h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li><code>packages/client/src/wrap-fetch.ts</code> (move the existing 402 handling into <code>handle402</code> without changing it; hook in credit when <code>options.credit</code> is set)</li>
+<li><code>packages/client/src/credit.ts</code> (new: per-origin state, the algorithm of 13.3 and 13.4)</li>
+<li><code>packages/client/src/types.ts</code> (policy fields, <code>CreditOptions</code>, <code>CreditReceiptEvent</code>)</li>
+<li><code>packages/client/src/index.ts</code> (exports)</li>
+<li><code>packages/client/test/credit.test.ts</code> (new; stub server)</li>
+</ul>
+<p><strong>Done when:</strong> I15 and the client part of I14 pass, and <code>client-transcripts.json</code> is unchanged.</p>
+<h3 id="wp4-vectors-about-1-h-after-wp0">WP4: Vectors (about 1 h, after WP0) <a class="anchor" href="#wp4-vectors-about-1-h-after-wp0" aria-hidden="true">#</a></h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li><code>spec/test-vectors/generator/credit.ts</code> (new)</li>
+<li><code>spec/test-vectors/generate.ts</code> (add <code>&quot;credit/credit-proof.json&quot;</code>)</li>
+<li><code>spec/test-vectors/credit/credit-proof.json</code> (generated)</li>
+<li><code>spec/test-vectors/credit-vectors.test.ts</code> (new)</li>
+<li><code>spec/test-vectors/README.md</code></li>
+</ul>
+<p><strong>Done when:</strong> I16 passes from the vectors, the values in sections 3.3 and 3.5 match the vector file, and the Python suite is green.</p>
+<h3 id="wp5-demo-end-to-end-and-docs-about-2-h-after-wp1-wp2-and-wp3">WP5: Demo, end to end and docs (about 2 h, after WP1, WP2 and WP3) <a class="anchor" href="#wp5-demo-end-to-end-and-docs-about-2-h-after-wp1-wp2-and-wp3" aria-hidden="true">#</a></h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li><code>apps/demo-client/src/credit.ts</code> (new)</li>
+<li>the root <code>package.json</code> (add the <code>demo:credit</code> script only)</li>
+<li><code>apps/demo-client/test/credit-e2e.test.ts</code> (new: the full-stack I1 run with 100 concurrent requests, the 400-call scenario, the 401st call getting a 402 and topping up, the freeze via <code>simulateDispute</code> and webhook, the per-call fallback, and off by default)</li>
+<li><code>README.md</code> (a &quot;Prepaid credit&quot; section)</li>
+<li><code>sdks/python/README.md</code> (one note: the new codes, no credit support yet)</li>
+<li>this document (flip the status line to &quot;implemented&quot;)</li>
+</ul>
+<p><strong>Done when:</strong> <code>bun run demo:credit</code> prints the sequence in section 14 and exits 0, and the end-to-end suite is green on both stores.</p>
+
+<p class="meta">Updated 2026-11-30 · <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/prepaid-credit.md">View the source on GitHub</a> · <a href="/docs/prepaid-credit.md">Markdown</a></p>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span><b>p-x402</b> · <a href="/">p-x402.com</a> · <a href="/docs/">Documentation</a> · <a href="/llms.txt">llms.txt</a></span>
+    <span>Sandbox demo with fictitious data. Pix is a trademark of Banco Central do Brasil.</span>
+  </div>
+</footer>
+</body>
+</html>

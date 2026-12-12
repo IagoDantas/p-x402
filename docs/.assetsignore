@@ -1,3 +1,4 @@
-# Não publicar os documentos internos junto com a landing page
-*.md
-*.MD
+# Não publicar os documentos internos da raiz de docs/ junto com a landing page.
+# As páginas geradas em docs/docs/*.md (bun run site) são publicadas de propósito.
+/*.md
+/*.MD

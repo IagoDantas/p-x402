@@ -2,6 +2,8 @@
 
 O p-x402 implementa o protocolo [x402](https://x402.org/) v2 com o **Pix** como meio de pagamento: uma API responde `402 Payment Required` com uma cobrança Pix, o cliente (uma pessoa ou um agente de IA) paga e repete a requisição, e recebe `200` com o conteúdo e um recibo. Não precisa de cadastro nem de chave de API. Quem vende roda o próprio facilitator com a própria conta no PSP, então o Pix cai direto na conta dele: o p-x402 nunca guarda dinheiro.
 
+Site: **https://p-x402.com** ([English](https://p-x402.com/en/)) · documentação: **https://p-x402.com/docs/** · para agentes de IA: [`llms.txt`](https://p-x402.com/llms.txt).
+
 Hack Brasil 2026, trilha *Pagamentos & finanças*. Problema e motivação: [`docs/README.MD`](docs/README.MD). Vídeo da entrega final (30/11): https://youtu.be/RXWZk_abAOA · vídeo da entrega do rascunho (29/11): https://youtu.be/HQqExYAyf_4
 
 ---
@@ -44,8 +46,9 @@ Outros comandos que rodam sozinhos:
 | `bun run demo:credit` | crédito pré-pago: um depósito de R$ 20,00 paga 400 chamadas de R$ 0,05, a 401ª recarrega, um replay é recusado |
 | `bun run interop` | cliente e API em Python e TypeScript contra o mesmo facilitator, nas três combinações (precisa de `python3`) |
 | `bun run demo:web` | a página da demo ao vivo, em http://localhost:4030; sem `ABACATEPAY_API_KEY` no ambiente, usa o PSP mock |
-| `bun test` | 882 testes TypeScript, inclusive os vetores do protocolo |
-| `bun run test:python` | 205 testes do SDK Python, que rodam os mesmos vetores |
+| `bun test` | os testes TypeScript (mais de 880), inclusive os vetores do protocolo |
+| `bun run test:python` | os testes do SDK Python (mais de 200), que rodam os mesmos vetores |
+| `bun run site` | gera a documentação do site (`docs/docs/`), o `llms.txt` e o `llms-full.txt` publicados e o `sitemap.xml` |
 
 ## O que está pronto
 
@@ -97,6 +100,8 @@ Os headers são os do transporte HTTP do x402 v2: `PAYMENT-REQUIRED`, `PAYMENT-S
 
 ## Documentação
 
+A documentação também está publicada em **https://p-x402.com/docs/**, cada página em HTML e em Markdown (troque a barra final por `.md`). Para agentes de IA: [`llms.txt`](https://p-x402.com/llms.txt) (índice) e [`llms-full.txt`](https://p-x402.com/llms-full.txt) (tudo num arquivo só). Os arquivos `.md` deste repositório são a fonte; o site é gerado com `bun run site`.
+
 | Para | Leia |
 |---|---|
 | entender o problema | [`docs/README.MD`](docs/README.MD) |
@@ -122,10 +127,11 @@ apps/facilitator    /pix/charges, /verify, /settle, /supported, /webhooks/pix, /
 apps/demo-server    API de exemplo: GET /relatorio por R$ 5,00
 apps/demo-client    compradores de exemplo e as demos de terminal
 apps/demo-web       a demo ao vivo
+apps/site           gera a documentação de p-x402.com a partir dos .md (bun run site)
 sdks/python         SDK Python (pacote p-x402, import px402)
 examples/interop    Python × TypeScript
 spec/test-vectors   vetores de teste do protocolo
-docs/               documentação e a landing page (p-x402.com)
+docs/               documentação e o site p-x402.com (landing em pt-BR e /en/, docs/docs/ gerado)
 ```
 
 Stack: Bun, Hono, Zod v4, Biome, TypeScript. Python 3.9+ com `httpx`.

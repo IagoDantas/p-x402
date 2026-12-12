@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>p-x402 for agents · p-x402</title>
+<meta name="description" content="How an AI agent pays an API that uses p-x402, and how to sell through it. This page is self-contained. The full reference (in Portuguese) is protocolo.md;…">
+<link rel="canonical" href="https://p-x402.com/docs/for-agents/">
+<link rel="alternate" type="text/markdown" href="/docs/for-agents.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://p-x402.com/llms.txt">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#072a2e">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="p-x402">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://p-x402.com/docs/for-agents/">
+<meta property="og:title" content="p-x402 for agents · p-x402">
+<meta property="og:description" content="How an AI agent pays an API that uses p-x402, and how to sell through it. This page is self-contained. The full reference (in Portuguese) is protocolo.md;…">
+<meta property="og:image" content="https://p-x402.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/SchibstedGrotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Big Shoulders Display"; src: url("/fonts/BigShouldersDisplay-latin-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Schibsted Grotesk"; src: url("/fonts/SchibstedGrotesk-latin-var.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-latin-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-latin-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+  :root {
+    --field: #072a2e; --field-2: #041c1f; --paper: #eef4f1; --paper-2: #dce7e3;
+    --print: #1b2f31; --print-2: #3a5250; --cyan: #5eebd6; --on-field: #e7f1ee; --on-field-2: #a9c9c4;
+    --paid-text: #0a6b61; --line: rgba(27,47,49,.18);
+    --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+    --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 80px; }
+  body { margin: 0; background: var(--paper); color: var(--print); font: 17px/1.65 var(--sans); }
+  a { color: var(--paid-text); text-underline-offset: 3px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  nav { position: sticky; top: 0; z-index: 10; background: var(--field); color: var(--on-field); }
+  nav .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+  nav a { color: var(--on-field-2); text-decoration: none; font-size: 14.5px; }
+  nav a:hover { color: var(--on-field); }
+  .logo { display: flex; align-items: center; gap: 10px; font: 600 16px var(--mono); color: var(--on-field); margin-right: auto; }
+  .logo b { font: 900 22px/1 var(--display); background: var(--paper); color: var(--field); padding: 3px 6px 2px; }
+  .crumbs { font: 13px var(--mono); color: var(--print-2); margin: 36px 0 0; }
+  .crumbs a { color: inherit; }
+  .agents { font: 13px/1.6 var(--mono); color: var(--print-2); background: var(--paper-2); padding: 10px 14px; margin: 18px 0 0; }
+  .agents a { color: inherit; }
+  article { max-width: 780px; padding: 8px 0 72px; }
+  article h1 { font: 800 clamp(40px, 6vw, 72px)/.95 var(--display); text-transform: uppercase; margin: 28px 0 24px; }
+  article h2 { font: 800 clamp(28px, 3.4vw, 40px)/1 var(--display); text-transform: uppercase; margin: 56px 0 16px; }
+  article h3 { font: 600 21px/1.3 var(--sans); margin: 36px 0 10px; }
+  article h4 { font: 600 17px/1.3 var(--sans); margin: 28px 0 8px; }
+  .anchor { color: var(--print-2); text-decoration: none; opacity: 0; font-weight: 400; }
+  h2:hover .anchor, h3:hover .anchor, h4:hover .anchor, .anchor:focus { opacity: 1; }
+  code { font: .86em var(--mono); background: var(--paper-2); padding: 1px 5px; }
+  pre { background: var(--field-2); color: var(--on-field); padding: 18px 20px; overflow-x: auto; font-size: 14px; line-height: 1.55; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  blockquote { margin: 20px 0; padding: 4px 18px; border-left: 3px solid var(--paid-text); color: var(--print-2); }
+  .table { overflow-x: auto; margin: 20px 0; }
+  table { border-collapse: collapse; font-size: 15px; min-width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; border-bottom: 2px solid var(--print); }
+  .note { font: 13px var(--mono); color: var(--print-2); margin-bottom: 6px; }
+  .meta { font: 13px var(--mono); color: var(--print-2); border-top: 1px solid var(--line); padding-top: 18px; margin-top: 56px; }
+  .meta a { color: inherit; }
+  .index { list-style: none; padding: 0; margin: 32px 0 0; border-top: 1px solid var(--line); }
+  .index li { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .index a { font: 600 20px/1.3 var(--sans); color: var(--print); }
+  .index p { margin: 6px 0 0; color: var(--print-2); }
+  .tag { font: 12px var(--mono); background: var(--paper-2); padding: 1px 6px; margin-left: 8px; vertical-align: middle; }
+  footer { background: var(--field-2); color: var(--on-field-2); font: 12.5px/1.7 var(--mono); padding: 28px 0 44px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 40px; }
+  footer a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--paid-text); outline-offset: 2px; }
+  @media (max-width: 720px) { .wrap { padding: 0 20px; } nav .hide-sm { display: none; } body { font-size: 16px; } }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "p-x402 for agents",
+  "description": "How an AI agent pays an API that uses p-x402, and how to sell through it. This page is self-contained. The full reference (in Portuguese) is protocolo.md;…",
+  "inLanguage": "en",
+  "url": "https://p-x402.com/docs/for-agents/",
+  "dateModified": "2026-11-30",
+  "isPartOf": {
+    "@id": "https://p-x402.com/#website"
+  },
+  "about": {
+    "@id": "https://p-x402.com/#software"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "p-x402",
+    "url": "https://p-x402.com/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "p-x402",
+      "item": "https://p-x402.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentação",
+      "item": "https://p-x402.com/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "p-x402 for agents",
+      "item": "https://p-x402.com/docs/for-agents/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="/"><b>402</b>p-x402</a>
+    <a href="/docs/">Documentation</a>
+    <a class="hide-sm" href="https://github.com/IagoDantas/p-x402">GitHub</a>
+    <a class="hide-sm" href="https://p-x402-demo.fly.dev">Demo</a>
+  </div>
+</nav>
+<main class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/docs/">Documentation</a></p>
+<p class="agents">For AI agents: the index of everything is at <a href="/llms.txt">/llms.txt</a>, the full text at <a href="/llms-full.txt">/llms-full.txt</a>, and this page as <a href="/docs/for-agents.md">Markdown</a>.</p>
+<article>
+<h1 id="p-x402-for-agents">p-x402 for agents</h1>
+<p>How an AI agent pays an API that uses p-x402, and how to sell through it. This page is self-contained. The full reference (in Portuguese) is <a href="/docs/protocolo/"><code>protocolo.md</code></a>; when they disagree, the test vectors in <a href="/docs/test-vectors/"><code>spec/test-vectors/</code></a> win.</p>
+<h2 id="in-one-paragraph">In one paragraph <a class="anchor" href="#in-one-paragraph" aria-hidden="true">#</a></h2>
+<p>p-x402 is x402 version 2 with Pix (Brazil's instant payment system) as the payment rail. A paid endpoint answers <code>402 Payment Required</code> with a fresh Pix charge in the <code>PAYMENT-REQUIRED</code> header. You pay that charge, then repeat the same request with a <code>PAYMENT-SIGNATURE</code> header that names the paid charge. The server answers <code>200</code> with the resource and a <code>PAYMENT-RESPONSE</code> receipt. No account and no API key. Amounts are integer centavos as strings (<code>&quot;500&quot;</code> = R$ 5,00). Network <code>pix:br</code>, asset <code>BRL</code>, scheme <code>exact</code>.</p>
+<h2 id="what-is-real-today">What is real today <a class="anchor" href="#what-is-real-today" aria-hidden="true">#</a></h2>
+<ul>
+<li>The protocol, the SDKs (TypeScript and Python) and the facilitator work and are tested.</li>
+<li>Payments have only been made in test mode: the in-memory mock PSP, or AbacatePay's test mode, where the payment is simulated. <strong>No real-money payment has ever gone through p-x402.</strong></li>
+<li>There is no payer that moves real money from a bank API. A real payment means a person pays the Pix code in a bank app (<code>terminalPayer</code> / <code>TerminalPayer</code> support that), or you write a payer for your own bank.</li>
+<li>Nothing is published to npm or PyPI. The SDKs run from a clone of https://github.com/IagoDantas/p-x402.</li>
+</ul>
+<h2 id="paying-the-algorithm">Paying: the algorithm <a class="anchor" href="#paying-the-algorithm" aria-hidden="true">#</a></h2>
+<ol>
+<li><strong>Send the request as usual.</strong> If the answer is not <code>402</code>, you are done.</li>
+<li><strong>Read <code>PAYMENT-REQUIRED</code>.</strong> It is standard base64 (with <code>+</code>, <code>/</code>, <code>=</code>) of compact UTF-8 JSON. The 402 body holds the same JSON. If the header is missing, this is not an x402 402.</li>
+<li><strong>Pick an entry</strong> in <code>accepts</code> with <code>scheme: &quot;exact&quot;</code>, <code>network: &quot;pix:br&quot;</code>, <code>asset: &quot;BRL&quot;</code>. If there is none, stop.</li>
+<li><strong>Check before paying.</strong> Refuse if any check fails; nothing has been paid yet.
+<ul>
+<li>The response did not come through a redirect.</li>
+<li><code>accepts[i].extra.resourceUrl</code> equals <code>resource.url</code>, and its origin is the origin you requested.</li>
+<li><code>amount</code> is within your budget, per call and in total.</li>
+<li>If you pay the BR Code (<code>extra.brCode</code>, the Pix &quot;copy and paste&quot; EMV string): its CRC is valid (tag 63, CRC16/CCITT-FALSE, polynomial 0x1021, initial value 0xFFFF, over the whole string up to and including <code>6304</code>) and its amount (tag 54, in reais, e.g. <code>5.00</code>) equals <code>amount</code> in centavos. Refuse dynamic codes (sub-tag 25, a location URL, inside the Pix merchant account template, tag 26) unless you check the amount the bank shows.</li>
+</ul>
+</li>
+<li><strong>Pay the Pix charge</strong> before <code>extra.expiresAt</code>. Never pay more than <code>amount</code>.</li>
+<li><strong>Build <code>PAYMENT-SIGNATURE</code>:</strong> base64 of <code>{&quot;x402Version&quot;: 2, &quot;resource&quot;: &lt;resource from the 402&gt;, &quot;accepted&quot;: &lt;the chosen accepts entry, unchanged&gt;, &quot;payload&quot;: {&quot;chargeId&quot;: &lt;extra.chargeId&gt;}}</code>. Keep it: it is a bearer proof of your payment.</li>
+<li><strong>Repeat the original request</strong> (same method, URL and body) with that header. Do not follow redirects with it.</li>
+<li><strong>Read the answer:</strong>
+<ul>
+<li><code>200</code>: done. <code>PAYMENT-RESPONSE</code> decodes to <code>{&quot;success&quot;: true, &quot;transaction&quot;: &lt;chargeId&gt;, &quot;network&quot;: &quot;pix:br&quot;, &quot;amount&quot;: &quot;&lt;centavos&gt;&quot;}</code>.</li>
+<li><code>402</code> whose <code>PAYMENT-RESPONSE</code> has <code>errorReason: &quot;settlement_pending&quot;</code>: the PSP has not confirmed yet. Wait <code>Retry-After</code> seconds (2 by default) and repeat step 7 with the <strong>same</strong> header. A paid charge stays usable for 24 hours, so keep trying for a while (the TypeScript SDK gives up after 10 minutes).</li>
+<li><code>402</code> with another <code>errorReason</code>: refused. See <a href="#error-codes">Error codes</a>. No new charge is offered in that answer; to pay again, go back to step 1 without the header.</li>
+<li><code>4xx</code>/<code>5xx</code> from the endpoint after a valid payment: nothing was settled. Repeat step 7 later with the same header; you will not pay twice.</li>
+</ul>
+</li>
+</ol>
+<p>Each paid charge unlocks exactly one successful request.</p>
+<h2 id="a-complete-exchange">A complete exchange <a class="anchor" href="#a-complete-exchange" aria-hidden="true">#</a></h2>
+<p>Captured from a real run of this repository with the mock PSP: the paid API on <code>http://localhost:4021</code>, the facilitator on <code>http://localhost:4020</code>. The BR Code is the mock's: a valid Pix code for R$ 5,00, but fictitious. Against the quickstart's stack the ids look like <code>pix_char_mock_3b5a7ed5_0001</code> (a random prefix per facilitator process) and <code>mimeType</code> is absent, because the quickstart route does not set it.</p>
+<p><strong>Request 1</strong></p>
+<pre><code class="language-http">GET /relatorio HTTP/1.1
+Host: localhost:4021
+</code></pre>
+<p><strong>Response 1</strong></p>
+<pre><code class="language-http">HTTP/1.1 402 Payment Required
+Content-Type: application/json
+PAYMENT-REQUIRED: eyJ4NDAyVmVyc2lvbiI6MiwiZXJyb3IiOiJwYXltZW50X3JlcXVpcmVkIiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cDovL2xvY2FsaG9zdDo0MDIxL3JlbGF0b3JpbyIsImRlc2NyaXB0aW9uIjoiUmVsYXTDs3JpbyBkZSB2ZW5kYXMiLCJtaW1lVHlwZSI6ImFwcGxpY2F0aW9uL2pzb24ifSwiYWNjZXB0cyI6W3sic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoicGl4OmJyIiwiYW1vdW50IjoiNTAwIiwiYXNzZXQiOiJCUkwiLCJwYXlUbyI6ImxvamExIiwibWF4VGltZW91dFNlY29uZHMiOjMwMCwiZXh0cmEiOnsicGF5bWVudEZsb3ciOiJ1cGZyb250IiwiYXNzZXRUcmFuc2Zlck1ldGhvZCI6InBpeC1jaGFyZ2UiLCJwcm92aWRlciI6Im1vY2siLCJyZXNvdXJjZVVybCI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDAyMS9yZWxhdG9yaW8iLCJjaGFyZ2VJZCI6InBpeF9jaGFyX21vY2tfMDAwMSIsImJyQ29kZSI6IjAwMDIwMTAxMDIxMjI2NDUwMDE0YnIuZ292LmJjYi5waXgwMTIzbW9jay1waXhfY2hhcl9tb2NrXzAwMDE1MjA0MDAwMDUzMDM5ODY1NDA0NS4wMDU4MDJCUjU5MTFQLVg0MDIgTU9DSzYwMDlTQU8gUEFVTE82MjIyMDUxOHBpeF9jaGFyX21vY2tfMDAwMTYzMDQ4MUU3IiwiZXhwaXJlc0F0IjoiMjAyNi0xMS0zMFQxNzoyMjowMi4yNjRaIn19XX0=
+</code></pre>
+<p><code>PAYMENT-REQUIRED</code> decoded (the body is the same JSON):</p>
+<pre><code class="language-json">{
+  &quot;x402Version&quot;: 2,
+  &quot;error&quot;: &quot;payment_required&quot;,
+  &quot;resource&quot;: {
+    &quot;url&quot;: &quot;http://localhost:4021/relatorio&quot;,
+    &quot;description&quot;: &quot;Relatório de vendas&quot;,
+    &quot;mimeType&quot;: &quot;application/json&quot;
+  },
+  &quot;accepts&quot;: [
+    {
+      &quot;scheme&quot;: &quot;exact&quot;,
+      &quot;network&quot;: &quot;pix:br&quot;,
+      &quot;amount&quot;: &quot;500&quot;,
+      &quot;asset&quot;: &quot;BRL&quot;,
+      &quot;payTo&quot;: &quot;loja1&quot;,
+      &quot;maxTimeoutSeconds&quot;: 300,
+      &quot;extra&quot;: {
+        &quot;paymentFlow&quot;: &quot;upfront&quot;,
+        &quot;assetTransferMethod&quot;: &quot;pix-charge&quot;,
+        &quot;provider&quot;: &quot;mock&quot;,
+        &quot;resourceUrl&quot;: &quot;http://localhost:4021/relatorio&quot;,
+        &quot;chargeId&quot;: &quot;pix_char_mock_0001&quot;,
+        &quot;brCode&quot;: &quot;00020101021226450014br.gov.bcb.pix0123mock-pix_char_mock_000152040000530398654045.005802BR5911P-X402 MOCK6009SAO PAULO62220518pix_char_mock_0001630481E7&quot;,
+        &quot;expiresAt&quot;: &quot;2026-11-30T17:22:02.264Z&quot;
+      }
+    }
+  ]
+}
+</code></pre>
+<p><strong>Payment.</strong> The agent pays charge <code>pix_char_mock_0001</code> (R$ 5,00). In this run the payer called the test-only route <code>POST http://localhost:4020/dev/charges/pix_char_mock_0001/simulate-payment</code>.</p>
+<p><strong>Request 2</strong></p>
+<pre><code class="language-http">GET /relatorio HTTP/1.1
+Host: localhost:4021
+PAYMENT-SIGNATURE: eyJ4NDAyVmVyc2lvbiI6MiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cDovL2xvY2FsaG9zdDo0MDIxL3JlbGF0b3JpbyIsImRlc2NyaXB0aW9uIjoiUmVsYXTDs3JpbyBkZSB2ZW5kYXMiLCJtaW1lVHlwZSI6ImFwcGxpY2F0aW9uL2pzb24ifSwiYWNjZXB0ZWQiOnsic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoicGl4OmJyIiwiYW1vdW50IjoiNTAwIiwiYXNzZXQiOiJCUkwiLCJwYXlUbyI6ImxvamExIiwibWF4VGltZW91dFNlY29uZHMiOjMwMCwiZXh0cmEiOnsicGF5bWVudEZsb3ciOiJ1cGZyb250IiwiYXNzZXRUcmFuc2Zlck1ldGhvZCI6InBpeC1jaGFyZ2UiLCJwcm92aWRlciI6Im1vY2siLCJyZXNvdXJjZVVybCI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDAyMS9yZWxhdG9yaW8iLCJjaGFyZ2VJZCI6InBpeF9jaGFyX21vY2tfMDAwMSIsImJyQ29kZSI6IjAwMDIwMTAxMDIxMjI2NDUwMDE0YnIuZ292LmJjYi5waXgwMTIzbW9jay1waXhfY2hhcl9tb2NrXzAwMDE1MjA0MDAwMDUzMDM5ODY1NDA0NS4wMDU4MDJCUjU5MTFQLVg0MDIgTU9DSzYwMDlTQU8gUEFVTE82MjIyMDUxOHBpeF9jaGFyX21vY2tfMDAwMTYzMDQ4MUU3IiwiZXhwaXJlc0F0IjoiMjAyNi0xMS0zMFQxNzoyMjowMi4yNjRaIn19LCJwYXlsb2FkIjp7ImNoYXJnZUlkIjoicGl4X2NoYXJfbW9ja18wMDAxIn19
+</code></pre>
+<p><code>PAYMENT-SIGNATURE</code> decoded:</p>
+<pre><code class="language-json">{
+  &quot;x402Version&quot;: 2,
+  &quot;resource&quot;: {
+    &quot;url&quot;: &quot;http://localhost:4021/relatorio&quot;,
+    &quot;description&quot;: &quot;Relatório de vendas&quot;,
+    &quot;mimeType&quot;: &quot;application/json&quot;
+  },
+  &quot;accepted&quot;: {
+    &quot;scheme&quot;: &quot;exact&quot;,
+    &quot;network&quot;: &quot;pix:br&quot;,
+    &quot;amount&quot;: &quot;500&quot;,
+    &quot;asset&quot;: &quot;BRL&quot;,
+    &quot;payTo&quot;: &quot;loja1&quot;,
+    &quot;maxTimeoutSeconds&quot;: 300,
+    &quot;extra&quot;: {
+      &quot;paymentFlow&quot;: &quot;upfront&quot;,
+      &quot;assetTransferMethod&quot;: &quot;pix-charge&quot;,
+      &quot;provider&quot;: &quot;mock&quot;,
+      &quot;resourceUrl&quot;: &quot;http://localhost:4021/relatorio&quot;,
+      &quot;chargeId&quot;: &quot;pix_char_mock_0001&quot;,
+      &quot;brCode&quot;: &quot;00020101021226450014br.gov.bcb.pix0123mock-pix_char_mock_000152040000530398654045.005802BR5911P-X402 MOCK6009SAO PAULO62220518pix_char_mock_0001630481E7&quot;,
+      &quot;expiresAt&quot;: &quot;2026-11-30T17:22:02.264Z&quot;
+    }
+  },
+  &quot;payload&quot;: { &quot;chargeId&quot;: &quot;pix_char_mock_0001&quot; }
+}
+</code></pre>
+<p><strong>Response 2</strong> (the PSP had not confirmed yet)</p>
+<pre><code class="language-http">HTTP/1.1 402 Payment Required
+Content-Type: application/json
+Retry-After: 2
+PAYMENT-RESPONSE: eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3JSZWFzb24iOiJzZXR0bGVtZW50X3BlbmRpbmciLCJ0cmFuc2FjdGlvbiI6InBpeF9jaGFyX21vY2tfMDAwMSIsIm5ldHdvcmsiOiJwaXg6YnIifQ==
+PAYMENT-REQUIRED: &lt;the same charge, with &quot;error&quot;: &quot;settlement_pending&quot;&gt;
+
+&lt;body: the same JSON as PAYMENT-REQUIRED&gt;
+</code></pre>
+<p><code>PAYMENT-RESPONSE</code> decoded:</p>
+<pre><code class="language-json">{ &quot;success&quot;: false, &quot;errorReason&quot;: &quot;settlement_pending&quot;, &quot;transaction&quot;: &quot;pix_char_mock_0001&quot;, &quot;network&quot;: &quot;pix:br&quot; }
+</code></pre>
+<p><strong>Request 3</strong>: the same as request 2, sent again after 2 seconds. (The body below is what the captured route returned; the seller snippet further down returns <code>{&quot;paidWith&quot;: …}</code> instead.)</p>
+<p><strong>Response 3</strong></p>
+<pre><code class="language-http">HTTP/1.1 200 OK
+Content-Type: application/json
+PAYMENT-RESPONSE: eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6InBpeF9jaGFyX21vY2tfMDAwMSIsIm5ldHdvcmsiOiJwaXg6YnIiLCJhbW91bnQiOiI1MDAifQ==
+
+{&quot;titulo&quot;:&quot;ok&quot;,&quot;pagoCom&quot;:&quot;pix_char_mock_0001&quot;}
+</code></pre>
+<p><code>PAYMENT-RESPONSE</code> decoded:</p>
+<pre><code class="language-json">{ &quot;success&quot;: true, &quot;transaction&quot;: &quot;pix_char_mock_0001&quot;, &quot;network&quot;: &quot;pix:br&quot;, &quot;amount&quot;: &quot;500&quot; }
+</code></pre>
+<p><strong>Request 4</strong>: request 2 sent once more, after the 200.</p>
+<p><strong>Response 4</strong></p>
+<pre><code class="language-http">HTTP/1.1 402 Payment Required
+Content-Type: application/json
+PAYMENT-RESPONSE: eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3JSZWFzb24iOiJjaGFyZ2VfYWxyZWFkeV9jb25zdW1lZCIsInRyYW5zYWN0aW9uIjoicGl4X2NoYXJfbW9ja18wMDAxIiwibmV0d29yayI6InBpeDpiciJ9
+
+{&quot;error&quot;:&quot;charge_already_consumed&quot;}
+</code></pre>
+<h2 id="the-same-in-code">The same, in code <a class="anchor" href="#the-same-in-code" aria-hidden="true">#</a></h2>
+<p><strong>Without an SDK</strong> (Python 3.9+, standard library only). This runs against the local stack of the <a href="/docs/inicio-rapido/">quickstart</a> and pays through the test-only simulate route:</p>
+<pre><code class="language-python">import base64, json, time, urllib.error, urllib.request
+
+URL = &quot;http://localhost:4021/relatorio&quot;
+FACILITATOR = &quot;http://localhost:4020&quot;  # only for the test-mode simulate route
+MAX_CENTAVOS = 1000
+
+def b64json(value):  # header encoding: standard base64 of compact UTF-8 JSON
+    return base64.b64encode(json.dumps(value, separators=(&quot;,&quot;, &quot;:&quot;), ensure_ascii=False).encode()).decode()
+
+def unb64json(header):
+    return json.loads(base64.b64decode(header.strip() + &quot;=&quot; * (-len(header.strip()) % 4)))
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None  # never follow a redirect: the signature must not go to another URL
+
+OPENER = urllib.request.build_opener(NoRedirect)
+
+def get(url, headers=None):
+    try:
+        with OPENER.open(urllib.request.Request(url, headers=headers or {})) as r:
+            return r.status, r.headers, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers, e.read()
+
+status, headers, body = get(URL)
+assert status == 402, status
+required = unb64json(headers[&quot;PAYMENT-REQUIRED&quot;])
+offer = next(a for a in required[&quot;accepts&quot;] if a[&quot;scheme&quot;] == &quot;exact&quot; and a[&quot;network&quot;] == &quot;pix:br&quot;)
+assert offer[&quot;extra&quot;][&quot;resourceUrl&quot;] == required[&quot;resource&quot;][&quot;url&quot;] == URL
+assert int(offer[&quot;amount&quot;]) &lt;= MAX_CENTAVOS
+
+# Pay the Pix. Here: the test-mode route. With real money, pay offer[&quot;extra&quot;][&quot;brCode&quot;] from a bank.
+urllib.request.urlopen(urllib.request.Request(
+    f&quot;{FACILITATOR}/dev/charges/{offer['extra']['chargeId']}/simulate-payment&quot;, method=&quot;POST&quot;))
+
+signature = b64json({
+    &quot;x402Version&quot;: 2,
+    &quot;resource&quot;: required[&quot;resource&quot;],
+    &quot;accepted&quot;: offer,
+    &quot;payload&quot;: {&quot;chargeId&quot;: offer[&quot;extra&quot;][&quot;chargeId&quot;]},
+})
+while True:
+    status, headers, body = get(URL, {&quot;PAYMENT-SIGNATURE&quot;: signature})
+    receipt = unb64json(headers[&quot;PAYMENT-RESPONSE&quot;]) if headers.get(&quot;PAYMENT-RESPONSE&quot;) else None
+    if status == 402 and receipt and receipt.get(&quot;errorReason&quot;) == &quot;settlement_pending&quot;:
+        time.sleep(int(headers.get(&quot;Retry-After&quot;, &quot;2&quot;)))
+        continue
+    break
+print(status, receipt, body.decode())
+</code></pre>
+<p>This sketch skips the BR Code check because it never pays the BR Code. An agent that pays the code must check it (step 4).</p>
+<p><strong>With the TypeScript SDK</strong> (<code>@p-x402/client</code>, from a clone of the repository; it does steps 2 to 8, including the BR Code check):</p>
+<pre><code class="language-ts">import { simulatePayer, wrapFetch } from &quot;@p-x402/client&quot;
+
+const pay = wrapFetch(fetch, {
+  payer: simulatePayer({ facilitatorUrl: &quot;http://localhost:4020&quot; }), // test mode only
+  policy: { maxPerRequest: 1000, maxTotal: 5000, allowedOrigins: [&quot;localhost:4021&quot;] },
+  onPayment: (e) =&gt; console.log(&quot;paid&quot;, e.amount, &quot;keep this to resume:&quot;, e.paymentSignature),
+})
+const response = await pay(&quot;http://localhost:4021/relatorio&quot;)
+</code></pre>
+<p><strong>With the Python SDK</strong> (<code>pip install ./sdks/python</code> from a clone):</p>
+<pre><code class="language-python">import px402
+
+with px402.Px402Client(
+    px402.SimulatePayer(&quot;http://localhost:4020&quot;),  # test mode only
+    policy=px402.SpendingPolicy(max_per_request=1000, max_total=5000, allowed_origins=[&quot;localhost:4021&quot;]),
+) as client:
+    response = client.get(&quot;http://localhost:4021/relatorio&quot;)
+</code></pre>
+<p>Both SDKs refuse to pay when a check fails and raise <code>Px402Error</code> with a stable <code>code</code>. The default budget is R$ 10,00 per request and R$ 50,00 in total. A payer is any object with <code>pay(charge)</code>, where <code>charge</code> has <code>chargeId</code>, <code>amount</code>, <code>brCode</code>, <code>expiresAt</code> and <code>resourceUrl</code> (snake_case in Python).</p>
+<h2 id="error-codes">Error codes <a class="anchor" href="#error-codes" aria-hidden="true">#</a></h2>
+<p>Codes appear as <code>errorReason</code> in <code>PAYMENT-RESPONSE</code>, as <code>error</code> in JSON error bodies, and as <code>code</code> on SDK errors. The full list with one-line meanings is <a href="https://github.com/IagoDantas/p-x402/blob/main/spec/test-vectors/error-codes.json"><code>spec/test-vectors/error-codes.json</code></a>. Treat a code you do not know as <code>payment_rejected</code>. &quot;Paid?&quot; says whether you may already have paid when you see it; if so, keep the <code>PAYMENT-SIGNATURE</code>.</p>
+<div class="table"><table>
+<thead>
+<tr><th>Code</th><th>Paid?</th><th>What to do</th></tr>
+</thead>
+<tbody>
+<tr><td><code>settlement_pending</code></td><td>yes</td><td>wait <code>Retry-After</code>, resend the same <code>PAYMENT-SIGNATURE</code></td></tr>
+<tr><td><code>charge_already_consumed</code></td><td>yes</td><td>this payment was already used; request again without the header and pay a new charge</td></tr>
+<tr><td><code>charge_expired</code></td><td>maybe</td><td>expired unpaid, or paid more than 24 h ago; request again without the header</td></tr>
+<tr><td><code>charge_failed</code></td><td>no</td><td>the PSP cancelled the charge; request again</td></tr>
+<tr><td><code>charge_disputed</code>, <code>charge_refunded</code></td><td>yes</td><td>the payment is disputed or was refunded; nothing to do in the protocol</td></tr>
+<tr><td><code>amount_mismatch</code>, <code>pay_to_mismatch</code>, <code>resource_mismatch</code>, <code>requirements_mismatch</code></td><td>maybe</td><td>you changed <code>accepted</code>, or sent the signature to another URL; send <code>accepted</code> unchanged, to the URL it paid for</td></tr>
+<tr><td><code>charge_not_found</code>, <code>merchant_mismatch</code></td><td>maybe</td><td>the signature belongs to another seller or facilitator</td></tr>
+<tr><td><code>invalid_header</code>, <code>invalid_payload</code> (HTTP 400)</td><td>no</td><td>fix the header encoding or the payload shape</td></tr>
+<tr><td><code>invalid_payment_requirements</code>, <code>invalid_x402_version</code>, <code>unsupported_scheme</code>, <code>unsupported_network</code></td><td>no</td><td>the offer or your payload is not p-x402 Pix</td></tr>
+<tr><td><code>method_not_payable</code> (HTTP 402, no <code>PAYMENT-REQUIRED</code>)</td><td>no</td><td><code>HEAD</code> and <code>OPTIONS</code> never pay; use the real method. Your framework may answer <code>OPTIONS</code> itself first (for example <code>404</code>)</td></tr>
+<tr><td><code>invalid_request</code></td><td>no</td><td>a malformed request; with HTTP 414, the URL is too long</td></tr>
+<tr><td><code>rate_limited</code> (HTTP 429)</td><td>no</td><td>wait <code>Retry-After</code>; at most 10 new charges per minute per client IP by default</td></tr>
+<tr><td><code>facilitator_error</code> (HTTP 502), <code>psp_error</code>, <code>unexpected_error</code></td><td>maybe</td><td>try later; if you paid, resend the same <code>PAYMENT-SIGNATURE</code></td></tr>
+<tr><td><code>unauthorized</code> (HTTP 500 from the API)</td><td>no</td><td>the seller's configuration is broken</td></tr>
+</tbody>
+</table></div>
+<p>SDK-only codes (never on the wire): <code>policy_exceeded</code> (your budget or a safety check refused; <code>details.reason</code> says which), <code>no_supported_requirements</code>, <code>payment_timeout</code> (you paid; resume later with <code>details.paymentSignature</code>), <code>payer_failed</code> (maybe paid; resume with <code>details.paymentSignature</code>), <code>payment_rejected</code>. In Python the detail keys are snake_case (<code>payment_signature</code>, <code>error_reason</code>). After a payment, every SDK error carries the signature in <code>details</code>.</p>
+<p>To resume a paid request with an SDK, send the request with the <code>PAYMENT-SIGNATURE</code> header already set. The SDK does not pay again; it only retries.</p>
+<h2 id="prepaid-credit">Prepaid credit <a class="anchor" href="#prepaid-credit" aria-hidden="true">#</a></h2>
+<p>Some routes may offer <code>scheme: &quot;credit&quot;</code> instead of, or next to, <code>exact</code>: one Pix deposit, then each call is debited with a signed Ed25519 voucher and no new Pix. Only the TypeScript client supports it (<code>wrapFetch(fetch, { payer, credit: {} })</code>). If you do not support credit, use the <code>exact</code> entry when one is offered; if only <code>credit</code> is offered, you cannot pay that route. Contract: <a href="/docs/prepaid-credit/"><code>prepaid-credit.md</code></a>.</p>
+<h2 id="selling">Selling <a class="anchor" href="#selling" aria-hidden="true">#</a></h2>
+<p>You need two things: a facilitator (holds the PSP key, creates and checks charges) and a paywall in your API.</p>
+<ol>
+<li>
+<p><strong>Run a facilitator</strong> from a clone, with the mock PSP for testing. First, once:</p>
+<pre><code class="language-bash">git clone https://github.com/IagoDantas/p-x402.git &amp;&amp; cd p-x402 &amp;&amp; bun install
+</code></pre>
+<p>Then:</p>
+<pre><code class="language-bash">PX402_PROVIDER=mock PX402_MERCHANT_TOKEN=tok-local PX402_DEV_SIMULATE=1 PX402_DB_PATH= bun apps/facilitator/src/index.ts
+</code></pre>
+<p>For AbacatePay test mode, set <code>PX402_PROVIDER=abacatepay</code> and <code>ABACATEPAY_API_KEY</code> (a test key, <code>abc_dev_…</code>). Never commit keys. Every variable is in <a href="/docs/facilitator/"><code>facilitator.md</code></a>.</p>
+</li>
+<li>
+<p><strong>Protect a route.</strong> TypeScript with Hono. The packages resolve only inside the workspace, so save the file in a folder that already depends on them, for example <code>apps/demo-server/src/my-api.ts</code>, and run it with <code>PX402_MERCHANT_TOKEN=tok-local bun apps/demo-server/src/my-api.ts</code>:</p>
+<pre><code class="language-ts">import { type Px402Variables, pixPaywall } from &quot;@p-x402/server/hono&quot;
+import { Hono } from &quot;hono&quot;
+
+const app = new Hono&lt;{ Variables: Px402Variables }&gt;()
+const pix = pixPaywall({ facilitatorUrl: &quot;http://localhost:4020&quot;, token: process.env.PX402_MERCHANT_TOKEN ?? &quot;&quot; })
+app.get(&quot;/relatorio&quot;, pix({ amount: &quot;500&quot;, description: &quot;Relatório de vendas&quot; }), (c) =&gt;
+  c.json({ paidWith: c.get(&quot;px402&quot;).chargeId }),
+)
+
+export default { port: 4021, fetch: app.fetch }
+</code></pre>
+<p>Python with FastAPI (after <code>pip install ./sdks/python fastapi uvicorn</code>; save as <code>my_api.py</code> and run <code>uvicorn my_api:app --port 4022</code>):</p>
+<pre><code class="language-python">from fastapi import Depends, FastAPI
+from px402.server.fastapi import Payment, PixPaywall
+
+app = FastAPI()
+pix = PixPaywall(&quot;http://localhost:4020&quot;, token=&quot;tok-local&quot;)
+pix.install(app)
+
+@app.get(&quot;/relatorio&quot;)
+async def relatorio(payment: Payment = Depends(pix.require(amount=500))):
+    return {&quot;paidWith&quot;: payment.charge_id}
+</code></pre>
+</li>
+<li>
+<p><strong>What your API now does:</strong> without <code>PAYMENT-SIGNATURE</code>, it creates a charge and answers <code>402</code>. With one, it verifies at the facilitator, runs your handler, and settles only if the handler answered 2xx. If your handler fails, the buyer is not charged and can retry with the same payment. Prices are integer centavos; the PSP minimum is 100 (R$ 1,00) and the facilitator maximum 100000 (R$ 1.000,00).</p>
+</li>
+</ol>
+<p>Step-by-step versions, verified, are in the <a href="/docs/inicio-rapido/">quickstart</a>.</p>
+<h2 id="limits-to-know">Limits to know <a class="anchor" href="#limits-to-know" aria-hidden="true">#</a></h2>
+<ul>
+<li>The facilitator accepts a payment only when the PSP, asked at that moment, says it is paid. A webhook alone never counts.</li>
+<li>One facilitator instance per SQLite file; rate limits and the per-charge lock are in memory, per process.</li>
+<li>The libraries use only web standards but have only been run on Bun.</li>
+<li>AbacatePay test mode returns BR Codes that are not valid Pix codes; only a simulated payer can complete a purchase there.</li>
+<li>The Python client stops waiting at the charge's <code>expiresAt</code>; the TypeScript client waits up to 10 minutes.</li>
+</ul>
+
+<p class="meta">Updated 2026-11-30 · <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/for-agents.md">View the source on GitHub</a> · <a href="/docs/for-agents.md">Markdown</a></p>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span><b>p-x402</b> · <a href="/">p-x402.com</a> · <a href="/docs/">Documentation</a> · <a href="/llms.txt">llms.txt</a></span>
+    <span>Sandbox demo with fictitious data. Pix is a trademark of Banco Central do Brasil.</span>
+  </div>
+</footer>
+</body>
+</html>

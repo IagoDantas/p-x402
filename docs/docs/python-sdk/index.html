@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>p-x402 for Python · p-x402</title>
+<meta name="description" content="Python SDK for p-x402: an httpx client that pays 402 responses with Pix under a spending policy, and a FastAPI/Starlette paywall for sellers.">
+<link rel="canonical" href="https://p-x402.com/docs/python-sdk/">
+<link rel="alternate" type="text/markdown" href="/docs/python-sdk.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://p-x402.com/llms.txt">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#072a2e">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="p-x402">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://p-x402.com/docs/python-sdk/">
+<meta property="og:title" content="p-x402 for Python · p-x402">
+<meta property="og:description" content="Python SDK for p-x402: an httpx client that pays 402 responses with Pix under a spending policy, and a FastAPI/Starlette paywall for sellers.">
+<meta property="og:image" content="https://p-x402.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/SchibstedGrotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Big Shoulders Display"; src: url("/fonts/BigShouldersDisplay-latin-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Schibsted Grotesk"; src: url("/fonts/SchibstedGrotesk-latin-var.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-latin-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-latin-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+  :root {
+    --field: #072a2e; --field-2: #041c1f; --paper: #eef4f1; --paper-2: #dce7e3;
+    --print: #1b2f31; --print-2: #3a5250; --cyan: #5eebd6; --on-field: #e7f1ee; --on-field-2: #a9c9c4;
+    --paid-text: #0a6b61; --line: rgba(27,47,49,.18);
+    --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+    --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 80px; }
+  body { margin: 0; background: var(--paper); color: var(--print); font: 17px/1.65 var(--sans); }
+  a { color: var(--paid-text); text-underline-offset: 3px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  nav { position: sticky; top: 0; z-index: 10; background: var(--field); color: var(--on-field); }
+  nav .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+  nav a { color: var(--on-field-2); text-decoration: none; font-size: 14.5px; }
+  nav a:hover { color: var(--on-field); }
+  .logo { display: flex; align-items: center; gap: 10px; font: 600 16px var(--mono); color: var(--on-field); margin-right: auto; }
+  .logo b { font: 900 22px/1 var(--display); background: var(--paper); color: var(--field); padding: 3px 6px 2px; }
+  .crumbs { font: 13px var(--mono); color: var(--print-2); margin: 36px 0 0; }
+  .crumbs a { color: inherit; }
+  .agents { font: 13px/1.6 var(--mono); color: var(--print-2); background: var(--paper-2); padding: 10px 14px; margin: 18px 0 0; }
+  .agents a { color: inherit; }
+  article { max-width: 780px; padding: 8px 0 72px; }
+  article h1 { font: 800 clamp(40px, 6vw, 72px)/.95 var(--display); text-transform: uppercase; margin: 28px 0 24px; }
+  article h2 { font: 800 clamp(28px, 3.4vw, 40px)/1 var(--display); text-transform: uppercase; margin: 56px 0 16px; }
+  article h3 { font: 600 21px/1.3 var(--sans); margin: 36px 0 10px; }
+  article h4 { font: 600 17px/1.3 var(--sans); margin: 28px 0 8px; }
+  .anchor { color: var(--print-2); text-decoration: none; opacity: 0; font-weight: 400; }
+  h2:hover .anchor, h3:hover .anchor, h4:hover .anchor, .anchor:focus { opacity: 1; }
+  code { font: .86em var(--mono); background: var(--paper-2); padding: 1px 5px; }
+  pre { background: var(--field-2); color: var(--on-field); padding: 18px 20px; overflow-x: auto; font-size: 14px; line-height: 1.55; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  blockquote { margin: 20px 0; padding: 4px 18px; border-left: 3px solid var(--paid-text); color: var(--print-2); }
+  .table { overflow-x: auto; margin: 20px 0; }
+  table { border-collapse: collapse; font-size: 15px; min-width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; border-bottom: 2px solid var(--print); }
+  .note { font: 13px var(--mono); color: var(--print-2); margin-bottom: 6px; }
+  .meta { font: 13px var(--mono); color: var(--print-2); border-top: 1px solid var(--line); padding-top: 18px; margin-top: 56px; }
+  .meta a { color: inherit; }
+  .index { list-style: none; padding: 0; margin: 32px 0 0; border-top: 1px solid var(--line); }
+  .index li { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .index a { font: 600 20px/1.3 var(--sans); color: var(--print); }
+  .index p { margin: 6px 0 0; color: var(--print-2); }
+  .tag { font: 12px var(--mono); background: var(--paper-2); padding: 1px 6px; margin-left: 8px; vertical-align: middle; }
+  footer { background: var(--field-2); color: var(--on-field-2); font: 12.5px/1.7 var(--mono); padding: 28px 0 44px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 40px; }
+  footer a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--paid-text); outline-offset: 2px; }
+  @media (max-width: 720px) { .wrap { padding: 0 20px; } nav .hide-sm { display: none; } body { font-size: 16px; } }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "p-x402 for Python",
+  "description": "Python SDK for p-x402: an httpx client that pays 402 responses with Pix under a spending policy, and a FastAPI/Starlette paywall for sellers.",
+  "inLanguage": "en",
+  "url": "https://p-x402.com/docs/python-sdk/",
+  "dateModified": "2026-11-30",
+  "isPartOf": {
+    "@id": "https://p-x402.com/#website"
+  },
+  "about": {
+    "@id": "https://p-x402.com/#software"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "p-x402",
+    "url": "https://p-x402.com/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "p-x402",
+      "item": "https://p-x402.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentação",
+      "item": "https://p-x402.com/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "p-x402 for Python",
+      "item": "https://p-x402.com/docs/python-sdk/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="/"><b>402</b>p-x402</a>
+    <a href="/docs/">Documentation</a>
+    <a class="hide-sm" href="https://github.com/IagoDantas/p-x402">GitHub</a>
+    <a class="hide-sm" href="https://p-x402-demo.fly.dev">Demo</a>
+  </div>
+</nav>
+<main class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/docs/">Documentation</a></p>
+<p class="agents">For AI agents: the index of everything is at <a href="/llms.txt">/llms.txt</a>, the full text at <a href="/llms-full.txt">/llms-full.txt</a>, and this page as <a href="/docs/python-sdk.md">Markdown</a>.</p>
+<article>
+<h1 id="p-x402-for-python">p-x402 for Python</h1>
+<p>Python SDK for <a href="https://github.com/IagoDantas/p-x402/blob/main/README.md">p-x402</a>, both sides of the protocol:</p>
+<ul>
+<li><strong>client</strong>: call an API that answers <code>402 Payment Required</code> with a Pix charge and let the SDK pay
+it and retry. Behaves like the TypeScript <code>@p-x402/client</code> (<code>wrapFetch</code>).</li>
+<li><strong>server</strong> (<code>px402.server</code>): put a Pix price on a route. Behaves like <code>@p-x402/server</code> and talks to
+the TypeScript facilitator over HTTP; it holds no PSP key and no database.</li>
+</ul>
+<p>Both pass every case in <a href="/docs/test-vectors/"><code>spec/test-vectors/</code></a>.</p>
+<ul>
+<li>Package <code>p-x402</code>, import name <code>px402</code>. Python 3.9 or later. One dependency: <code>httpx</code>.</li>
+<li>Sync and async <code>httpx</code> transports, plus <code>Px402Client</code> / <code>AsyncPx402Client</code> that wrap them.</li>
+<li>A spending policy that is on by default: R$ 10,00 per request, R$ 50,00 per client.</li>
+<li>Payers: <code>SimulatePayer</code> (development, no money moves) and <code>TerminalPayer</code> (prints the Pix
+&quot;copia e cola&quot; code and waits for a person to pay it). No bank integration.</li>
+<li>A framework-free paywall core plus a FastAPI / Starlette adapter (optional extra <code>fastapi</code>).</li>
+<li>No prepaid credit (scheme <code>credit</code>, see <a href="/docs/prepaid-credit/"><code>docs/prepaid-credit.md</code></a>):
+the client skips <code>credit</code> entries and pays the per-call <code>exact</code> one when the server offers it, and
+the server has no credit routes. Only the seven new <code>credit_*</code> error codes are in
+<code>PX402_ERROR_CODES</code>.</li>
+</ul>
+<h2 id="install">Install <a class="anchor" href="#install" aria-hidden="true">#</a></h2>
+<p>Not on PyPI yet. From a checkout of this repository:</p>
+<pre><code class="language-bash">pip install ./sdks/python               # client and server core
+pip install &quot;./sdks/python[fastapi]&quot;    # plus Starlette, for the FastAPI / Starlette adapter
+</code></pre>
+<p>The <code>fastapi</code> extra installs Starlette only. To serve a FastAPI app, also run <code>pip install fastapi uvicorn</code>.</p>
+<h2 id="usage">Usage <a class="anchor" href="#usage" aria-hidden="true">#</a></h2>
+<pre><code class="language-python">import px402
+
+payer = px402.SimulatePayer(&quot;http://localhost:4020&quot;)  # dev only: the facilitator marks the charge paid
+policy = px402.SpendingPolicy(max_per_request=1000, max_total=5000, allowed_origins=[&quot;localhost:4021&quot;])
+
+with px402.Px402Client(payer, policy=policy) as client:
+    response = client.get(&quot;http://localhost:4021/relatorio&quot;)  # 402 -&gt; Pix -&gt; 200, handled here
+    print(response.status_code, response.json())
+    print(&quot;spent (centavos):&quot;, client.spent)
+</code></pre>
+<p>The transport can also go into a client you already configure:</p>
+<pre><code class="language-python">import httpx, px402
+
+transport = px402.Px402Transport(px402.TerminalPayer(), policy=px402.SpendingPolicy(max_per_request=500))
+client = httpx.Client(transport=transport, timeout=30)
+</code></pre>
+<p>Async:</p>
+<pre><code class="language-python">async with px402.AsyncPx402Client(px402.SimulatePayer(&quot;http://localhost:4020&quot;)) as client:
+    response = await client.get(&quot;http://localhost:4021/relatorio&quot;)
+</code></pre>
+<p>When the SDK will not pay, it raises <code>px402.Px402Error</code> with a stable <code>code</code> (the same codes as the
+TypeScript SDK, listed in <code>spec/test-vectors/error-codes.json</code>):</p>
+<pre><code class="language-python">try:
+    client.get(url)
+except px402.Px402Error as error:
+    error.code     # &quot;policy_exceeded&quot;, &quot;charge_expired&quot;, &quot;charge_already_consumed&quot;, ...
+    error.reason   # for policy_exceeded: &quot;max_per_request&quot;, &quot;max_total&quot;, &quot;origin_not_allowed&quot;, &quot;redirected&quot;, ...
+    error.details  # context; after any payment (payer_failed, payment_timeout, a refusal) it holds &quot;payment_signature&quot; so you can resume
+</code></pre>
+<p>To resume a paid request (for example after a crash, using the signature from <code>on_payment</code> or from
+a <code>payer_failed</code> error), send the same request with the <code>PAYMENT-SIGNATURE</code> header set. Nothing is
+paid again.</p>
+<h3 id="what-the-client-checks-before-paying">What the client checks before paying <a class="anchor" href="#what-the-client-checks-before-paying" aria-hidden="true">#</a></h3>
+<p>In this order, as in TypeScript: the 402 was not reached through a redirect; a valid Pix option
+exists; its <code>resourceUrl</code> equals the challenge's <code>resource.url</code> and has the request's origin; the
+origin is in <code>allowed_origins</code> (when set); the BR Code asks for exactly <code>amount</code> (skipped for
+<code>SimulatePayer</code>, which never pays the code); <code>amount &lt;= max_per_request</code>; <code>spent + amount &lt;= max_total</code>.
+The amount counts as spent as soon as the payer is called. After paying, it retries with
+<code>PAYMENT-SIGNATURE</code>, waits <code>max(Retry-After, backoff)</code> on <code>settlement_pending</code> until the charge
+expires (<code>payment_timeout</code>), and raises the server's code for any other refusal (<code>payment_rejected</code>
+for codes it does not know).</p>
+<h3 id="writing-a-payer">Writing a payer <a class="anchor" href="#writing-a-payer" aria-hidden="true">#</a></h3>
+<p>A payer is any object with <code>pay(charge)</code> (sync) and, for the async transport, optionally
+<code>async apay(charge)</code>. Raise to signal failure. Set <code>pays_br_code = False</code> only if the payer never
+pays the BR Code itself.</p>
+<pre><code class="language-python">class MyPayer:
+    pays_br_code = True
+
+    def pay(self, charge: px402.PixChargeToPay) -&gt; None:
+        # charge.br_code is the Pix copia e cola; never pay more than charge.amount (centavos)
+        ...
+</code></pre>
+<h2 id="server-a-paid-route">Server: a paid route <a class="anchor" href="#server-a-paid-route" aria-hidden="true">#</a></h2>
+<pre><code class="language-python">import os
+from fastapi import Depends, FastAPI
+from px402.server.fastapi import Payment, PixPaywall
+
+app = FastAPI()
+pix = PixPaywall(&quot;http://localhost:4020&quot;, token=os.environ[&quot;PX402_MERCHANT_TOKEN&quot;])
+pix.install(app)  # one middleware (settles after the handler) and one exception handler
+
+@app.get(&quot;/relatorio&quot;)
+async def relatorio(payment: Payment = Depends(pix.require(amount=500, description=&quot;Relatório&quot;))):
+    return {&quot;pagoCom&quot;: payment.charge_id}
+</code></pre>
+<p>What happens, as in TypeScript:</p>
+<ul>
+<li>No <code>PAYMENT-SIGNATURE</code>: the per-IP cap (10 charges a minute by default, IPv6 counted per /64;
+<code>429</code> with <code>Retry-After</code> past it), then <code>POST /pix/charges</code>, then <code>402</code> with <code>PAYMENT-REQUIRED</code>.</li>
+<li>With one: the paywall takes an in-process lock on the charge and calls <code>/verify</code>. If the payment is
+not confirmed yet the answer is <code>402</code> with <code>settlement_pending</code>, <code>Retry-After: 2</code> and the same
+charge. If it is valid, the handler runs; after it returns, the middleware calls <code>/settle</code> (with an
+Idempotency-Key, retried twice on transport errors and 5xx) and adds <code>PAYMENT-RESPONSE</code>.</li>
+<li>A handler that raises or answers with a status &gt;= 400 is not settled: the client's paid charge
+stays unused and the same signature works on a retry.</li>
+<li><code>HEAD</code> and <code>OPTIONS</code> never create or settle a charge. Behind a proxy, pass
+<code>public_origin=&quot;https://api.example.com&quot;</code> and a <code>client_ip=</code> function that reads your proxy's header.</li>
+</ul>
+<p>The core works without any framework:</p>
+<pre><code class="language-python">from px402.server import Paywall, PaywallRequest, PaywallResponse, PaywallRoute
+
+paywall = Paywall(&quot;http://localhost:4020&quot;, token)
+result = await paywall.handle(PaywallRequest(method, url, headers, client_ip), PaywallRoute(amount=500))
+if isinstance(result, PaywallResponse):
+    ...  # send result.status, result.headers, result.body as is
+else:
+    try:
+        output = await run_handler()  # your route, giving a PaywallResponse
+    except Exception:
+        result.release()
+        raise
+    response = await result.finalize(output)  # settled, with PAYMENT-RESPONSE (or the refusal)
+</code></pre>
+<p>The paywall keeps its locks and rate-limit counters in memory: run one per process, and with several
+processes use sticky routing per charge or handlers that are safe to run twice.</p>
+<h2 id="interoperability">Interoperability <a class="anchor" href="#interoperability" aria-hidden="true">#</a></h2>
+<p>The Python and TypeScript SDKs speak the same protocol and use the same TypeScript facilitator, so any
+client works with any server:</p>
+<div class="table"><table>
+<thead>
+<tr><th>Client</th><th>Paid API</th><th>Facilitator</th></tr>
+</thead>
+<tbody>
+<tr><td>Python (<code>Px402Client</code>)</td><td>TypeScript (<code>@p-x402/server</code>, demo server)</td><td>TypeScript, mock PSP</td></tr>
+<tr><td>TypeScript (<code>wrapFetch</code>)</td><td>Python (FastAPI + <code>px402.server</code>)</td><td>TypeScript, mock PSP</td></tr>
+<tr><td>Python (<code>Px402Client</code>)</td><td>Python (FastAPI + <code>px402.server</code>)</td><td>TypeScript, mock PSP</td></tr>
+</tbody>
+</table></div>
+<p>One command starts the facilitator, both paid APIs on free local ports, runs all three pairs, prints
+every step and fails if any pair fails:</p>
+<pre><code class="language-bash">bun run interop
+</code></pre>
+<h2 id="example-against-the-typescript-demo">Example against the TypeScript demo <a class="anchor" href="#example-against-the-typescript-demo" aria-hidden="true">#</a></h2>
+<p>From the repository root, start the facilitator with the fake PSP and the demo server:</p>
+<pre><code class="language-bash">PX402_PROVIDER=mock PX402_MERCHANT_TOKEN=tok-local PX402_DEV_SIMULATE=1 PX402_DB_PATH= bun run dev:facilitator
+</code></pre>
+<pre><code class="language-bash">PX402_MERCHANT_TOKEN=tok-local PX402_FACILITATOR_URL=http://localhost:4020 bun run dev:server
+</code></pre>
+<p>Then buy the report from the TypeScript demo server:</p>
+<pre><code class="language-bash">python sdks/python/examples/buy_report.py --verbose
+</code></pre>
+<p>Or start the Python paid API (<code>examples/paid_api.py</code>, port 4022) and buy from it instead:</p>
+<pre><code class="language-bash">PX402_MERCHANT_TOKEN=tok-local PX402_FACILITATOR_URL=http://localhost:4020 python sdks/python/examples/paid_api.py
+</code></pre>
+<pre><code class="language-bash">python sdks/python/examples/buy_report.py --url http://localhost:4022/relatorio --verbose
+</code></pre>
+<h2 id="tests">Tests <a class="anchor" href="#tests" aria-hidden="true">#</a></h2>
+<pre><code class="language-bash">bun run test:python
+</code></pre>
+<p>That runs <code>sdks/python/scripts/test.sh</code>, which creates <code>sdks/python/.venv</code> on first use, installs the
+package with its dev extras (<code>pytest</code>, FastAPI, uvicorn) and runs every case in <code>spec/test-vectors/</code>:
+codec in both directions, validation, requirement matching, error codes, each client transcript
+replayed through the sync and the async transport, and each paywall transcript replayed through
+<code>px402.server.Paywall</code> against a stubbed facilitator. On top of that: client behaviour the vectors
+leave out, and the FastAPI adapter in process.</p>
+
+<p class="meta">Updated 2026-11-30 · <a href="https://github.com/IagoDantas/p-x402/blob/main/sdks/python/README.md">View the source on GitHub</a> · <a href="/docs/python-sdk.md">Markdown</a></p>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span><b>p-x402</b> · <a href="/">p-x402.com</a> · <a href="/docs/">Documentation</a> · <a href="/llms.txt">llms.txt</a></span>
+    <span>Sandbox demo with fictitious data. Pix is a trademark of Banco Central do Brasil.</span>
+  </div>
+</footer>
+</body>
+</html>
