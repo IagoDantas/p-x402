@@ -14,6 +14,15 @@ A página é feita para quem nunca ouviu falar de x402 e tem dois minutos:
 Com `DEMO_CREDIT=on` (ligado na demo pública), a página abre na aba "Crédito pré-pago" (`#credito`), e "Pagar por chamada" (`#chamada`) fica em segundo. Sem a variável, só existe a aba por chamada, como antes.
 
 - **Crédito pré-pago** mostra o scheme `credit` como a cena do vídeo: a pessoa conecta a IA dela a um saldo Pix (modo de recarga, limite de R$ 10,00, R$ 20,00 ou R$ 50,00, depósito inicial de R$ 5,00) e pede para acompanhar a PETR4. Uma conversa roteirizada, sem modelo de IA por trás e marcada como ilustrativa, acompanha a execução real: o 402, o Pix simulado, cada `GET /consulta` (R$ 0,05, sem Pix novo) com a cotação que a rota devolveu, a recarga (a IA pede aprovação ou recarrega sozinha até o limite) e, no fim, o extrato do facilitador como resumo. Os números da conversa vêm todos dos eventos; ao lado ficam o contador, o saldo e, a um clique, as trocas decodificadas. Limites e rotas estão abaixo; o protocolo, em [Crédito pré-pago](../../docs/prepaid-credit.md). No terminal, `bun run demo:credit` mostra o mesmo com o PSP mock.
+  A aba abre com **três pedidos prontos** (`POST /api/credito` com `{ "cenario": … }`), cada um mostrando um motivo para usar o p-x402:
+
+  | Pedido (`cenario`) | O que a IA faz | Limite |
+  |---|---|---|
+  | `acompanhar`: "Acompanhe a PETR4 e me avise quando passar de R$ 36,50" | consulta a PETR4 até o limite; avisa quando passa do alvo | R$ 10,00 (2 depósitos, ~200 consultas) |
+  | `carteira`: "Monitore minha carteira de 5 ações o dia todo" | consulta PETR4, VALE3, ITUB4, BBDC4 e WEGE3 em rodízio; para quando você recusa a recarga | R$ 10,00 |
+  | `comparar`: "Compare PETR4, VALE3 e ITUB4 agora" | 3 consultas e termina (`status: "concluida"`), com saldo sobrando | R$ 5,00 |
+
+  Em todos, **cada depósito espera o visitante**, inclusive o primeiro: a página mostra um painel de pagamento Pix (QR, copia e cola, valor, cobrança e vencimento) com **"Já paguei"** e **"Recusar"**. "Já paguei" chama a mesma rota de aprovação (`/api/credito/aprovar`) e o pagamento é simulado no PSP de teste; o painel mostra "enviado", "verificando com o PSP" e "✓ Pix confirmado", e este último só aparece com a confirmação do PSP (cada estado fica no mínimo 0,8 s na tela, para ser lido). A espera pelo clique é de 3 minutos, sem contador na tela, para dar tempo de narrar uma gravação. A conversa ganhou formato de agente: o pedido aparece digitado, as linhas "Ferramenta · p-x402" vêm dos eventos reais do protocolo (402, voucher, saldo) e as falas da IA, roteirizadas, aparecem aos poucos. As cotações são de exemplo: a rota `GET /consulta?ativo=` devolve um preço base por ativo mais uma variação por chamada. Sem `cenario`, `POST /api/credito` funciona como antes (`recarga` e `limite`).
 - **Pagar por chamada** mostra o fluxo `exact`: um Pix por compra, descrito acima.
 - **Use no seu projeto**, no fim da página, traz um exemplo de quem vende e um de quem compra, copiados do [início rápido](../../docs/inicio-rapido.md), e links para a documentação.
 
@@ -65,7 +74,7 @@ Um processo Bun só (`src/index.ts`) com o agente, a loja, o facilitator e a pá
 | `POST /api/admin/reset` | zera todas as sessões; exige `Authorization: Bearer $DEMO_ADMIN_SECRET` (sem o segredo, responde 404) |
 | `POST /facilitator/webhooks/pix` | webhook do PSP |
 | `GET /facilitator/supported` | capacidades do facilitator |
-| `POST /api/credito` | só com `DEMO_CREDIT=on`: começa o crédito pré-pago; corpo `{ "recarga": "aprovar" \| "auto", "limite"?: centavos }` (múltiplo de 500, de 500 a 5000) |
+| `POST /api/credito` | só com `DEMO_CREDIT=on`: começa o crédito pré-pago; corpo `{ "recarga": "aprovar" \| "auto", "limite"?: centavos }` (múltiplo de 500, de 500 a 5000), ou `{ "cenario": "acompanhar" \| "carteira" \| "comparar" }` para um pedido pronto |
 | `POST /api/credito/aprovar`, `/recusar`, `/parar` | só com `DEMO_CREDIT=on`: aprova ou recusa a recarga pedida, ou para o agente |
 
 O resto do facilitator (inclusive `/dev/charges/:id/simulate-payment`) e a loja não têm rota pública.
