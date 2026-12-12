@@ -102,6 +102,8 @@ Os headers são os do transporte HTTP do x402 v2: `PAYMENT-REQUIRED`, `PAYMENT-S
 
 A documentação também está publicada em **https://p-x402.com/docs/**, cada página em HTML e em Markdown (troque a barra final por `.md`). Para agentes de IA: [`llms.txt`](https://p-x402.com/llms.txt) (índice) e [`llms-full.txt`](https://p-x402.com/llms-full.txt) (tudo num arquivo só). Os arquivos `.md` deste repositório são a fonte; o site é gerado com `bun run site`.
 
+**Publicação:** todo push na `main` publica p-x402.com sozinho (Cloudflare Workers Builds, a partir de `docs/` e do `wrangler.jsonc`), em poucos minutos. Antes, o GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) roda lint, tipos e os testes TypeScript e Python. Então só vai para a `main` o que pode ir para o ar: rode `bun run site` e confira o resultado antes.
+
 | Para | Leia |
 |---|---|
 | entender o problema | [`docs/README.MD`](docs/README.MD) |
