@@ -1,5 +1,8 @@
 # p-x402
 
+> **p-x402 is x402 v2 with Pix:** APIs charge per call in Brazilian reais and AI agents pay with Pix, no sign-up or API key. TypeScript and Python SDKs, open source (Apache-2.0).
+> In English: [p-x402 for AI agents](https://p-x402.com/docs/for-agents/) · [site](https://p-x402.com/en/) · [`llms.txt`](https://p-x402.com/llms.txt).
+
 O p-x402 implementa o protocolo [x402](https://x402.org/) v2 com o **Pix** como meio de pagamento: uma API responde `402 Payment Required` com uma cobrança Pix, o cliente (uma pessoa ou um agente de IA) paga e repete a requisição, e recebe `200` com o conteúdo e um recibo. Não precisa de cadastro nem de chave de API. Quem vende roda o próprio facilitator com a própria conta no PSP, então o Pix cai direto na conta dele: o p-x402 nunca guarda dinheiro.
 
 Site: **https://p-x402.com** ([English](https://p-x402.com/en/)) · documentação: **https://p-x402.com/docs/** · para agentes de IA: [`llms.txt`](https://p-x402.com/llms.txt).
