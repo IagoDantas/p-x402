@@ -25,9 +25,21 @@ export interface ChargeRecord {
 /** Webhook envelope ids older than this are pruned by recordWebhookEvent. */
 export const WEBHOOK_EVENT_RETENTION_MS = 7 * 24 * 3600 * 1000
 
+/**
+ * A charge that was never paid, consumed, disputed or refunded, and never credited as a deposit,
+ * is deleted once both its creation and its expiry are this far in the past. Far longer than
+ * PAID_GRACE_SECONDS (24 h), so a payment that lands late in the grace window still verifies.
+ */
+export const UNPAID_CHARGE_RETENTION_MS = 7 * 24 * 3600 * 1000
+/** insert prunes old unpaid charges at most once per this interval. */
+export const UNPAID_CHARGE_SWEEP_INTERVAL_MS = 60 * 1000
+
 /** Persistence for charges and webhook de-duplication. Async so remote backends fit. */
 export interface ChargeStore {
-  /** Throws if the id already exists. */
+  /**
+   * Throws if the id already exists. Also prunes unpaid charges older than
+   * UNPAID_CHARGE_RETENTION_MS (see there), at most once per UNPAID_CHARGE_SWEEP_INTERVAL_MS.
+   */
   insert(record: ChargeRecord): Promise<void>
   get(id: string): Promise<ChargeRecord | undefined>
   /** Sets paidAt only when it is unset. */

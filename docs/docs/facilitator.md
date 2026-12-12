@@ -173,7 +173,7 @@ O p-x402 não guarda dado de quem paga.
 
 | Tabela | Campos | Por quanto tempo |
 |---|---|---|
-| `charges` | id da cobrança, loja, `payTo`, valor, URL do recurso, descrição, PSP, BR Code, vencimento, horários de criação, pagamento, disputa, estorno e consumo, `Idempotency-Key` do settle | sem limpeza automática |
+| `charges` | id da cobrança, loja, `payTo`, valor, URL do recurso, descrição, PSP, BR Code, vencimento, horários de criação, pagamento, disputa, estorno e consumo, `Idempotency-Key` do settle | uma cobrança nunca paga, consumida, contestada, estornada nem creditada é apagada 7 dias depois de criada e vencida; as outras ficam |
 | `webhook_events` | id do evento e horário | 7 dias |
 | `credits` (crédito) | id do crédito, loja, chave pública Ed25519 do cliente, horário | sem limpeza automática |
 | `credit_entries` (crédito) | lançamentos: tipo, valor, cobrança ou nonce, saldo depois, horário | sem limpeza; só aceita inserção |

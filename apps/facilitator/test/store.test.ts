@@ -2,7 +2,12 @@ import { describe, expect, test } from "bun:test"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { type ChargeRecord, type ChargeStore, WEBHOOK_EVENT_RETENTION_MS } from "../src/store"
+import {
+  type ChargeRecord,
+  type ChargeStore,
+  UNPAID_CHARGE_RETENTION_MS,
+  WEBHOOK_EVENT_RETENTION_MS,
+} from "../src/store"
 import { bunSqliteStore } from "../src/stores/bun-sqlite"
 import { memoryStore } from "../src/stores/memory"
 
@@ -33,6 +38,31 @@ const backends: [string, () => ChargeStore][] = [
 
 for (const [name, make] of backends) {
   describe(`ChargeStore contract: ${name}`, () => {
+    test("insert prunes expired unpaid charges and keeps unexpired, paid and consumed ones", async () => {
+      const store = make()
+      const t0 = Date.parse("2026-12-01T12:00:00.000Z")
+      const at = (ms: number, id: string): ChargeRecord => ({
+        ...record(id),
+        createdAt: ms,
+        expiresAt: new Date(ms + 3600_000).toISOString(),
+      })
+      await store.insert(at(t0, "expired-unpaid"))
+      await store.insert(at(t0, "paid"))
+      await store.markPaid("paid", t0 + 1000)
+      await store.insert(at(t0, "consumed"))
+      await store.markPaid("consumed", t0 + 1000)
+      expect(await store.consume("consumed", t0 + 2000)).toBe(true)
+      const later = t0 + UNPAID_CHARGE_RETENTION_MS + 2 * 3600_000
+      await store.insert(at(later - 60_000, "unexpired"))
+      // This insert sweeps: everything created and expired before later - retention goes, if unpaid.
+      await store.insert(at(later, "trigger"))
+      expect(await store.get("expired-unpaid")).toBeUndefined()
+      expect((await store.get("unexpired"))?.id).toBe("unexpired")
+      expect((await store.get("paid"))?.paidAt).toBe(t0 + 1000)
+      expect((await store.get("consumed"))?.consumedAt).toBe(t0 + 2000)
+      expect((await store.get("trigger"))?.id).toBe("trigger")
+    })
+
     test("insert and get round-trip; unknown id is undefined", async () => {
       const store = make()
       await store.insert(record("c1"))

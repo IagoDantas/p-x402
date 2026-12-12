@@ -9,6 +9,8 @@ import {
   type CreditSettleOp,
   type CreditSettleResult,
   isStoredRefusal,
+  UNPAID_CHARGE_RETENTION_MS,
+  UNPAID_CHARGE_SWEEP_INTERVAL_MS,
   WEBHOOK_EVENT_RETENTION_MS,
 } from "../store"
 
@@ -32,6 +34,7 @@ export function memoryStore(): ChargeStore & CreditLedger {
   const charges = new Map<string, ChargeRecord>()
   const events = new Map<string, number>()
   let insertsSinceSweep = 0
+  let lastChargeSweep = Number.NEGATIVE_INFINITY
 
   const credits = new Map<string, { merchantId: string; publicKey: string; createdAt: number }>()
   const entries = new Map<string, CreditEntry[]>()
@@ -243,6 +246,20 @@ export function memoryStore(): ChargeStore & CreditLedger {
     }
   }
 
+  function pruneUnpaid(at: number) {
+    if (at - lastChargeSweep < UNPAID_CHARGE_SWEEP_INTERVAL_MS) return
+    lastChargeSweep = at
+    const cutoff = at - UNPAID_CHARGE_RETENTION_MS
+    for (const [id, r] of charges) {
+      if (r.paidAt !== null || r.consumedAt !== null) continue
+      if (r.disputedAt !== null || r.refundedAt !== null) continue
+      // An unparsable expiry is NaN, and NaN < cutoff is false: kept.
+      if (r.createdAt >= cutoff || !(Date.parse(r.expiresAt) < cutoff)) continue
+      if (depositByCharge.has(id)) continue
+      charges.delete(id)
+    }
+  }
+
   function setOnce(
     id: string,
     field: "paidAt" | "disputedAt" | "refundedAt" | "consumedAt",
@@ -265,6 +282,7 @@ export function memoryStore(): ChargeStore & CreditLedger {
     async insert(record) {
       if (charges.has(record.id)) throw new Error(`charge ${record.id} already exists`)
       charges.set(record.id, { ...record })
+      pruneUnpaid(record.createdAt)
     },
     async get(id) {
       const record = charges.get(id)

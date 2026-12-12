@@ -13,6 +13,8 @@ import {
   type CreditSettleResult,
   type CreditView,
   isStoredRefusal,
+  UNPAID_CHARGE_RETENTION_MS,
+  UNPAID_CHARGE_SWEEP_INTERVAL_MS,
   WEBHOOK_EVENT_RETENTION_MS,
 } from "../store"
 
@@ -59,6 +61,7 @@ CREATE TABLE IF NOT EXISTS webhook_events (
   received_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS webhook_events_received_at ON webhook_events (received_at);
+CREATE INDEX IF NOT EXISTS charges_unpaid_created_at ON charges (created_at) WHERE paid_at IS NULL;
 `
 
 const CREDIT_SCHEMA = `
@@ -182,6 +185,17 @@ export function bunSqliteStore(path: string): ChargeStore & CreditLedger {
   )
   const event = db.query("INSERT OR IGNORE INTO webhook_events (id, received_at) VALUES ($id, $at)")
   const pruneEvents = db.query("DELETE FROM webhook_events WHERE received_at < $cutoff")
+  // Never paid, consumed, disputed, refunded or credited; created and expired before the cutoff.
+  // An expiry SQLite cannot parse gives NULL, so the row is kept.
+  const pruneUnpaid = db.query(
+    `DELETE FROM charges
+     WHERE paid_at IS NULL AND consumed_at IS NULL AND disputed_at IS NULL AND refunded_at IS NULL
+       AND created_at < $cutoff
+       AND (julianday(expires_at) - 2440587.5) * 86400000 < $cutoff
+       AND NOT EXISTS (
+         SELECT 1 FROM credit_entries e WHERE e.kind = 'deposit' AND e.ref = charges.id)`,
+  )
+  let lastChargeSweep = Number.NEGATIVE_INFINITY
   const forgetEvent = db.query("DELETE FROM webhook_events WHERE id = $id")
 
   const pruneNonces = db.query("DELETE FROM credit_nonces WHERE proof_ts < $cutoff")
@@ -472,6 +486,10 @@ export function bunSqliteStore(path: string): ChargeStore & CreditLedger {
         consumedAt: r.consumedAt,
         consumedKey: r.consumedKey,
       })
+      if (r.createdAt - lastChargeSweep >= UNPAID_CHARGE_SWEEP_INTERVAL_MS) {
+        lastChargeSweep = r.createdAt
+        pruneUnpaid.run({ cutoff: r.createdAt - UNPAID_CHARGE_RETENTION_MS })
+      }
     },
     async get(id) {
       const row = select.get({ id })

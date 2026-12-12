@@ -321,7 +321,7 @@ Bun.serve({ port: 4020, fetch: app.fetch })
 <tr><th>Tabela</th><th>Campos</th><th>Por quanto tempo</th></tr>
 </thead>
 <tbody>
-<tr><td><code>charges</code></td><td>id da cobrança, loja, <code>payTo</code>, valor, URL do recurso, descrição, PSP, BR Code, vencimento, horários de criação, pagamento, disputa, estorno e consumo, <code>Idempotency-Key</code> do settle</td><td>sem limpeza automática</td></tr>
+<tr><td><code>charges</code></td><td>id da cobrança, loja, <code>payTo</code>, valor, URL do recurso, descrição, PSP, BR Code, vencimento, horários de criação, pagamento, disputa, estorno e consumo, <code>Idempotency-Key</code> do settle</td><td>uma cobrança nunca paga, consumida, contestada, estornada nem creditada é apagada 7 dias depois de criada e vencida; as outras ficam</td></tr>
 <tr><td><code>webhook_events</code></td><td>id do evento e horário</td><td>7 dias</td></tr>
 <tr><td><code>credits</code> (crédito)</td><td>id do crédito, loja, chave pública Ed25519 do cliente, horário</td><td>sem limpeza automática</td></tr>
 <tr><td><code>credit_entries</code> (crédito)</td><td>lançamentos: tipo, valor, cobrança ou nonce, saldo depois, horário</td><td>sem limpeza; só aceita inserção</td></tr>
