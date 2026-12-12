@@ -4,6 +4,13 @@
 
 Most human documentation is in Brazilian Portuguese; the pages marked (English) are written for agents. Base URL for every link: https://github.com/IagoDantas/p-x402/blob/main/
 
+## Try it
+
+- [Landing page](https://p-x402.com/): (Portuguese) what p-x402 is, who it is for, FAQ
+- [Live demo](https://p-x402-demo.fly.dev/): AbacatePay test mode, simulated payments; no money moves
+- [3-minute video](https://www.youtube.com/watch?v=RXWZk_abAOA): (Portuguese) presentation and walkthrough
+- [Repository](https://github.com/IagoDantas/p-x402): Apache 2.0
+
 ## For agents
 
 - [p-x402 for agents](https://github.com/IagoDantas/p-x402/blob/main/docs/for-agents.md): (English) how to pay a p-x402 API and how to sell through one, with a complete captured exchange, the error codes and what to do for each

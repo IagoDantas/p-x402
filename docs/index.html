@@ -17,14 +17,14 @@
 <meta property="og:url" content="https://p-x402.com/">
 <meta property="og:title" content="p-x402 — x402 com Pix: agentes de IA pagam APIs em reais">
 <meta property="og:description" content="A API responde 402 Payment Required com uma cobrança Pix. O agente de IA paga e recebe o recurso, sem cadastro nem chave de API.">
-<meta property="og:image" content="https://p-x402.com/logo.png">
-<meta property="og:image:width" content="800">
-<meta property="og:image:height" content="800">
-<meta property="og:image:alt" content="Logo do p-x402">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://p-x402.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="p-x402: O HTTP 402 tem um significado. É Pix.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="p-x402 — x402 com Pix: agentes de IA pagam APIs em reais">
 <meta name="twitter:description" content="A API responde 402 Payment Required com uma cobrança Pix. O agente de IA paga e recebe o recurso, sem cadastro nem chave de API.">
-<meta name="twitter:image" content="https://p-x402.com/logo.png">
+<meta name="twitter:image" content="https://p-x402.com/og.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -152,6 +152,8 @@
   h1 .pix { display: inline-block; color: var(--field-2); background: var(--cyan); padding: .15em .12em 0; margin-top: .05em; }
   .sub { font-size: var(--fs-lede); line-height: 1.5; max-width: 33em; color: var(--on-field-2); margin: 0 0 32px; }
   .sub b { color: var(--on-field); font-weight: 500; }
+  .def { font-size: var(--fs-lede); line-height: 1.5; max-width: 33em; color: var(--on-field); margin: 0 0 16px; }
+  .def b { font-weight: 600; }
   .meta { margin: 28px 0 0; font: 12.5px/1.7 var(--mono); color: var(--on-field-2); max-width: 54em; }
 
   /* Os quatro tempos, logo abaixo da chamada */
@@ -334,6 +336,20 @@
   .avatar { width: 168px; height: 168px; display: block; object-fit: cover; background: var(--paper-2); margin-bottom: 24px; }
   .member h3 { margin: 0; font: 800 clamp(34px, 3.4vw, 46px)/.92 var(--display); text-transform: uppercase; }
 
+  /* ---------- Perguntas ---------- */
+  .faq .lede { margin-top: 20px; }
+  .proof { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line-field); border-bottom: 1px solid var(--line-field); }
+  .proof li { padding: 22px 24px 24px 0; font-size: 15px; color: var(--on-field-2); }
+  .proof li + li { padding-left: 24px; border-left: 1px solid var(--line-field); }
+  .proof b { display: block; font: 800 clamp(30px, 3vw, 40px)/1 var(--display); text-transform: uppercase; color: var(--on-field); margin-bottom: 8px; }
+  .proof a { text-underline-offset: 4px; }
+  .qa { margin: 56px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 56px; }
+  .qa h3 { font: 600 19px/1.3 var(--sans); margin: 0 0 10px; color: var(--on-field); }
+  .qa p { margin: 0; color: var(--on-field-2); max-width: 36em; }
+  .qa a, .qa code { color: var(--on-field); }
+  .qa code { background: var(--field-2); }
+  .faq + .final { border-top: 1px solid var(--line-field); }
+
   /* ---------- Final ---------- */
   .final { padding: 130px 0 120px; }
   .final h2 { margin-bottom: 40px; }
@@ -436,6 +452,9 @@
     .member { padding: 20px 0; display: flex; align-items: center; gap: 20px; }
     .member + .member { border-left: 0; border-top: 2px dotted rgba(27,47,49,.45); }
     .avatar { width: 84px; height: 84px; margin: 0; flex: none; }
+    .proof, .qa { grid-template-columns: 1fr; }
+    .proof li, .proof li + li { padding: 18px 0; border-left: 0; }
+    .proof li + li { border-top: 1px solid var(--line-field); }
     .final { padding: 96px 0 88px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -472,6 +491,7 @@
   <div class="wrap">
     <div class="hero-copy">
       <h1>O HTTP 402 finalmente tem um significado. <span class="pix">É&nbsp;Pix.</span></h1>
+      <p class="def"><b>p-x402 é um kit open source (TypeScript e Python) que implementa o protocolo x402 com o Pix:</b> sua API cobra em reais por chamada, e quem chama, gente ou agente de IA, paga com Pix sem criar conta.</p>
       <p class="sub"><b>Agentes de IA pagam APIs brasileiras em reais</b>, sem cadastro nem chave de API. A cada chamada paga, a API responde 402 com o preço e uma cobrança Pix: o agente paga e recebe o recurso.</p>
       <div class="ctas">
         <a class="btn primary" href="https://p-x402-demo.fly.dev">Ver demo ao vivo <span class="st" aria-hidden="true">200 OK</span></a>
@@ -703,12 +723,106 @@ app.get(<span class="s">"/relatorio"</span>,
   <div class="wrap">
     <h2>Quem está construindo</h2>
     <ul class="team">
-      <li class="member"><img class="avatar" src="profile-pics/iago.jpeg" alt="" width="168" height="168" loading="lazy"><h3>Iago Dantas</h3></li>
-      <li class="member"><img class="avatar" src="profile-pics/rafa.jpeg" alt="" width="168" height="168" loading="lazy"><h3>Rafael Marcondes</h3></li>
-      <li class="member"><img class="avatar" src="profile-pics/henrique.jpg" alt="" width="168" height="168" loading="lazy"><h3>Henrique Sanches</h3></li>
+      <li class="member"><img class="avatar" src="profile-pics/iago.jpeg" alt="Foto de Iago Dantas" width="168" height="168" loading="lazy"><h3>Iago Dantas</h3></li>
+      <li class="member"><img class="avatar" src="profile-pics/rafa.jpeg" alt="Foto de Rafael Marcondes" width="168" height="168" loading="lazy"><h3>Rafael Marcondes</h3></li>
+      <li class="member"><img class="avatar" src="profile-pics/henrique.jpg" alt="Foto de Henrique Sanches" width="168" height="168" loading="lazy"><h3>Henrique Sanches</h3></li>
     </ul>
   </div>
 </section>
+
+<section class="faq" id="perguntas">
+  <div class="wrap">
+    <h2>Perguntas frequentes</h2>
+    <p class="lede">O que dá para conferir hoje, sem acreditar na nossa palavra:</p>
+    <ul class="proof">
+      <li><b>1.088 testes</b>883 em TypeScript e 205 em Python, todos passando, incluindo vetores de teste compartilhados entre as duas linguagens.</li>
+      <li><b>Apache 2.0</b>Código aberto, com <a href="https://github.com/IagoDantas/p-x402">o repositório</a> inteiro no GitHub.</li>
+      <li><b>Demo pública</b>Cada 402 cria uma cobrança Pix de verdade no AbacatePay, em <a href="https://p-x402-demo.fly.dev">modo de teste</a>. Nenhum dinheiro se move.</li>
+    </ul>
+    <div class="qa">
+      <div><h3>O que é o p-x402?</h3><p>Um kit open source, sob licença Apache 2.0, que implementa o protocolo x402 v2 com o Pix como meio de pagamento. Tem SDKs em TypeScript e Python para quem vende e para quem compra, e um facilitador que cria a cobrança Pix no PSP e confere o pagamento.</p></div>
+      <div><h3>Para quem é?</h3><p>Para quem vende uma API ou dados no Brasil e quer cobrar por chamada, em reais. E para quem constrói agentes de IA que precisam pagar por essas APIs sozinhos, dentro de um teto de gasto.</p></div>
+      <div><h3>Precisa de cadastro?</h3><p>Quem compra não: nem conta, nem chave de API. Cada resposta 402 traz uma cobrança Pix, e pagar basta. Quem vende precisa de uma conta num PSP de Pix (hoje, o AbacatePay) para receber.</p></div>
+      <div><h3>Quanto custa?</h3><p>O p-x402 é gratuito e de código aberto. O custo é a tarifa do PSP sobre cada Pix recebido; no AbacatePay, R$ 0,80 por Pix, com mínimo de R$ 1,00. Para chamadas de centavos, o crédito pré-pago junta muitas chamadas num Pix só.</p></div>
+      <div><h3>O dinheiro passa pelo p-x402?</h3><p>Não. O Pix vai de quem compra direto para a conta de quem vende no PSP. O p-x402 só cria a cobrança e confere que ela foi paga.</p></div>
+      <div><h3>Já funciona com dinheiro real?</h3><p>Ainda não foi feito nenhum pagamento com dinheiro real. Todos os testes e a demo pública usam o modo de teste do AbacatePay ou um PSP simulado, e o ato de pagar é simulado.</p></div>
+      <div><h3>Em que linguagens?</h3><p>TypeScript, com servidor, cliente e crédito pré-pago, e Python, com cliente (httpx) e servidor (FastAPI ou Starlette), ainda sem crédito pré-pago. Os pacotes não estão no npm nem no PyPI: use um clone do repositório.</p></div>
+      <div><h3>Como experimento?</h3><p>Abra a <a href="https://p-x402-demo.fly.dev">demo ao vivo</a> ou clone o <a href="https://github.com/IagoDantas/p-x402">repositório</a> e siga o início rápido, que roda tudo na sua máquina com um PSP simulado.</p></div>
+    </div>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "O que é o p-x402?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Um kit open source, sob licença Apache 2.0, que implementa o protocolo x402 v2 com o Pix como meio de pagamento. Tem SDKs em TypeScript e Python para quem vende e para quem compra, e um facilitador que cria a cobrança Pix no PSP e confere o pagamento."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Para quem é?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Para quem vende uma API ou dados no Brasil e quer cobrar por chamada, em reais. E para quem constrói agentes de IA que precisam pagar por essas APIs sozinhos, dentro de um teto de gasto."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Precisa de cadastro?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Quem compra não: nem conta, nem chave de API. Cada resposta 402 traz uma cobrança Pix, e pagar basta. Quem vende precisa de uma conta num PSP de Pix (hoje, o AbacatePay) para receber."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Quanto custa?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "O p-x402 é gratuito e de código aberto. O custo é a tarifa do PSP sobre cada Pix recebido; no AbacatePay, R$ 0,80 por Pix, com mínimo de R$ 1,00. Para chamadas de centavos, o crédito pré-pago junta muitas chamadas num Pix só."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "O dinheiro passa pelo p-x402?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Não. O Pix vai de quem compra direto para a conta de quem vende no PSP. O p-x402 só cria a cobrança e confere que ela foi paga."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Já funciona com dinheiro real?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Ainda não foi feito nenhum pagamento com dinheiro real. Todos os testes e a demo pública usam o modo de teste do AbacatePay ou um PSP simulado, e o ato de pagar é simulado."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Em que linguagens?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "TypeScript, com servidor, cliente e crédito pré-pago, e Python, com cliente (httpx) e servidor (FastAPI ou Starlette), ainda sem crédito pré-pago. Os pacotes não estão no npm nem no PyPI: use um clone do repositório."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Como experimento?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Abra a demo ao vivo ou clone o repositório e siga o início rápido, que roda tudo na sua máquina com um PSP simulado."
+   }
+  }
+ ]
+}
+</script>
 
 <section class="final">
   <div class="wrap">
