@@ -299,10 +299,11 @@ def test_simulate_payer_calls_the_facilitator_dev_route() -> None:
     seen: List[str] = []
 
     def facilitator(request: httpx.Request) -> httpx.Response:
+        assert request.headers["authorization"] == "Bearer tok-loja1"
         seen.append(f"{request.method} {request.url}")
         return httpx.Response(200 if "mock_0001" in str(request.url) else 404, json={})
 
-    payer = px402.SimulatePayer("http://localhost:4020/", http_client=httpx.Client(transport=server(facilitator)))
+    payer = px402.SimulatePayer("http://localhost:4020/", token="tok-loja1", http_client=httpx.Client(transport=server(facilitator)))
     assert payer.pays_br_code is False
     payer.pay(CHARGE)
     assert seen == ["POST http://localhost:4020/dev/charges/pix_char_mock_0001/simulate-payment"]
@@ -313,7 +314,7 @@ def test_simulate_payer_calls_the_facilitator_dev_route() -> None:
 
     async def run() -> None:
         async with httpx.AsyncClient(transport=server(facilitator)) as http:
-            await px402.SimulatePayer("http://localhost:4020", async_http_client=http).apay(CHARGE)
+            await px402.SimulatePayer("http://localhost:4020", token="tok-loja1", async_http_client=http).apay(CHARGE)
 
     asyncio.run(run())
 
@@ -324,6 +325,8 @@ def test_simulate_payer_with_a_function() -> None:
     assert calls == ["pix_char_mock_0001"]
     with pytest.raises(TypeError):
         px402.SimulatePayer()
+    with pytest.raises(TypeError):
+        px402.SimulatePayer("http://localhost:4020")
 
 
 def test_terminal_payer_prints_the_code_and_waits() -> None:

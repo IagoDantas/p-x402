@@ -6,7 +6,13 @@ import { brl, loggingFetch, say, show } from "./log"
 const serverUrl = process.env.DEMO_SERVER_URL ?? "http://localhost:4021/relatorio"
 const facilitatorUrl = process.env.PX402_FACILITATOR_URL ?? "http://localhost:4020"
 
-const payer = simulatePayer({ facilitatorUrl })
+// The dev simulate route needs the merchant token: the same one the demo-server uses.
+const token = process.env.PX402_MERCHANT_TOKEN
+if (!token) {
+  console.error("PX402_MERCHANT_TOKEN is required (the facilitator's merchant token)")
+  process.exit(1)
+}
+const payer = simulatePayer({ facilitatorUrl, token })
 const fetchPaid = wrapFetch(loggingFetch(defaultFetch), {
   payer: {
     paysBrCode: payer.paysBrCode,

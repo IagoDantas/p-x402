@@ -1459,11 +1459,17 @@ for (const [storeName, makeStore] of backends) {
       const g = setup(makeStore, { devSimulate: true })
       g.mock.setWebhookSink(g.fetch)
       const r2 = await g.charge()
-      const ok = await g.post(`/dev/charges/${r2.extra.chargeId}/simulate-payment`, {}, null)
+      const simPath = `/dev/charges/${r2.extra.chargeId}/simulate-payment`
+      // The merchant token is required, and only the merchant that owns the charge may use it.
+      expect((await g.post(simPath, {}, null)).status).toBe(401)
+      expect((await g.post(simPath, {}, "tok-wrong")).status).toBe(401)
+      expect((await g.post(simPath, {}, "tok-loja2")).status).toBe(404)
+      expect((await g.store.get(r2.extra.chargeId))?.paidAt).toBeNull()
+      const ok = await g.post(simPath, {})
       expect(ok.status).toBe(200)
       expect((await g.store.get(r2.extra.chargeId))?.paidAt).toBe(T0)
       expect((await g.settle(g.body(r2))).json.success).toBe(true)
-      expect((await g.post("/dev/charges/unknown/simulate-payment", {}, null)).status).toBe(404)
+      expect((await g.post("/dev/charges/unknown/simulate-payment", {})).status).toBe(404)
 
       // enabled, but the provider cannot simulate
       const mock = createMockPixProvider({ now: () => T0 })
@@ -1476,7 +1482,7 @@ for (const [storeName, makeStore] of backends) {
       }
       const h = setup(makeStore, { devSimulate: true, provider: noSim })
       const r3 = await h.charge()
-      const res = await h.post(`/dev/charges/${r3.extra.chargeId}/simulate-payment`, {}, null)
+      const res = await h.post(`/dev/charges/${r3.extra.chargeId}/simulate-payment`, {})
       expect(res.status).toBe(404)
       expect(mock.peek(r3.extra.chargeId)?.status).toBe("PENDING")
     })
@@ -1487,7 +1493,7 @@ for (const [storeName, makeStore] of backends) {
       const before = await f.verify(f.body(req))
       expect(before.json).toMatchObject({ isValid: false, invalidReason: "settlement_pending" })
       expect(f.mock.calls.getCharge).toBe(1)
-      const res = await f.post(`/dev/charges/${req.extra.chargeId}/simulate-payment`, {}, null)
+      const res = await f.post(`/dev/charges/${req.extra.chargeId}/simulate-payment`, {})
       expect(res.status).toBe(200)
       // Same instant: without the cache drop the pending answer would be reused.
       const after = await f.verify(f.body(req))
@@ -1504,7 +1510,7 @@ for (const [storeName, makeStore] of backends) {
       })
       const f = setup(makeStore, { devSimulate: true, provider: broken })
       const req = await f.charge()
-      const res = await f.post(`/dev/charges/${req.extra.chargeId}/simulate-payment`, {}, null)
+      const res = await f.post(`/dev/charges/${req.extra.chargeId}/simulate-payment`, {})
       expect(res.status).toBe(502)
       expect(await res.json()).toEqual({ error: "psp_error" })
       expect(mock.peek(req.extra.chargeId)?.status).toBe("PENDING")

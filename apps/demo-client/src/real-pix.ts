@@ -45,7 +45,15 @@ let payer: PixPayer = terminal
 if (!real) {
   // AbacatePay test-mode codes are not valid EMV, so the rehearsal skips the BR Code check, and
   // "paguei" asks the facilitator (started with PX402_DEV_SIMULATE=1) to simulate the payment.
-  const simulate = simulatePayer({ facilitatorUrl })
+  // The dev simulate route needs the merchant token, the same one the demo-server uses.
+  const token = process.env.PX402_MERCHANT_TOKEN
+  if (!token) {
+    console.error(
+      "demo:real: the rehearsal needs PX402_MERCHANT_TOKEN (the facilitator's merchant token)",
+    )
+    process.exit(1)
+  }
+  const simulate = simulatePayer({ facilitatorUrl, token })
   payer = {
     paysBrCode: false,
     async pay(charge) {

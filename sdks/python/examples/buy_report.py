@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import sys
 
 import httpx
@@ -68,12 +69,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--url", default="http://localhost:4021/relatorio")
     parser.add_argument("--facilitator", default="http://localhost:4020")
+    parser.add_argument(
+        "--token",
+        default=os.environ.get("PX402_MERCHANT_TOKEN", "tok-local"),
+        help="merchant token for the dev simulate route (default: $PX402_MERCHANT_TOKEN or tok-local)",
+    )
     parser.add_argument("--payer", choices=("simulate", "terminal"), default="simulate")
     parser.add_argument("--async", dest="use_async", action="store_true")
     parser.add_argument("--verbose", action="store_true", help="print every HTTP exchange (sync client only)")
     args = parser.parse_args()
 
-    payer = px402.SimulatePayer(args.facilitator) if args.payer == "simulate" else px402.TerminalPayer()
+    payer = px402.SimulatePayer(args.facilitator, token=args.token) if args.payer == "simulate" else px402.TerminalPayer()
     policy = px402.SpendingPolicy(max_per_request=1000, max_total=5000)
 
     def on_payment(event: px402.PaymentEvent) -> None:

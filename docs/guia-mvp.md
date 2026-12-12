@@ -228,7 +228,7 @@ curl -si localhost:4021/relatorio -H "PAYMENT-SIGNATURE: $SIG" | grep -iE '^HTTP
 **5. "Pagar"** (rota só de desenvolvimento, ligada por `PX402_DEV_SIMULATE=1`):
 
 ```bash
-curl -si -X POST localhost:4020/dev/charges/$ID/simulate-payment | head -1
+curl -si -X POST localhost:4020/dev/charges/$ID/simulate-payment -H "Authorization: Bearer tok-local" | head -1
 ```
 
 **6. Repetir de novo.** Agora volta `200` com o relatório:
@@ -296,7 +296,7 @@ As cobranças aparecem no painel do AbacatePay em modo dev. Esse caminho já foi
 Dois detalhes do sandbox:
 
 - O BR Code do modo dev não é um Pix válido: o CRC está errado. Nenhum banco aceitaria. O `simulatePayer` não paga o BR Code, então o cliente pula essa checagem só para ele. Um pagador real continua com a checagem completa.
-- `PX402_DEV_SIMULATE=1` deixa qualquer pessoa marcar cobranças como pagas. Só use em desenvolvimento.
+- `PX402_DEV_SIMULATE=1` deixa quem tem o token do vendedor marcar as cobranças dele como pagas. Só use em desenvolvimento.
 
 ### 5.4 Webhook: precisa?
 

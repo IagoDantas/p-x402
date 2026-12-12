@@ -10,7 +10,7 @@ const real = {
   PX402_REAL_MONEY: "1",
   PX402_PROVIDER: "abacatepay",
   ABACATEPAY_API_KEY: PROD_KEY,
-  PX402_MERCHANT_TOKEN: "t",
+  PX402_MERCHANT_TOKEN: "tok-real-money-test-0001",
   PX402_DB_PATH: "/tmp/px402-real.sqlite",
 }
 
@@ -78,6 +78,10 @@ describe("loadConfig, real money", () => {
     expect(refusal({ ...real, PX402_DB_PATH: undefined })).toContain("PX402_DB_PATH")
   })
 
+  test("refuses a merchant token shorter than 16 characters", () => {
+    expect(refusal({ ...real, PX402_MERCHANT_TOKEN: "tok-local" })).toContain("16 characters")
+  })
+
   test("rejects values of PX402_REAL_MONEY other than 1 or 0", () => {
     expect(refusal({ ...real, PX402_REAL_MONEY: "yes" })).toContain("PX402_REAL_MONEY")
   })
@@ -123,6 +127,18 @@ describe("loadConfig, test mode", () => {
 
   test("needs a merchant token", () => {
     expect(refusal({})).toContain("PX402_MERCHANT_TOKEN")
+  })
+
+  test("refuses the .env.example placeholder token", () => {
+    expect(refusal({ PX402_MERCHANT_TOKEN: "change-me-long-random-token" })).toContain(
+      "placeholder",
+    )
+  })
+
+  test("a short token only warns in test mode", () => {
+    expect(loadConfig(base).warnings.join("\n")).toContain("shorter than 16 characters")
+    const long = loadConfig({ PX402_MERCHANT_TOKEN: "a".repeat(16) })
+    expect(long.warnings.join("\n")).not.toContain("shorter than")
   })
 
   test("rejects an unknown provider", () => {

@@ -12,12 +12,17 @@ const charge = {
 }
 
 describe("simulatePayer", () => {
-  test("facilitator variant POSTs the dev simulate endpoint", async () => {
-    const seen: { method: string; url: string }[] = []
+  test("facilitator variant POSTs the dev simulate endpoint with the merchant token", async () => {
+    const seen: { method: string; url: string; authorization: string | null }[] = []
     const payer = simulatePayer({
       facilitatorUrl: "http://facilitator.test/",
+      token: "tok-loja1",
       fetch: async (request) => {
-        seen.push({ method: request.method, url: request.url })
+        seen.push({
+          method: request.method,
+          url: request.url,
+          authorization: request.headers.get("authorization"),
+        })
         return new Response("{}", { status: 200 })
       },
     })
@@ -26,18 +31,20 @@ describe("simulatePayer", () => {
       {
         method: "POST",
         url: "http://facilitator.test/dev/charges/pix_char%2Fmock%201/simulate-payment",
+        authorization: "Bearer tok-loja1",
       },
     ])
   })
 
   test("both variants declare that they never pay the BR Code", () => {
-    expect(simulatePayer({ facilitatorUrl: "http://f.test" }).paysBrCode).toBe(false)
+    expect(simulatePayer({ facilitatorUrl: "http://f.test", token: "t" }).paysBrCode).toBe(false)
     expect(simulatePayer({ simulate: async () => {} }).paysBrCode).toBe(false)
   })
 
   test("facilitator variant throws on non-2xx", async () => {
     const payer = simulatePayer({
       facilitatorUrl: "http://facilitator.test",
+      token: "tok-loja1",
       fetch: async () => new Response("not found", { status: 404 }),
     })
     let error: unknown

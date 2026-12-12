@@ -133,6 +133,7 @@ export function createDemoWeb(options: DemoWebOptions): DemoWeb {
     hub,
     sellerFetch: async (request) => seller.fetch(request),
     facilitatorFetch,
+    merchantToken: token,
     resourceUrl: `${SELLER_ORIGIN}${RESOURCE_PATH}`,
     ...(options.initialPayerBalance === undefined
       ? {}

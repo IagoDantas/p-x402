@@ -184,6 +184,7 @@ import base64, json, time, urllib.error, urllib.request
 
 URL = "http://localhost:4021/relatorio"
 FACILITATOR = "http://localhost:4020"  # only for the test-mode simulate route
+MERCHANT_TOKEN = "tok-local"  # the simulate route needs the merchant token (test mode only)
 MAX_CENTAVOS = 1000
 
 def b64json(value):  # header encoding: standard base64 of compact UTF-8 JSON
@@ -214,7 +215,8 @@ assert int(offer["amount"]) <= MAX_CENTAVOS
 
 # Pay the Pix. Here: the test-mode route. With real money, pay offer["extra"]["brCode"] from a bank.
 urllib.request.urlopen(urllib.request.Request(
-    f"{FACILITATOR}/dev/charges/{offer['extra']['chargeId']}/simulate-payment", method="POST"))
+    f"{FACILITATOR}/dev/charges/{offer['extra']['chargeId']}/simulate-payment", method="POST",
+    headers={"Authorization": f"Bearer {MERCHANT_TOKEN}"}))
 
 signature = b64json({
     "x402Version": 2,
@@ -240,7 +242,7 @@ This sketch skips the BR Code check because it never pays the BR Code. An agent 
 import { simulatePayer, wrapFetch } from "@p-x402/client"
 
 const pay = wrapFetch(fetch, {
-  payer: simulatePayer({ facilitatorUrl: "http://localhost:4020" }), // test mode only
+  payer: simulatePayer({ facilitatorUrl: "http://localhost:4020", token: "tok-local" }), // test mode only
   policy: { maxPerRequest: 1000, maxTotal: 5000, allowedOrigins: ["localhost:4021"] },
   onPayment: (e) => console.log("paid", e.amount, "keep this to resume:", e.paymentSignature),
 })
@@ -253,7 +255,7 @@ const response = await pay("http://localhost:4021/relatorio")
 import px402
 
 with px402.Px402Client(
-    px402.SimulatePayer("http://localhost:4020"),  # test mode only
+    px402.SimulatePayer("http://localhost:4020", token="tok-local"),  # test mode only
     policy=px402.SpendingPolicy(max_per_request=1000, max_total=5000, allowed_origins=["localhost:4021"]),
 ) as client:
     response = client.get("http://localhost:4021/relatorio")

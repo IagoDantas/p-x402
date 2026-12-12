@@ -99,6 +99,8 @@ async function pythonClient(python: string, url: string, facilitator: string): P
     url,
     "--facilitator",
     facilitator,
+    "--token",
+    TOKEN,
     "--verbose",
   ])
   return code === 0 && out.includes("HTTP 200") && out.includes("receipt: success=True")
@@ -106,7 +108,7 @@ async function pythonClient(python: string, url: string, facilitator: string): P
 
 async function typescriptClient(url: string, facilitator: string): Promise<boolean> {
   const fetchPaid = wrapFetch(loggingFetch(defaultFetch), {
-    payer: simulatePayer({ facilitatorUrl: facilitator }),
+    payer: simulatePayer({ facilitatorUrl: facilitator, token: TOKEN }),
     policy: { maxPerRequest: 1000, maxTotal: 5000, allowedOrigins: [new URL(url).origin] },
     onPayment: (event) =>
       console.log(`   paid ${event.amount} centavos (charge ${event.chargeId})`),

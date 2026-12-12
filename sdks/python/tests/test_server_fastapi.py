@@ -51,10 +51,10 @@ class FakeFacilitator:
     def __call__(self, request: httpx.Request) -> httpx.Response:
         path = request.url.path
         self.calls.append(path)
+        assert request.headers["authorization"] == "Bearer tok-test"
         if path.startswith("/dev/charges/"):
             self.paid.add(path.split("/")[3])
             return httpx.Response(200, json={"ok": True})
-        assert request.headers["authorization"] == "Bearer tok-test"
         body = json.loads(request.content)
         if path == "/pix/charges":
             charge_id = f"pix_char_fake_{len(self.charges) + 1:04d}"
@@ -157,7 +157,7 @@ def test_python_client_pays_the_fastapi_route_end_to_end() -> None:
     facilitator = FakeFacilitator()
     app = make_app(facilitator)
     payer = px402.SimulatePayer(
-        FACILITATOR, async_http_client=httpx.AsyncClient(transport=httpx.MockTransport(facilitator))
+        FACILITATOR, token="tok-test", async_http_client=httpx.AsyncClient(transport=httpx.MockTransport(facilitator))
     )
 
     async def go() -> None:
@@ -208,7 +208,7 @@ def test_handler_crash_releases_the_charge_for_a_retry() -> None:
     facilitator = FakeFacilitator()
     app = make_app(facilitator)
     payer = px402.SimulatePayer(
-        FACILITATOR, async_http_client=httpx.AsyncClient(transport=httpx.MockTransport(facilitator))
+        FACILITATOR, token="tok-test", async_http_client=httpx.AsyncClient(transport=httpx.MockTransport(facilitator))
     )
     signatures: List[str] = []
 
@@ -234,7 +234,7 @@ def test_settle_refusal_replaces_the_handler_output() -> None:
     facilitator = FakeFacilitator(settle_reason="charge_already_consumed")
     app = make_app(facilitator)
     payer = px402.SimulatePayer(
-        FACILITATOR, async_http_client=httpx.AsyncClient(transport=httpx.MockTransport(facilitator))
+        FACILITATOR, token="tok-test", async_http_client=httpx.AsyncClient(transport=httpx.MockTransport(facilitator))
     )
 
     async def go() -> None:

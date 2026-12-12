@@ -280,7 +280,7 @@ export default { port: 4021, fetch: app.fetch }</code></pre>
 
 const pagar = wrapFetch(fetch, {
   // Em desenvolvimento: pede ao facilitator para marcar a cobrança como paga.
-  payer: simulatePayer({ facilitatorUrl: "http://localhost:4020" }),
+  payer: simulatePayer({ facilitatorUrl: "http://localhost:4020", token: "tok-local" }),
   policy: {
     maxPerRequest: 1000, // no máximo R$ 10,00 por chamada
     maxTotal: 5000, // no máximo R$ 50,00 no total

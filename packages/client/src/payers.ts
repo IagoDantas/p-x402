@@ -2,14 +2,20 @@ import { defaultFetch, type FetchLike, Px402Error } from "@p-x402/core"
 import type { PixPayer } from "./types"
 
 export type SimulatePayerOptions =
-  | { facilitatorUrl: string; fetch?: FetchLike }
+  | {
+      facilitatorUrl: string
+      /** Merchant bearer token: the facilitator lets only the merchant that owns a charge simulate it. */
+      token: string
+      fetch?: FetchLike
+    }
   | { simulate: (chargeId: string) => Promise<void> }
 
 /**
  * Dev-only payer: marks the charge paid instead of moving money.
  * It never pays the BR Code, so the client skips the BR Code check for it (sandbox codes, such as
  * AbacatePay dev mode's, are not valid EMV).
- * Either calls the facilitator's `POST /dev/charges/:id/simulate-payment` or a function you provide.
+ * Either calls the facilitator's `POST /dev/charges/:id/simulate-payment` with the merchant token
+ * (development only: the buyer and the merchant are the same person) or a function you provide.
  */
 export function simulatePayer(options: SimulatePayerOptions): PixPayer {
   if ("simulate" in options) {
@@ -18,11 +24,14 @@ export function simulatePayer(options: SimulatePayerOptions): PixPayer {
   }
   const fetchImpl = options.fetch ?? defaultFetch
   const base = options.facilitatorUrl.replace(/\/+$/, "")
+  const authorization = `Bearer ${options.token}`
   return {
     paysBrCode: false,
     async pay(charge) {
       const url = `${base}/dev/charges/${encodeURIComponent(charge.chargeId)}/simulate-payment`
-      const response = await fetchImpl(new Request(url, { method: "POST" }))
+      const response = await fetchImpl(
+        new Request(url, { method: "POST", headers: { authorization } }),
+      )
       await response.body?.cancel().catch(() => undefined)
       if (!response.ok) {
         throw new Px402Error("payer_failed", `simulate-payment returned HTTP ${response.status}`, {

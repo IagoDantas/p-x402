@@ -44,6 +44,8 @@ export interface DemoAgentOptions {
   sellerFetch: FetchLike
   /** The facilitator app, called in-process for simulate-payment. */
   facilitatorFetch: FetchLike
+  /** Merchant token, sent to the facilitator's dev simulate-payment route. */
+  merchantToken: string
   resourceUrl: string
   initialPayerBalance?: number
   policy?: AgentPolicy
@@ -205,6 +207,7 @@ export function createDemoAgent(options: DemoAgentOptions) {
   const retry = options.retry ?? { initialDelayMs: 150, factor: 1.2, maxDelayMs: 400 }
   const simulate = simulatePayer({
     facilitatorUrl: "http://facilitator.interno",
+    token: options.merchantToken,
     fetch: options.facilitatorFetch,
   })
 

@@ -1,7 +1,7 @@
 """p-x402 client SDK: call APIs that answer ``402 Payment Required`` with a Pix charge.
 
 >>> import px402
->>> with px402.Px402Client(payer=px402.SimulatePayer("http://localhost:4020")) as client:
+>>> with px402.Px402Client(payer=px402.SimulatePayer("http://localhost:4020", token="tok-local")) as client:
 ...     response = client.get("http://localhost:3000/relatorio")
 """
 

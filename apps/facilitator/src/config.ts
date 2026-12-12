@@ -31,6 +31,11 @@ function read(env: Env, name: string): string | undefined {
   return value ? value : undefined
 }
 
+/** The placeholder in .env.example. A facilitator never runs with it. */
+export const PLACEHOLDER_MERCHANT_TOKEN = "change-me-long-random-token"
+/** Shortest merchant token a real-money run accepts; shorter ones only warn in test mode. */
+export const MIN_MERCHANT_TOKEN_LENGTH = 16
+
 function required(env: Env, name: string): string {
   const value = read(env, name)
   if (!value) throw new ConfigError(`${name} is required`)
@@ -66,6 +71,12 @@ export function loadConfig(env: Env): FacilitatorConfig {
     token: required(env, "PX402_MERCHANT_TOKEN"),
     payTo: read(env, "PX402_PAY_TO") ?? merchantId,
   }
+  if (merchant.token === PLACEHOLDER_MERCHANT_TOKEN) {
+    throw new ConfigError(
+      "PX402_MERCHANT_TOKEN is still the .env.example placeholder; set a random one (openssl rand -hex 32)",
+    )
+  }
+  const shortToken = merchant.token.length < MIN_MERCHANT_TOKEN_LENGTH
   const dbPath = read(env, "PX402_DB_PATH")
 
   let chargeTtlSeconds: number | undefined
@@ -83,6 +94,15 @@ export function loadConfig(env: Env): FacilitatorConfig {
     }
     if (devSimulate) throw new ConfigError("PX402_REAL_MONEY=1 cannot run with PX402_DEV_SIMULATE")
     if (!dbPath) throw new ConfigError("PX402_REAL_MONEY=1 needs PX402_DB_PATH")
+    if (shortToken) {
+      throw new ConfigError(
+        `PX402_REAL_MONEY=1 needs a PX402_MERCHANT_TOKEN of at least ${MIN_MERCHANT_TOKEN_LENGTH} characters`,
+      )
+    }
+  } else if (shortToken) {
+    warnings.push(
+      `PX402_MERCHANT_TOKEN is shorter than ${MIN_MERCHANT_TOKEN_LENGTH} characters; fine on localhost, use openssl rand -hex 32 anywhere else`,
+    )
   }
 
   const base = { port, realMoney, merchant, devSimulate, credit, warnings }
@@ -121,7 +141,8 @@ export function loadConfig(env: Env): FacilitatorConfig {
       provider = withoutSimulate
     }
     if (!dbPath) warnings.push("PX402_DB_PATH not set; charges are kept in memory only")
-    if (devSimulate) warnings.push("PX402_DEV_SIMULATE=1, anyone can mark charges as paid")
+    if (devSimulate)
+      warnings.push("PX402_DEV_SIMULATE=1, the merchant token can mark charges as paid")
     return { ...base, provider, ...extras }
   }
 
@@ -131,7 +152,8 @@ export function loadConfig(env: Env): FacilitatorConfig {
       idPrefix: `pix_char_mock_${crypto.randomUUID().slice(0, 8)}_`,
     })
     if (!dbPath) warnings.push("PX402_DB_PATH not set; charges are kept in memory only")
-    if (devSimulate) warnings.push("PX402_DEV_SIMULATE=1, anyone can mark charges as paid")
+    if (devSimulate)
+      warnings.push("PX402_DEV_SIMULATE=1, the merchant token can mark charges as paid")
     return { ...base, provider: mock, mock, ...extras }
   }
 

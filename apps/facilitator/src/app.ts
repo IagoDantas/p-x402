@@ -53,7 +53,7 @@ export interface FacilitatorOptions {
   merchantRateLimit?: { limit: number; windowMs: number }
   /** Largest amount in centavos. Default 100000 (R$ 1.000,00). */
   maxAmount?: number
-  /** Enables POST /dev/charges/:id/simulate-payment. Default false. */
+  /** Enables POST /dev/charges/:id/simulate-payment (merchant token required). Default false. */
   devSimulate?: boolean
   /** How long a non-PAID PSP answer is reused by /verify. 0 disables. Default 1000. */
   pspCacheMs?: number
@@ -459,11 +459,14 @@ export function createFacilitator(options: FacilitatorOptions): Hono {
     }
   })
 
+  // Dev only, and still behind the merchant token: only the merchant that owns a charge can mark it paid.
   app.post("/dev/charges/:id/simulate-payment", async (c) => {
     if (!options.devSimulate || !provider.simulatePayment) return c.notFound()
+    const merchant = await authenticate(c)
+    if (!merchant) return unauthorized(c)
     const id = c.req.param("id")
     const record = await store.get(id)
-    if (!record) return c.notFound()
+    if (!record || record.merchantId !== merchant.id) return c.notFound()
     try {
       await provider.simulatePayment(id)
     } catch (error) {

@@ -29,8 +29,9 @@ class SimulatePayer:
 
     It never pays the BR Code, so the client skips the BR Code check for it (sandbox codes, such as
     AbacatePay dev mode's, are not valid EMV). Either calls the facilitator's
-    ``POST /dev/charges/:id/simulate-payment`` (the facilitator must run with
-    ``PX402_DEV_SIMULATE=1``) or a function you provide.
+    ``POST /dev/charges/:id/simulate-payment`` with the merchant ``token`` (the facilitator must run
+    with ``PX402_DEV_SIMULATE=1``; in development the buyer and the merchant are the same person) or a
+    function you provide.
     """
 
     pays_br_code = False
@@ -39,6 +40,7 @@ class SimulatePayer:
         self,
         facilitator_url: Optional[str] = None,
         *,
+        token: Optional[str] = None,
         simulate: Optional[Callable[[str], Union[None, Awaitable[None]]]] = None,
         http_client: Optional[httpx.Client] = None,
         async_http_client: Optional[httpx.AsyncClient] = None,
@@ -46,6 +48,9 @@ class SimulatePayer:
     ) -> None:
         if (facilitator_url is None) == (simulate is None):
             raise TypeError("pass exactly one of facilitator_url or simulate")
+        if facilitator_url is not None and not token:
+            raise TypeError("facilitator_url needs the merchant token")
+        self._headers = {"authorization": f"Bearer {token}"} if token else {}
         self._simulate = simulate
         self._base = facilitator_url.rstrip("/") if facilitator_url else ""
         self._http = http_client
@@ -71,9 +76,9 @@ class SimulatePayer:
                 raise TypeError("simulate returned an awaitable: use AsyncPx402Transport")
             return
         if self._http is not None:
-            response = self._http.post(self._url(charge.charge_id))
+            response = self._http.post(self._url(charge.charge_id), headers=self._headers)
         else:
-            response = httpx.post(self._url(charge.charge_id), timeout=self._timeout)
+            response = httpx.post(self._url(charge.charge_id), headers=self._headers, timeout=self._timeout)
         self._check(response, charge.charge_id)
 
     async def apay(self, charge: PixChargeToPay) -> None:
@@ -83,10 +88,10 @@ class SimulatePayer:
                 await result
             return
         if self._ahttp is not None:
-            response = await self._ahttp.post(self._url(charge.charge_id))
+            response = await self._ahttp.post(self._url(charge.charge_id), headers=self._headers)
         else:
             async with httpx.AsyncClient(timeout=self._timeout) as client:
-                response = await client.post(self._url(charge.charge_id))
+                response = await client.post(self._url(charge.charge_id), headers=self._headers)
         self._check(response, charge.charge_id)
 
 

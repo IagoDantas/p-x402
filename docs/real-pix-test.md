@@ -30,19 +30,19 @@ read -rs "ABACATEPAY_API_KEY?Chave de TESTE AbacatePay: " && export ABACATEPAY_A
 ```
 
 ```bash
-PX402_PROVIDER=abacatepay PX402_DEV_SIMULATE=1 PX402_MERCHANT_TOKEN=local-real-pix PX402_CHARGE_TTL_SECONDS=600 PX402_DB_PATH=$HOME/.px402-real-pix/rehearsal.sqlite bun apps/facilitator/src/index.ts
+PX402_PROVIDER=abacatepay PX402_DEV_SIMULATE=1 PX402_MERCHANT_TOKEN=local-real-pix-token PX402_CHARGE_TTL_SECONDS=600 PX402_DB_PATH=$HOME/.px402-real-pix/rehearsal.sqlite bun apps/facilitator/src/index.ts
 ```
 
 **Aba B, vendedor (R$ 1,00):**
 
 ```bash
-PX402_MERCHANT_TOKEN=local-real-pix DEMO_PRICE_CENTAVOS=100 bun apps/demo-server/src/index.ts
+PX402_MERCHANT_TOKEN=local-real-pix-token DEMO_PRICE_CENTAVOS=100 bun apps/demo-server/src/index.ts
 ```
 
 **Aba C, comprador:**
 
 ```bash
-PX402_RUN=rehearsal bun run demo:real
+PX402_RUN=rehearsal PX402_MERCHANT_TOKEN=local-real-pix-token bun run demo:real
 ```
 
 O que aparece na aba C:
@@ -64,7 +64,7 @@ read -rs "ABACATEPAY_API_KEY?Chave de PRODUCAO AbacatePay: " && export ABACATEPA
 ```
 
 ```bash
-PX402_REAL_MONEY=1 PX402_PROVIDER=abacatepay PX402_MERCHANT_TOKEN=local-real-pix PX402_CHARGE_TTL_SECONDS=600 PX402_DB_PATH=$HOME/.px402-real-pix/real.sqlite bun apps/facilitator/src/index.ts
+PX402_REAL_MONEY=1 PX402_PROVIDER=abacatepay PX402_MERCHANT_TOKEN=local-real-pix-token PX402_CHARGE_TTL_SECONDS=600 PX402_DB_PATH=$HOME/.px402-real-pix/real.sqlite bun apps/facilitator/src/index.ts
 ```
 
 A aba A mostra a faixa vermelha `REAL MONEY — AbacatePay production key, simulated payments disabled`. O facilitator **se recusa a subir** se:
@@ -79,7 +79,7 @@ Em modo real o provedor não tem simulate-payment, e a rota `/dev/.../simulate-p
 **Aba B**, igual ao ensaio:
 
 ```bash
-PX402_MERCHANT_TOKEN=local-real-pix DEMO_PRICE_CENTAVOS=100 bun apps/demo-server/src/index.ts
+PX402_MERCHANT_TOKEN=local-real-pix-token DEMO_PRICE_CENTAVOS=100 bun apps/demo-server/src/index.ts
 ```
 
 **Aba C:**

@@ -363,7 +363,7 @@ class Px402Transport(httpx.BaseTransport):
 
     ``spent`` is the total reserved or paid so far, in centavos (it never decreases).
 
-    >>> client = httpx.Client(transport=Px402Transport(payer=SimulatePayer("http://localhost:4020")))
+    >>> client = httpx.Client(transport=Px402Transport(payer=SimulatePayer("http://localhost:4020", token="tok-local")))
     """
 
     def __init__(
@@ -524,7 +524,7 @@ def _transport_options(kwargs: dict) -> dict:
 class Px402Client(httpx.Client):
     """An ``httpx.Client`` whose transport pays Pix 402s. Extra keyword arguments go to httpx.
 
-    >>> with Px402Client(payer=SimulatePayer("http://localhost:4020")) as client:
+    >>> with Px402Client(payer=SimulatePayer("http://localhost:4020", token="tok-local")) as client:
     ...     client.get("http://localhost:3000/relatorio").json()
     """
 
