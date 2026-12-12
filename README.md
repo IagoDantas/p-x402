@@ -15,9 +15,7 @@ Hack Brasil 2026, trilha *Pagamentos & finanças*. Problema e motivação: [`doc
 
 **https://p-x402-demo.fly.dev**
 
-A página abre na aba **Crédito pré-pago**. Você conecta uma IA a um saldo Pix: escolhe se ela pede aprovação antes de cada recarga ou recarrega sozinha até R$ 10,00, R$ 20,00 ou R$ 50,00. Ela deposita R$ 5,00 com um Pix numa API de cotações e acompanha a PETR4: cada `GET /consulta` desconta R$ 0,05 do saldo, sem Pix novo. Quando o saldo acaba, a API responde `402` e a IA pede ou faz a recarga. A conversa com a IA é roteirizada, sem modelo de IA por trás, e segue os eventos reais; ao lado ficam o `402`, os depósitos, os débitos, os recibos e, no fim, o extrato do facilitator. Cada sessão do navegador deposita no máximo R$ 50,00; "Começar de novo" zera.
-
-![Resumo de uma execução de crédito na demo ao vivo: 200 consultas pagas com 2 Pix](apps/demo-web/screenshots/credito-resumo.png)
+A página abre na aba **Crédito pré-pago**, com três pedidos prontos para uma IA: acompanhar a PETR4, monitorar uma carteira de 5 ações ou comparar 3 ações. Cada depósito é um Pix de R$ 5,00 numa API de cotações que você confirma num painel de pagamento ("Já paguei" ou "Recusar"); cada `GET /consulta` desconta R$ 0,05 do saldo, sem Pix novo. Quando o saldo acaba, a API responde `402` e a IA pede a recarga; se você recusa, ela para. As cotações são de exemplo, não dados de mercado. A conversa com a IA é roteirizada, sem modelo de IA por trás, e segue os eventos reais; ao lado ficam o `402`, os depósitos, os débitos, os recibos e, no fim, o extrato do facilitator. Cada sessão do navegador deposita no máximo R$ 50,00; "Começar de novo" zera.
 
 Na aba **Pagar por chamada**, um agente compra `GET /relatorio` por R$ 5,00 com um Pix por compra, em quatro momentos: `402` com a cobrança Pix, o Pix pago, a nova tentativa e o `200` com o recibo, cada um com o header e o JSON decodificados. "Reenviar o mesmo comprovante" mostra a API recusando o mesmo pagamento (`charge_already_consumed`). No fim da página, "Use no seu projeto" leva à documentação. Detalhes: [`apps/demo-web/README.md`](apps/demo-web/README.md).
 
@@ -149,4 +147,4 @@ Stack: Bun, Hono, Zod v4, Biome, TypeScript. Python 3.9+ com `httpx`.
 
 ## Licença
 
-[Apache-2.0](LICENSE), para o repositório inteiro, inclusive o SDK Python.
+O código do p-x402, inclusive o SDK Python, é [Apache-2.0](LICENSE). As fontes em `docs/fonts/` são da SIL Open Font License (veja `docs/fonts/NOTICE.txt`). As skills em `.claude/skills/` foram copiadas de terceiros (`emilkowalski/skills` e `cesaroeduardo/antiwebslop` no GitHub, versões em `skills-lock.json`) e seguem as licenças desses repositórios; não fazem parte do p-x402.

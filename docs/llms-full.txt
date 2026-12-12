@@ -22,6 +22,7 @@ p-x402 is x402 version 2 with Pix (Brazil's instant payment system) as the payme
 
 - The protocol, the SDKs (TypeScript and Python) and the facilitator work and are tested.
 - Payments have only been made in test mode: the in-memory mock PSP, or AbacatePay's test mode, where the payment is simulated. **No real-money payment has ever gone through p-x402.**
+- It follows the x402 v2 headers and body formats, but nobody has tested it against the official x402 SDK.
 - There is no payer that moves real money from a bank API. A real payment means a person pays the Pix code in a bank app (`terminalPayer` / `TerminalPayer` support that), or you write a payer for your own bank.
 - Nothing is published to npm or PyPI. The SDKs run from a clone of https://github.com/IagoDantas/p-x402.
 

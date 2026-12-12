@@ -1,7 +1,7 @@
 // `bun run demo:web:build`: writes the page as static files to apps/demo-web/dist, for hosting it
 // apart from the service (for example under the project site). DEMO_API_URL is the service's public
 // origin; the service must then list the page's origin in DEMO_ALLOWED_ORIGINS.
-// Not needed when the service serves the page itself (the recommended demo.p-x402.com setup).
+// Not needed when the service serves the page itself (the setup at https://p-x402-demo.fly.dev).
 import { join } from "node:path"
 
 const apiUrl = Bun.env.DEMO_API_URL?.trim() ?? ""

@@ -13,7 +13,7 @@ A página é feita para quem nunca ouviu falar de x402 e tem dois minutos:
 
 Com `DEMO_CREDIT=on` (ligado na demo pública), a página abre na aba "Crédito pré-pago" (`#credito`), e "Pagar por chamada" (`#chamada`) fica em segundo. Sem a variável, só existe a aba por chamada, como antes.
 
-- **Crédito pré-pago** mostra o scheme `credit` como a cena do vídeo: a pessoa conecta a IA dela a um saldo Pix (modo de recarga, limite de R$ 10,00, R$ 20,00 ou R$ 50,00, depósito inicial de R$ 5,00) e pede para acompanhar a PETR4. Uma conversa roteirizada, sem modelo de IA por trás e marcada como ilustrativa, acompanha a execução real: o 402, o Pix simulado, cada `GET /consulta` (R$ 0,05, sem Pix novo) com a cotação que a rota devolveu, a recarga (a IA pede aprovação ou recarrega sozinha até o limite) e, no fim, o extrato do facilitador como resumo. Os números da conversa vêm todos dos eventos; ao lado ficam o contador, o saldo e, a um clique, as trocas decodificadas. Limites e rotas estão abaixo; o protocolo, em [Crédito pré-pago](../../docs/prepaid-credit.md). No terminal, `bun run demo:credit` mostra o mesmo com o PSP mock.
+- **Crédito pré-pago** mostra o scheme `credit` como a cena do vídeo: a pessoa escolhe um de três pedidos prontos para a IA dela (tabela abaixo), e cada depósito é um Pix de R$ 5,00 que ela confirma. Uma conversa roteirizada, sem modelo de IA por trás e marcada como ilustrativa, acompanha a execução real: o 402, o Pix simulado, cada `GET /consulta` (R$ 0,05, sem Pix novo) com a cotação que a rota devolveu, a recarga (a IA pede, e a pessoa paga ou recusa) e, no fim, o extrato do facilitador como resumo. Os números da conversa vêm todos dos eventos; ao lado ficam o contador, o saldo e, a um clique, as trocas decodificadas. Limites e rotas estão abaixo; o protocolo, em [Crédito pré-pago](../../docs/prepaid-credit.md). No terminal, `bun run demo:credit` mostra o mesmo com o PSP mock.
   A aba abre com **três pedidos prontos** (`POST /api/credito` com `{ "cenario": … }`), cada um mostrando um motivo para usar o p-x402:
 
   | Pedido (`cenario`) | O que a IA faz | Limite |
@@ -22,11 +22,9 @@ Com `DEMO_CREDIT=on` (ligado na demo pública), a página abre na aba "Crédito 
   | `carteira`: "Monitore minha carteira de 5 ações o dia todo" | consulta PETR4, VALE3, ITUB4, BBDC4 e WEGE3 em rodízio; para quando você recusa a recarga | R$ 10,00 |
   | `comparar`: "Compare PETR4, VALE3 e ITUB4 agora" | 3 consultas e termina (`status: "concluida"`), com saldo sobrando | R$ 5,00 |
 
-  Em todos, **cada depósito espera o visitante**, inclusive o primeiro: a página mostra um painel de pagamento Pix (QR, copia e cola, valor, cobrança e vencimento) com **"Já paguei"** e **"Recusar"**. "Já paguei" chama a mesma rota de aprovação (`/api/credito/aprovar`) e o pagamento é simulado no PSP de teste; o painel mostra "enviado", "verificando com o PSP" e "✓ Pix confirmado", e este último só aparece com a confirmação do PSP (cada estado fica no mínimo 0,8 s na tela, para ser lido). A espera pelo clique é de 3 minutos, sem contador na tela, para dar tempo de narrar uma gravação. A conversa ganhou formato de agente: o pedido aparece digitado, as linhas "Ferramenta · p-x402" vêm dos eventos reais do protocolo (402, voucher, saldo) e as falas da IA, roteirizadas, aparecem aos poucos. As cotações são de exemplo: a rota `GET /consulta?ativo=` devolve um preço base por ativo mais uma variação por chamada. Sem `cenario`, `POST /api/credito` funciona como antes (`recarga` e `limite`).
+  Em todos, **cada depósito espera o visitante**, inclusive o primeiro: a página mostra um painel de pagamento Pix (QR, copia e cola, valor, cobrança e vencimento) com **"Já paguei"** e **"Recusar"**. "Já paguei" chama a mesma rota de aprovação (`/api/credito/aprovar`) e o pagamento é simulado no PSP de teste; o painel mostra "enviado", "verificando com o PSP" e "✓ Pix confirmado", e este último só aparece com a confirmação do PSP (cada estado fica no mínimo 0,8 s na tela, para ser lido). A espera pelo clique é de 3 minutos, sem contador na tela, para dar tempo de narrar uma gravação. A conversa ganhou formato de agente: o pedido aparece digitado, as linhas "Ferramenta · p-x402" vêm dos eventos reais do protocolo (402, voucher, saldo) e as falas da IA, roteirizadas, aparecem aos poucos. As cotações são de exemplo: a rota `GET /consulta?ativo=` devolve um preço base por ativo mais uma variação por chamada. A página manda sempre um `cenario`; a API ainda aceita o corpo antigo, sem `cenario` (`recarga` e `limite`), mas a página não o usa mais.
 - **Pagar por chamada** mostra o fluxo `exact`: um Pix por compra, descrito acima.
 - **Use no seu projeto**, no fim da página, traz um exemplo de quem vende e um de quem compra, copiados do [início rápido](../../docs/inicio-rapido.md), e links para a documentação.
-
-![Resumo da IA no fim de uma execução de crédito, no celular](screenshots/credito-resumo.png)
 
 ![Compra concluída e reenvio recusado](screenshots/fluxo.png)
 
@@ -124,7 +122,7 @@ O reset apaga sessões, saldos e limites. Uma execução de crédito em andament
 
 Um valor inválido derruba a subida com o nome da variável na mensagem.
 
-Para trocar de modo durante o congelamento do código, sem mudar código:
+Para trocar de modo sem mudar código:
 
 - `fly secrets set PX402_PROVIDER=mock` passa para o mock;
 - `fly secrets unset PX402_PROVIDER` volta para o AbacatePay.
@@ -186,7 +184,9 @@ A demo está no ar em https://p-x402-demo.fly.dev, com o AbacatePay em modo de t
 
 8. **Link na landing.** Acrescente em https://p-x402.com o link **"Ver demo ao vivo" → https://p-x402-demo.fly.dev**.
 
-### Durante o congelamento
+### Operação
+
+O código ficou congelado da entrega de 30 de novembro até a final presencial de 12 de dezembro, quando o desenvolvimento voltou.
 
 - O serviço não desliga sozinho (`auto_stop_machines = "off"`, `min_machines_running = 1`). A Fly reinicia a máquina se o `/health` falhar.
 - Se o AbacatePay sair do ar ou recusar a chave, `fly secrets set --app p-x402-demo PX402_PROVIDER=mock` põe a demo no mock sem mudar código. A página passa a mostrar "PSP agora: simulado em memória (modo de contingência)" e explica no quadro "Real / Simulado" que o PSP também é simulado.

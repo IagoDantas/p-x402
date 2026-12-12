@@ -757,12 +757,12 @@ app.get(<span class="s">"/relatorio"</span>,
       <li><b>Public demo</b>Each 402 creates a real Pix charge at AbacatePay, in <a href="https://p-x402-demo.fly.dev">test mode</a>. No money moves.</li>
     </ul>
     <div class="qa">
-      <div><h3>What is p-x402?</h3><p>An open source kit, under the Apache 2.0 license, that implements the x402 v2 protocol with Pix as the payment rail. It has TypeScript and Python SDKs for sellers and buyers, and a facilitator that creates the Pix charge at the PSP and checks the payment. Details in the <a href="/docs/for-agents/">guide for agents</a>.</p></div>
+      <div><h3>What is p-x402?</h3><p>An open source kit, under the Apache 2.0 license, that implements the x402 v2 protocol with Pix as the payment rail. It has TypeScript and Python SDKs for sellers and buyers, and a facilitator that creates the Pix charge at the PSP and checks the payment. It follows the x402 v2 headers and formats, but it has not been tested against the official x402 SDK. Details in the <a href="/docs/for-agents/">guide for agents</a>.</p></div>
       <div><h3>Who is it for?</h3><p>For anyone selling an API or data in Brazil who wants to charge per call, in reais. And for anyone building AI agents that need to pay for those APIs on their own, within a spending cap. Agents start with the <a href="/docs/for-agents/">guide for agents</a>.</p></div>
       <div><h3>Do I need to sign up?</h3><p>Buyers don&rsquo;t: no account, no API key. Each 402 response carries a Pix charge, and paying it is enough. Sellers need an account at a Pix PSP (today, AbacatePay) to get paid.</p></div>
       <div><h3>How much does it cost?</h3><p>p-x402 is free and open source. The cost is the PSP fee on each Pix received; at AbacatePay, R$ 0,80 per Pix, with a R$ 1,00 minimum. For calls worth centavos, prepaid credit bundles many calls into a single Pix.</p></div>
       <div><h3>Does the money go through p-x402?</h3><p>No. The Pix goes from the buyer straight to the seller&rsquo;s account at the PSP. p-x402 only creates the charge and checks that it was paid.</p></div>
-      <div><h3>Does it work with real money yet?</h3><p>No real-money payment has been made yet. All tests and the public demo use AbacatePay test mode or a simulated PSP, and the act of paying is simulated.</p></div>
+      <div><h3>Does it work with real money yet?</h3><p>No real-money payment has been made yet. All tests and the public demo use AbacatePay test mode or a simulated PSP, and the act of paying is simulated. Today an agent does not pay without a person: the terminal payer shows the Pix for someone to pay in their bank app, and in tests the payment is simulated. A payer that pays directly through a bank API is still planned.</p></div>
       <div><h3>Which languages?</h3><p>TypeScript, with server, client and prepaid credit, and Python, with a client (httpx) and a server (FastAPI or Starlette), without prepaid credit yet (<a href="/docs/python-sdk/">Python SDK</a>). The packages are not on npm or PyPI: use a clone of the repository.</p></div>
       <div><h3>How do I try it?</h3><p>Open the <a href="https://p-x402-demo.fly.dev">live demo</a> or clone the <a href="https://github.com/IagoDantas/p-x402">repository</a> and follow the <a href="/docs/inicio-rapido/" hreflang="pt-BR">quickstart</a> (in Portuguese), which runs everything on your machine with a simulated PSP.</p></div>
     </div>
@@ -778,7 +778,7 @@ app.get(<span class="s">"/relatorio"</span>,
    "name": "What is p-x402?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "An open source kit, under the Apache 2.0 license, that implements the x402 v2 protocol with Pix as the payment rail. It has TypeScript and Python SDKs for sellers and buyers, and a facilitator that creates the Pix charge at the PSP and checks the payment."
+    "text": "An open source kit, under the Apache 2.0 license, that implements the x402 v2 protocol with Pix as the payment rail. It has TypeScript and Python SDKs for sellers and buyers, and a facilitator that creates the Pix charge at the PSP and checks the payment. It follows the x402 v2 headers and formats, but it has not been tested against the official x402 SDK."
    }
   },
   {
@@ -818,7 +818,7 @@ app.get(<span class="s">"/relatorio"</span>,
    "name": "Does it work with real money yet?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "No real-money payment has been made yet. All tests and the public demo use AbacatePay test mode or a simulated PSP, and the act of paying is simulated."
+    "text": "No real-money payment has been made yet. All tests and the public demo use AbacatePay test mode or a simulated PSP, and the act of paying is simulated. Today an agent does not pay without a person: the terminal payer shows the Pix for someone to pay in their bank app, and in tests the payment is simulated. A payer that pays directly through a bank API is still planned."
    }
   },
   {

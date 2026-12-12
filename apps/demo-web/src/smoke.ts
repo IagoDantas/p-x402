@@ -6,7 +6,7 @@
 const SESSION_HEADER = "x-px402-sessao"
 
 export interface SmokeOptions {
-  /** Origin of the demo, e.g. https://demo.p-x402.com. */
+  /** Origin of the demo, e.g. https://p-x402-demo.fly.dev. */
   base: string
   /** Runs POST /api/admin/reset with it. Unset: only checks that the route refuses no secret. */
   adminSecret?: string
@@ -256,7 +256,7 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeResult> {
 if (import.meta.main) {
   const base = Bun.argv[2] ?? Bun.env.DEMO_URL
   if (!base || !URL.canParse(base)) {
-    console.error("uso: bun run demo:web:smoke https://demo.p-x402.com [mock|abacatepay]")
+    console.error("uso: bun run demo:web:smoke https://p-x402-demo.fly.dev [mock|abacatepay]")
     process.exit(2)
   }
   const adminSecret = Bun.env.DEMO_ADMIN_SECRET?.trim()

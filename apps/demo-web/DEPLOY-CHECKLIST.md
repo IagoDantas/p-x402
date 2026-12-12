@@ -155,7 +155,9 @@ Esperado: `ok     reset admin com segredo` e `SMOKE OK`. Para confirmar que o we
 
 Na landing https://p-x402.com, o link **"Ver demo ao vivo"** aponta para https://p-x402-demo.fly.dev.
 
-## Durante o congelamento (até 12 de dezembro)
+## Operação
+
+O código ficou congelado da entrega de 30 de novembro até a final presencial de 12 de dezembro, quando o desenvolvimento voltou.
 
 - **Estado**: `fly status --app p-x402-demo` e `fly checks list --app p-x402-demo` (sessão).
 - **Logs**: `fly logs --app p-x402-demo` (sessão).
