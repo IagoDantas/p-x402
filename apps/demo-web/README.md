@@ -124,7 +124,7 @@ Para trocar de modo durante o congelamento do código, sem mudar código:
 
 O passo a passo com comandos exatos, quem roda cada um, a saída esperada e como desfazer está em [DEPLOY-CHECKLIST.md](DEPLOY-CHECKLIST.md). Depois de cada mudança, `bun run demo:web:smoke <endereço> [mock|abacatepay]` confere a demo de ponta a ponta.
 
-A demo está no ar em https://p-x402-demo.fly.dev, com o AbacatePay em modo de teste e o webhook cadastrado nesse endereço. O domínio `demo.p-x402.com` (passo 5) não foi configurado, por falta de acesso ao DNS: onde os passos abaixo dizem `demo.p-x402.com`, o endereço em uso é `p-x402-demo.fly.dev`. O desenho é um serviço só, servindo a página e a API na mesma origem, sem CORS.
+A demo está no ar em https://p-x402-demo.fly.dev, com o AbacatePay em modo de teste e o webhook cadastrado nesse endereço. Não há domínio próprio para a demo: `demo.p-x402.com` nunca foi configurado. O desenho é um serviço só, servindo a página e a API na mesma origem, sem CORS (`DEMO_ALLOWED_ORIGINS` fica vazio).
 
 1. **Conta e CLI.** Crie a conta na Fly.io, instale o `flyctl` (`brew install flyctl`) e rode `fly auth login`.
 2. **App e volume.** Da raiz do repositório:
@@ -151,20 +151,20 @@ A demo está no ar em https://p-x402-demo.fly.dev, com o AbacatePay em modo de t
    ```
 
    `--ha=false` mantém uma máquina só: as sessões vivem na memória do processo, e duas máquinas dividiriam os pedidos de um visitante entre dois estados. Confira em `https://p-x402-demo.fly.dev/health`: a resposta deve ser `"ok":true`, com `"provider":"abacatepay"` e `"store":"sqlite"`.
-5. **Domínio.** Rode `fly certs add demo.p-x402.com --app p-x402-demo`. No DNS do `p-x402.com` (Cloudflare), crie o registro que o comando pedir. Normalmente é um `CNAME demo → p-x402-demo.fly.dev` com o proxy **desligado** (nuvem cinza), para a Fly emitir o certificado e o SSE não passar por outro proxy. Espere `fly certs show demo.p-x402.com` indicar o certificado emitido e abra https://demo.p-x402.com/health.
-6. **Webhook do AbacatePay.** Faça este passo só depois que `https://demo.p-x402.com` responder, porque **um webhook não pode ser editado depois de criado**. Para mudar o endereço, é preciso criar outro e apagar o antigo.
-   - Endereço: `https://demo.p-x402.com/facilitator/webhooks/pix`
+5. **Domínio (opcional, não feito).** Para um domínio próprio, `fly certs add <domínio> --app p-x402-demo` e o registro DNS que o comando pedir (um `CNAME` para `p-x402-demo.fly.dev`, com proxy desligado). Sem ele, o endereço é `https://p-x402-demo.fly.dev`, usado nos passos seguintes.
+6. **Webhook do AbacatePay.** Faça este passo só depois que o endereço final responder, porque **um webhook não pode ser editado depois de criado**. Para mudar o endereço, é preciso criar outro e apagar o antigo.
+   - Endereço: `https://p-x402-demo.fly.dev/facilitator/webhooks/pix`
    - Eventos: `transparent.completed`, `transparent.disputed`, `transparent.refunded`
    - Segredo: o mesmo valor de `ABACATEPAY_WEBHOOK_SECRET` do passo 3. O AbacatePay o repete em cada entrega e o facilitator confere.
 
    Pelo painel (Integração → Webhooks → Criar, versão v2, com a conta em modo de teste) ou pela API:
 
    ```bash
-   curl -s -X POST https://api.abacatepay.com/v2/webhooks/create -H "authorization: Bearer $ABACATEPAY_API_KEY" -H "content-type: application/json" -d '{"name":"p-x402 demo","endpoint":"https://demo.p-x402.com/facilitator/webhooks/pix","secret":"<segredo 1>","events":["transparent.completed","transparent.disputed","transparent.refunded"]}'
+   curl -s -X POST https://api.abacatepay.com/v2/webhooks/create -H "authorization: Bearer $ABACATEPAY_API_KEY" -H "content-type: application/json" -d '{"name":"p-x402 demo","endpoint":"https://p-x402-demo.fly.dev/facilitator/webhooks/pix","secret":"<segredo 1>","events":["transparent.completed","transparent.disputed","transparent.refunded"]}'
    ```
 
-   Apague os webhooks antigos que apontam para túneis do `trycloudflare.com` com `POST /v2/webhooks/delete`. Teste o endereço: `curl -s -o /dev/null -w "%{http_code}" -X POST https://demo.p-x402.com/facilitator/webhooks/pix` deve responder `401`, porque a entrega veio sem o segredo. Responder `404` quer dizer que o segredo não chegou ao serviço.
-7. **Teste de ponta a ponta.** Em https://demo.p-x402.com:
+   Apague os webhooks antigos que apontam para túneis do `trycloudflare.com` com `POST /v2/webhooks/delete`. Teste o endereço: `curl -s -o /dev/null -w "%{http_code}" -X POST https://p-x402-demo.fly.dev/facilitator/webhooks/pix` deve responder `401`, porque a entrega veio sem o segredo. Responder `404` quer dizer que o segredo não chegou ao serviço.
+7. **Teste de ponta a ponta.** Em https://p-x402-demo.fly.dev:
    - faça uma compra em "Ver a compra acontecer" e outra em "Fazer passo a passo";
    - confirme "PSP agora: AbacatePay, modo de teste" no quadro "Real / Simulado";
    - confirme que o momento 3 diz "o PSP confirmou em" menos de 1 s, sinal de que o webhook chega.
@@ -172,24 +172,24 @@ A demo está no ar em https://p-x402-demo.fly.dev, com o AbacatePay em modo de t
    Depois rode o reset manual:
 
    ```bash
-   curl -s -X POST -H "Authorization: Bearer <segredo 2>" https://demo.p-x402.com/api/admin/reset
+   curl -s -X POST -H "Authorization: Bearer <segredo 2>" https://p-x402-demo.fly.dev/api/admin/reset
    ```
 
-8. **Link na landing.** Acrescente em https://p-x402.com o link **"Ver demo ao vivo" → https://demo.p-x402.com**.
+8. **Link na landing.** Acrescente em https://p-x402.com o link **"Ver demo ao vivo" → https://p-x402-demo.fly.dev**.
 
 ### Durante o congelamento
 
 - O serviço não desliga sozinho (`auto_stop_machines = "off"`, `min_machines_running = 1`). A Fly reinicia a máquina se o `/health` falhar.
 - Se o AbacatePay sair do ar ou recusar a chave, `fly secrets set --app p-x402-demo PX402_PROVIDER=mock` põe a demo no mock sem mudar código. A página passa a mostrar "PSP agora: simulado em memória (modo de contingência)" e explica no quadro "Real / Simulado" que o PSP também é simulado.
 - Logs: `fly logs --app p-x402-demo`.
-- Crédito pré-pago: `fly secrets set --app p-x402-demo DEMO_CREDIT=on` liga a aba; `fly secrets unset --app p-x402-demo DEMO_CREDIT` desliga. Cada mudança reinicia a máquina e derruba as execuções em andamento.
+- Crédito pré-pago: o `fly.toml` liga a aba (`DEMO_CREDIT = "on"` em `[env]`). Para desligar sem mudar o arquivo, `fly secrets set --app p-x402-demo DEMO_CREDIT=off` (um segredo vale mais que o `[env]`); `fly secrets unset --app p-x402-demo DEMO_CREDIT` volta ao valor do arquivo. Cada mudança reinicia a máquina e derruba as execuções em andamento.
 
 ### Página em outro host (opcional)
 
 Se a página precisar ficar fora do serviço, por exemplo em `p-x402.com/demo`:
 
 ```bash
-DEMO_API_URL=https://demo.p-x402.com bun run demo:web:build
+DEMO_API_URL=https://p-x402-demo.fly.dev bun run demo:web:build
 ```
 
 Isso gera `apps/demo-web/dist/`, com o endereço da API gravado na página. Publique a pasta e acrescente a origem da página em `DEMO_ALLOWED_ORIGINS`.

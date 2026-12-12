@@ -7,6 +7,7 @@ Most human documentation is in Brazilian Portuguese; the pages marked (English) 
 ## Try it
 
 - [Landing page](https://p-x402.com/): (Portuguese) what p-x402 is, who it is for, FAQ
+- [Landing page in English](https://p-x402.com/en/): (English) the same page, translated
 - [Live demo](https://p-x402-demo.fly.dev/): AbacatePay test mode, simulated payments; no money moves
 - [3-minute video](https://www.youtube.com/watch?v=RXWZk_abAOA): (Portuguese) presentation and walkthrough
 - [Repository](https://github.com/IagoDantas/p-x402): Apache 2.0

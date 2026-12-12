@@ -7,7 +7,7 @@ name = "p-x402"
 version = "0.1.0"
 description = "Python client for p-x402: pay HTTP 402 Payment Required responses with Pix (x402 v2)"
 readme = "README.md"
-license = { text = "MIT" }
+license = { text = "Apache-2.0" }
 requires-python = ">=3.9"
 dependencies = ["httpx>=0.25,<1"]
 classifiers = [

@@ -11,8 +11,9 @@ primary_region = "gru"
   DEMO_WEB_PORT = "8080"
   PX402_DB_PATH = "/data/p-x402.sqlite"
   DEMO_CLIENT_IP_HEADER = "fly-client-ip"
-  DEMO_ALLOWED_ORIGINS = "https://demo.p-x402.com"
   DEMO_RESET_UTC_HOUR = "7"
+  # The public demo opens on the prepaid credit tab. A Fly secret of the same name overrides this.
+  DEMO_CREDIT = "on"
 
 [[mounts]]
   source = "px402_data"

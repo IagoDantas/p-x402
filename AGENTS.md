@@ -25,7 +25,7 @@ All TypeScript packages are private workspace packages; nothing is published to 
 
 ## Commands
 
-Run from the repository root. Bun 1.3 or later.
+Run from the repository root. Bun 1.3 or later; `bun run site` needs Bun 1.3.8 or later (it uses `Bun.markdown`).
 
 | Task | Command |
 |---|---|

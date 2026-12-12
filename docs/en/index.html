@@ -624,7 +624,7 @@
         <div class="slip-top"><span>server copy</span><b>middleware</b></div>
         <h3>For sellers</h3>
         <p>One middleware and a price per route. No sign-up, plans or keys.</p>
-<pre tabindex="0" role="region" aria-label="Code example for sellers"><span class="f">const</span> pix = <span class="f">pixPaywall</span>({ facilitator, token })
+<pre tabindex="0" role="region" aria-label="Code example for sellers"><span class="f">const</span> pix = <span class="f">pixPaywall</span>({ facilitatorUrl, token })
 
 app.get(<span class="s">"/relatorio"</span>,
   <span class="f">pix</span>({ amount: <span class="s">500</span> }), <span class="c">// R$ 5,00</span>
@@ -635,13 +635,13 @@ app.get(<span class="s">"/relatorio"</span>,
         <h3>For buyers</h3>
         <p>A <code>fetch</code> that understands 402, respects a spending cap and pays in reais.</p>
 <pre tabindex="0" role="region" aria-label="Code example for buyers"><span class="f">const</span> fetchPago = <span class="f">wrapFetch</span>(fetch, {
-  payer: <span class="f">terminalPayer</span>(),
+  payer: <span class="f">terminalPayer</span>({ ask }), <span class="c">// ask: reads the person&rsquo;s answer</span>
   policy: { maxPerRequest: <span class="s">1000</span> } <span class="c">// cap R$ 10</span>
 })
 <span class="f">await</span> fetchPago(<span class="s">"…/relatorio"</span>) <span class="c">// 402 → Pix → 200</span></pre>
       </article>
     </div>
-    <p class="langs">TypeScript today. Python, Java and PHP from the same open spec.</p>
+    <p class="langs">TypeScript and Python today; other languages from the same open spec.</p>
   </div>
 </section>
 

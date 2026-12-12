@@ -113,32 +113,14 @@ bun run demo:web:smoke https://p-x402-demo.fly.dev abacatepay
 
 Esperado: `provider=abacatepay store=sqlite` e `SMOKE OK`. Sem o webhook cadastrado (passo 11) a compra funciona, porque o facilitator consulta a cobrança no AbacatePay quando o agente tenta de novo; só fica mais lenta. Se falhar com `provider is mock`, a chave não chegou; com erro do PSP, veja `fly logs --app p-x402-demo`.
 
-## 9. Domínio (sessão, com o sim do Rafael; o registro DNS é de quem administra o p-x402.com)
+## 9. Domínio (opcional, não feito)
 
-```bash
-fly certs add demo.p-x402.com --app p-x402-demo
-```
-
-Esperado: as instruções de DNS. No Cloudflare do `p-x402.com`, quem tem acesso cria:
-
-| Tipo | Nome | Conteúdo | Proxy |
-| --- | --- | --- | --- |
-| CNAME | `demo` | `p-x402-demo.fly.dev` | **desligado** (nuvem cinza) |
-
-Com o proxy ligado, a Fly não emite o certificado e o SSE passa por mais um proxy. Depois:
-
-```bash
-fly certs show demo.p-x402.com --app p-x402-demo
-```
-
-Esperado, em alguns minutos: `Status = Ready` / certificado emitido. Desfazer: apagar o registro `demo` no Cloudflare e `fly certs remove demo.p-x402.com --app p-x402-demo`.
-
-Sem acesso ao DNS, o endereço final é https://p-x402-demo.fly.dev: pule os passos 9 e 10 e use esse endereço no webhook (passo 11), no teste final e no link da landing. Foi o que fizemos em 30 de novembro de 2026.
+A demo não tem domínio próprio: `demo.p-x402.com` nunca foi configurado e não resolve. O endereço final é https://p-x402-demo.fly.dev, usado no webhook (passo 11), no teste final e no link da landing. Para um domínio no futuro: `fly certs add <domínio> --app p-x402-demo`, o registro DNS que o comando pedir (`CNAME` para `p-x402-demo.fly.dev`, proxy desligado) e `fly certs show <domínio> --app p-x402-demo`.
 
 ## 10. Smoke test no endereço final (sessão)
 
 ```bash
-bun run demo:web:smoke https://demo.p-x402.com abacatepay
+bun run demo:web:smoke https://p-x402-demo.fly.dev abacatepay
 ```
 
 Esperado: `SMOKE OK`.
@@ -153,7 +135,7 @@ pbcopy < ~/.config/p-x402-demo/webhook-secret
 
 No painel, com a conta em modo de teste: Integração → Webhooks → Criar (versão v2):
 
-- Endereço: `https://demo.p-x402.com/facilitator/webhooks/pix`
+- Endereço: `https://p-x402-demo.fly.dev/facilitator/webhooks/pix`
 - Eventos: `transparent.completed`, `transparent.disputed`, `transparent.refunded`
 - Segredo: cole o que o `pbcopy` copiou.
 
@@ -164,19 +146,20 @@ Desfazer: apagar o webhook no painel. Para trocar o endereço, crie outro e apag
 O smoke completo, com o reset de admin (zera as sessões de todos os visitantes):
 
 ```bash
-DEMO_ADMIN_SECRET="$(cat ~/.config/p-x402-demo/admin-secret)" bun run demo:web:smoke https://demo.p-x402.com abacatepay
+DEMO_ADMIN_SECRET="$(cat ~/.config/p-x402-demo/admin-secret)" bun run demo:web:smoke https://p-x402-demo.fly.dev abacatepay
 ```
 
-Esperado: `ok     reset admin com segredo` e `SMOKE OK`. Para confirmar que o webhook chega: no modo passo a passo, depois de "Pagar o Pix (simulado)", o momento 3 mostra "o PSP confirmou" antes de clicar em "Mandar o comprovante"; sem webhook, só aparece depois. Em https://demo.p-x402.com, faça uma compra em "Ver a compra acontecer" e outra em "Fazer passo a passo", confirme "PSP agora: AbacatePay, modo de teste" e que o momento 3 diz "o PSP confirmou em" menos de 1 s, sinal de que o webhook chega. O smoke também confere que o reenvio do mesmo comprovante é recusado.
+Esperado: `ok     reset admin com segredo` e `SMOKE OK`. Para confirmar que o webhook chega: no modo passo a passo, depois de "Pagar o Pix (simulado)", o momento 3 mostra "o PSP confirmou" antes de clicar em "Mandar o comprovante"; sem webhook, só aparece depois. Em https://p-x402-demo.fly.dev, faça uma compra em "Ver a compra acontecer" e outra em "Fazer passo a passo", confirme "PSP agora: AbacatePay, modo de teste" e que o momento 3 diz "o PSP confirmou em" menos de 1 s, sinal de que o webhook chega. O smoke também confere que o reenvio do mesmo comprovante é recusado.
 
 ## 13. Link na landing (colega que cuida do site)
 
-Na landing https://p-x402.com, o link **"Ver demo ao vivo"** aponta para https://demo.p-x402.com (ou https://p-x402-demo.fly.dev, se o domínio não estiver pronto).
+Na landing https://p-x402.com, o link **"Ver demo ao vivo"** aponta para https://p-x402-demo.fly.dev.
 
 ## Durante o congelamento (até 12 de dezembro)
 
 - **Estado**: `fly status --app p-x402-demo` e `fly checks list --app p-x402-demo` (sessão).
 - **Logs**: `fly logs --app p-x402-demo` (sessão).
+- **Crédito pré-pago**: ligado pelo `fly.toml` (`DEMO_CREDIT = "on"` em `[env]`), por isso a página abre na aba "Crédito pré-pago". Até a versão v11 ele vinha de um segredo da Fly com o mesmo valor, que pode continuar lá: um segredo vale mais que o `[env]`. Para desligar sem mudar o arquivo: `fly secrets set --app p-x402-demo DEMO_CREDIT=off` (sessão, com o sim); `fly secrets unset --app p-x402-demo DEMO_CREDIT` volta ao valor do arquivo.
 - **Reinício**: `fly machine restart <id> --app p-x402-demo` (sessão, com o sim). Sessões e compras em andamento se perdem; as cobranças ficam no SQLite do volume, e a página reconecta sozinha.
 - **AbacatePay fora do ar ou chave recusada**: volta para o PSP simulado sem mudar código (sessão, com o sim):
 
@@ -184,7 +167,7 @@ Na landing https://p-x402.com, o link **"Ver demo ao vivo"** aponta para https:/
   fly secrets set --app p-x402-demo PX402_PROVIDER=mock
   ```
 
-  A máquina reinicia e a página mostra "PSP simulado". Confira com `bun run demo:web:smoke https://demo.p-x402.com mock`. Para voltar ao AbacatePay:
+  A máquina reinicia e a página mostra "PSP simulado". Confira com `bun run demo:web:smoke https://p-x402-demo.fly.dev mock`. Para voltar ao AbacatePay:
 
   ```bash
   fly secrets unset --app p-x402-demo PX402_PROVIDER

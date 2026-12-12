@@ -48,7 +48,7 @@ Outros comandos que rodam sozinhos:
 | `bun run demo:web` | a página da demo ao vivo, em http://localhost:4030; sem `ABACATEPAY_API_KEY` no ambiente, usa o PSP mock |
 | `bun test` | os testes TypeScript (mais de 880), inclusive os vetores do protocolo |
 | `bun run test:python` | os testes do SDK Python (mais de 200), que rodam os mesmos vetores |
-| `bun run site` | gera a documentação do site (`docs/docs/`), o `llms.txt` e o `llms-full.txt` publicados e o `sitemap.xml` |
+| `bun run site` | gera a documentação do site (`docs/docs/`), o `llms.txt` e o `llms-full.txt` publicados e o `sitemap.xml`; precisa do Bun 1.3.8 ou mais novo (usa `Bun.markdown`) |
 
 ## O que está pronto
 
@@ -144,4 +144,4 @@ Stack: Bun, Hono, Zod v4, Biome, TypeScript. Python 3.9+ com `httpx`.
 
 ## Licença
 
-[Apache-2.0](LICENSE). O `sdks/python/pyproject.toml` declara MIT; a divergência ainda não foi resolvida pelo time.
+[Apache-2.0](LICENSE), para o repositório inteiro, inclusive o SDK Python.
