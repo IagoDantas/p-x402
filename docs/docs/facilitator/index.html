@@ -336,14 +336,38 @@ Bun.serve({ port: 4020, fetch: app.fetch })
 <p><code>PX402_REAL_MONEY=1</code> liga um modo com travas para um teste com Pix de verdade. O facilitator se recusa a subir sem <code>PX402_PROVIDER=abacatepay</code>, sem uma chave <code>abc_prod_…</code>, sem <code>PX402_DB_PATH</code>, ou com <code>PX402_DEV_SIMULATE</code>; e nesse modo o provider não tem simulação. O passo a passo está em <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/real-pix-test.md"><code>real-pix-test.md</code></a>.</p>
 <p><strong>Nunca foi executado com dinheiro real.</strong> As travas têm testes (<code>apps/facilitator/test/config.test.ts</code>), mas nenhum Pix de verdade passou pelo p-x402.</p>
 <h2 id="antes-de-expor-um-facilitator">Antes de expor um facilitator <a class="anchor" href="#antes-de-expor-um-facilitator" aria-hidden="true">#</a></h2>
+<p>Checklist de produção. Cada linha diz o que mudar e o que a trava faz.</p>
+<div class="table"><table>
+<thead>
+<tr><th>Variável</th><th>Para produção</th><th>O que a trava faz</th></tr>
+</thead>
+<tbody>
+<tr><td><code>PX402_MERCHANT_TOKEN</code></td><td>longo e aleatório (<code>openssl rand -hex 32</code>), fora do repositório</td><td>o facilitator não sobe com o placeholder do <code>.env.example</code>; com <code>PX402_REAL_MONEY=1</code> também recusa token com menos de 16 caracteres; fora disso um token curto só gera aviso (<code>apps/facilitator/src/config.ts</code>)</td></tr>
+<tr><td><code>PX402_DEV_SIMULATE</code></td><td><code>0</code> ou ausente (o padrão, e o valor do <code>.env.example</code>)</td><td>com <code>1</code>, liga <code>POST /dev/charges/:id/simulate-payment</code>, que ainda exige o token da loja e só marca cobranças dessa loja</td></tr>
+<tr><td><code>PX402_REAL_MONEY</code></td><td><code>1</code> só para o teste guardado em <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/real-pix-test.md"><code>real-pix-test.md</code></a></td><td>recusa subir com o PSP mock, com <code>PX402_DEV_SIMULATE</code>, com chave que não seja <code>abc_prod_…</code>, sem <code>PX402_DB_PATH</code> ou com token curto, e tira a simulação do provider. <strong>Sem essa variável, uma chave de produção só gera um aviso</strong>: o facilitator sobe sem essas travas</td></tr>
+<tr><td><code>ABACATEPAY_API_KEY</code></td><td>chave de teste (<code>abc_dev_…</code>) enquanto não houver teste com dinheiro real</td><td>—</td></tr>
+<tr><td><code>ABACATEPAY_WEBHOOK_SECRET</code></td><td>longo e aleatório (recomendado: 32 caracteres ou mais; não é imposto)</td><td>sem ela, <code>/webhooks/pix</code> não existe e o pagamento é confirmado só consultando o PSP</td></tr>
+<tr><td><code>PX402_DB_PATH</code></td><td>um disco que sobrevive a reinícios</td><td>sem ela, as cobranças ficam só na memória</td></tr>
+</tbody>
+</table></div>
+<p>Além das variáveis:</p>
 <ul>
-<li><code>PX402_DEV_SIMULATE</code> desligado.</li>
-<li><code>PX402_MERCHANT_TOKEN</code> longo e aleatório, guardado fora do repositório.</li>
-<li><code>PX402_DB_PATH</code> num disco que sobrevive a reinícios.</li>
-<li><code>ABACATEPAY_WEBHOOK_SECRET</code> com pelo menos 32 caracteres, se usar webhook.</li>
 <li>HTTPS na frente: o token da loja vai em cada chamada.</li>
 <li>Nunca commite <code>.env</code>, chaves ou tokens.</li>
+<li>Uma instância por arquivo SQLite: travas e limites de taxa ficam na memória do processo.</li>
 </ul>
+<p><strong>Webhook.</strong> Cada entrega precisa do segredo em <code>X-Webhook-Secret</code> (comparado em tempo constante) e de um <code>X-Webhook-Signature</code> que bata com o HMAC-SHA256 do corpo (<code>packages/psp/src/webhook.ts</code>). O id do evento é gravado para descartar repetições; o conteúdo do evento nunca decide nada: o facilitator consulta o PSP de novo e grava o que ele diz. Se essa consulta falha, o id é esquecido e a resposta é <code>503 webhook_retry</code>, para o PSP reenviar.</p>
+<p><strong>A demo pública</strong> (<code>apps/demo-web</code>) recusa chave de produção do AbacatePay (<code>apps/demo-web/src/config.ts</code>), gera um token da loja aleatório por processo quando <code>PX402_MERCHANT_TOKEN</code> não é definido (<code>apps/demo-web/src/app.ts</code>) e não expõe a rota de simulação nem a loja na internet.</p>
+<h3 id="falhas-e-latência-do-psp">Falhas e latência do PSP <a class="anchor" href="#falhas-e-latência-do-psp" aria-hidden="true">#</a></h3>
+<p>O que existe hoje:</p>
+<ul>
+<li><strong>Tempo limite.</strong> Cada chamada ao AbacatePay tem 5 s (<code>timeoutMs</code>); qualquer falha vira <code>psp_error</code>, sem a chave na mensagem.</li>
+<li><strong>Criar a cobrança.</strong> Se o PSP falha, <code>POST /pix/charges</code> responde <code>502 psp_error</code>, e o paywall do vendedor responde <code>502 facilitator_error</code> ao comprador, sem cobrança e sem nada pago.</li>
+<li><strong>Conferir o pagamento.</strong> Se a consulta ao PSP falha em <code>/verify</code> ou <code>/settle</code>, a resposta é <code>settlement_pending</code>, nunca &quot;pago&quot;. O vendedor devolve <code>402</code> com <code>Retry-After</code> (2 s por padrão), e o <code>wrapFetch</code> do comprador tenta de novo com espera crescente (0,5 s dobrando até 5 s, por até 10 min).</li>
+<li><strong>Carga no PSP.</strong> Consultas simultâneas da mesma cobrança viram uma chamada só, e a resposta fica guardada por 1 s (<code>pspCacheMs</code>).</li>
+<li><strong>Liquidar.</strong> O paywall chama o facilitator com 15 s por tentativa e repete <code>/settle</code> até 2 vezes, na hora, com a mesma <code>Idempotency-Key</code>; o facilitator responde a repetição com o mesmo resultado.</li>
+</ul>
+<p>O que não existe: circuit breaker, nova tentativa do facilitator ao PSP dentro da mesma requisição, e espera entre as tentativas de <code>/settle</code>.</p>
 
 <p class="meta">Atualizado em 2026-12-12 · <a href="https://github.com/IagoDantas/p-x402/blob/main/docs/facilitator.md">Ver a fonte no GitHub</a> · <a href="/docs/facilitator.md">Markdown</a></p>
 </article>

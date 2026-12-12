@@ -74,6 +74,17 @@ Outros comandos que rodam sozinhos:
 - Uma resposta em streaming que falha depois de começar já foi liquidada.
 - As bibliotecas só foram rodadas no Bun.
 
+### Produção: travas e resiliência
+
+- O facilitator não sobe com o token de exemplo do `.env.example`.
+- A rota que simula pagamento fica desligada por padrão (`PX402_DEV_SIMULATE=0`) e, ligada, ainda exige o token da loja.
+- `PX402_REAL_MONEY=1` recusa o PSP mock, a simulação e chaves que não sejam de produção. Sem essa variável, uma chave de produção só gera um aviso. Esse modo nunca rodou com dinheiro real.
+- A demo pública recusa chave de produção e, sem `PX402_MERCHANT_TOKEN`, gera um token aleatório por processo.
+- Webhook: segredo e HMAC conferidos, evento repetido descartado, e o PSP é sempre consultado de novo antes de gravar.
+- PSP lento ou fora do ar: tempo limite de 5 s; nunca vira "pago", só `settlement_pending`, que o cliente repete com espera crescente; `/settle` é repetido com a mesma `Idempotency-Key`. Não há circuit breaker.
+
+O checklist completo está em [Operar um facilitator](docs/facilitator.md#antes-de-expor-um-facilitator).
+
 ## Como se encaixa no x402 v2
 
 O p-x402 não cria um protocolo novo. Ele define como o Pix cabe no x402 v2, que já prevê redes que não são blockchain.
