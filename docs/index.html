@@ -45,6 +45,8 @@
       "description": "Implementação do protocolo x402 v2 com Pix como meio de pagamento: uma API HTTP responde 402 Payment Required com uma cobrança Pix, o cliente (por exemplo um agente de IA) paga, repete o pedido com o cabeçalho PAYMENT-SIGNATURE e recebe 200 com o recibo PAYMENT-RESPONSE. SDKs em TypeScript e Python.",
       "url": "https://p-x402.com/",
       "codeRepository": "https://github.com/IagoDantas/p-x402",
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "isBasedOn": { "@type": "CreativeWork", "name": "x402", "url": "https://www.x402.org/" },
       "programmingLanguage": ["TypeScript", "Python"],
       "keywords": "x402, HTTP 402, Payment Required, Pix, pagamentos para agentes de IA, API paga, BRL",
       "image": "https://p-x402.com/logo.png",
@@ -746,14 +748,14 @@ app.get(<span class="s">"/relatorio"</span>,
       <li><b>Demo pública</b>Cada 402 cria uma cobrança Pix de verdade no AbacatePay, em <a href="https://p-x402-demo.fly.dev">modo de teste</a>. Nenhum dinheiro se move.</li>
     </ul>
     <div class="qa">
-      <div><h3>O que é o p-x402?</h3><p>Um kit open source, sob licença Apache 2.0, que implementa o protocolo x402 v2 com o Pix como meio de pagamento. Tem SDKs em TypeScript e Python para quem vende e para quem compra, e um facilitador que cria a cobrança Pix no PSP e confere o pagamento.</p></div>
-      <div><h3>Para quem é?</h3><p>Para quem vende uma API ou dados no Brasil e quer cobrar por chamada, em reais. E para quem constrói agentes de IA que precisam pagar por essas APIs sozinhos, dentro de um teto de gasto.</p></div>
+      <div><h3>O que é o p-x402?</h3><p>Um kit open source, sob licença Apache 2.0, que implementa o protocolo x402 v2 com o Pix como meio de pagamento. Tem SDKs em TypeScript e Python para quem vende e para quem compra, e um facilitador que cria a cobrança Pix no PSP e confere o pagamento. Detalhes na <a href="/docs/protocolo/">referência do protocolo</a>.</p></div>
+      <div><h3>Para quem é?</h3><p>Para quem vende uma API ou dados no Brasil e quer cobrar por chamada, em reais. E para quem constrói agentes de IA que precisam pagar por essas APIs sozinhos, dentro de um teto de gasto. Para agentes, há um <a href="/docs/for-agents/">guia em inglês</a>.</p></div>
       <div><h3>Precisa de cadastro?</h3><p>Quem compra não: nem conta, nem chave de API. Cada resposta 402 traz uma cobrança Pix, e pagar basta. Quem vende precisa de uma conta num PSP de Pix (hoje, o AbacatePay) para receber.</p></div>
       <div><h3>Quanto custa?</h3><p>O p-x402 é gratuito e de código aberto. O custo é a tarifa do PSP sobre cada Pix recebido; no AbacatePay, R$ 0,80 por Pix, com mínimo de R$ 1,00. Para chamadas de centavos, o crédito pré-pago junta muitas chamadas num Pix só.</p></div>
       <div><h3>O dinheiro passa pelo p-x402?</h3><p>Não. O Pix vai de quem compra direto para a conta de quem vende no PSP. O p-x402 só cria a cobrança e confere que ela foi paga.</p></div>
       <div><h3>Já funciona com dinheiro real?</h3><p>Ainda não foi feito nenhum pagamento com dinheiro real. Todos os testes e a demo pública usam o modo de teste do AbacatePay ou um PSP simulado, e o ato de pagar é simulado.</p></div>
-      <div><h3>Em que linguagens?</h3><p>TypeScript, com servidor, cliente e crédito pré-pago, e Python, com cliente (httpx) e servidor (FastAPI ou Starlette), ainda sem crédito pré-pago. Os pacotes não estão no npm nem no PyPI: use um clone do repositório.</p></div>
-      <div><h3>Como experimento?</h3><p>Abra a <a href="https://p-x402-demo.fly.dev">demo ao vivo</a> ou clone o <a href="https://github.com/IagoDantas/p-x402">repositório</a> e siga o início rápido, que roda tudo na sua máquina com um PSP simulado.</p></div>
+      <div><h3>Em que linguagens?</h3><p>TypeScript, com servidor, cliente e crédito pré-pago, e Python, com cliente (httpx) e servidor (FastAPI ou Starlette), ainda sem crédito pré-pago (<a href="/docs/python-sdk/">SDK Python</a>). Os pacotes não estão no npm nem no PyPI: use um clone do repositório.</p></div>
+      <div><h3>Como experimento?</h3><p>Abra a <a href="https://p-x402-demo.fly.dev">demo ao vivo</a> ou clone o <a href="https://github.com/IagoDantas/p-x402">repositório</a> e siga o <a href="/docs/inicio-rapido/">início rápido</a>, que roda tudo na sua máquina com um PSP simulado.</p></div>
     </div>
   </div>
 </section>
