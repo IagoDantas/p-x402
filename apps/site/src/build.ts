@@ -12,8 +12,17 @@
 // (or the root llms.txt) and commit the output. Never edit the generated files by hand.
 
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, posix, resolve } from "node:path"
+
+// Bun.markdown arrived in Bun 1.3.8. Without it the build would fail halfway; stop before writing.
+if (typeof Bun === "undefined" || typeof Bun.markdown?.html !== "function") {
+  const version = typeof Bun === "undefined" ? "not Bun" : `Bun ${Bun.version}`
+  console.error(
+    `site: needs Bun 1.3.8 or later (Bun.markdown); this is ${version}. Run \`bun upgrade\`. Nothing was written.`,
+  )
+  process.exit(1)
+}
 
 const ROOT = resolve(import.meta.dir, "../../..")
 const SITE = "https://p-x402.com"
@@ -138,10 +147,43 @@ function read(rel: string): string {
   return readFileSync(join(ROOT, rel), "utf8").replace(/\r\n/g, "\n")
 }
 
+/** Every output, by path from the root. Nothing touches the disk until the whole build succeeded. */
+const outputs = new Map<string, string>()
+
 function write(rel: string, content: string): void {
-  const file = join(ROOT, rel)
-  mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, content)
+  outputs.set(rel, content)
+}
+
+/**
+ * Writes docs/docs/ into a staging directory and swaps it in, then writes the other files. A build
+ * that throws leaves every committed file as it was.
+ */
+function flush(): void {
+  const staging = join(ROOT, "docs/.docs-build")
+  const previous = join(ROOT, "docs/.docs-previous")
+  rmSync(staging, { recursive: true, force: true })
+  rmSync(previous, { recursive: true, force: true })
+  try {
+    for (const [rel, content] of outputs) {
+      if (!rel.startsWith("docs/docs/")) continue
+      const file = join(staging, rel.slice("docs/docs/".length))
+      mkdirSync(dirname(file), { recursive: true })
+      writeFileSync(file, content)
+    }
+    if (existsSync(OUT_DOCS)) renameSync(OUT_DOCS, previous)
+    renameSync(staging, OUT_DOCS)
+  } catch (error) {
+    if (!existsSync(OUT_DOCS) && existsSync(previous)) renameSync(previous, OUT_DOCS)
+    rmSync(staging, { recursive: true, force: true })
+    throw error
+  }
+  rmSync(previous, { recursive: true, force: true })
+  for (const [rel, content] of outputs) {
+    if (rel.startsWith("docs/docs/")) continue
+    const file = join(ROOT, rel)
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, content)
+  }
 }
 
 const today = new Date().toISOString().slice(0, 10)
@@ -582,9 +624,9 @@ ${urls.join("\n")}
   )
 }
 
-rmSync(OUT_DOCS, { recursive: true, force: true })
 const built = PAGES.map(buildPage)
 buildIndex(built)
 buildLlms(built)
 buildSitemap(built)
+flush()
 console.log(`site: ${built.length} documents, llms.txt, llms-full.txt, sitemap.xml`)
